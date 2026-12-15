@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glance: does your design read the way you meant?</title>
+<style>
+  :root {
+    --bg: #0f1115; --panel: #171a21; --panel2: #1e222b; --line: #2a2f3a;
+    --text: #e8eaf0; --muted: #9aa1b2; --intent: #4f8cff; --seen: #ff8a3d;
+    --good: #3ccf8e; --warn: #ffc247; --bad: #ff5d6c;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+  header h1 span { color: var(--seen); }
+  header p { margin: 0; color: var(--muted); }
+  main { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 55px); }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; height: auto; } #stageWrap { height: 60vh; } }
+  #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; }
+  .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
+  button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+    padding: 6px 11px; font: inherit; cursor: pointer; }
+  button:hover, .btn:hover { border-color: #4a5263; }
+  button.on { background: #2b3550; border-color: var(--intent); }
+  button.primary { background: var(--intent); border-color: var(--intent); color: white; font-weight: 600; }
+  #stage { flex: 1; position: relative; min-height: 0; }
+  #canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+  #drop { position: absolute; inset: 24px; border: 2px dashed var(--line); border-radius: 16px; display: flex;
+    flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; }
+  #drop.hover { border-color: var(--intent); color: var(--text); }
+  #drop h2 { color: var(--text); margin: 0; font-size: 22px; }
+  aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 16px; }
+  aside h3 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  aside h3:first-child { margin-top: 0; }
+  .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
+  .el { display: flex; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: 8px;
+    margin-bottom: 6px; background: var(--panel2); }
+  .el.sel { border-color: var(--intent); }
+  .el input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
+  .el input:focus { outline: 1px solid var(--line); border-radius: 4px; }
+  .el button { padding: 2px 7px; }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 11px;
+    font-weight: 700; font-size: 12px; color: white; padding: 0 6px; }
+  .b-intent { background: var(--intent); } .b-seen { background: var(--seen); }
+  #score { display: flex; align-items: center; gap: 14px; padding: 12px; background: var(--panel2); border-radius: 12px; border: 1px solid var(--line); }
+  #scoreNum { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .cols ol { margin: 0; padding: 8px 8px 8px 28px; background: var(--panel2); border-radius: 8px; border: 1px solid var(--line); }
+  .cols li { margin: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cols .t { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .fix { padding: 10px 12px; border-left: 3px solid var(--warn); background: var(--panel2); border-radius: 6px; margin-bottom: 8px; }
+  .fix.ok { border-color: var(--good); } .fix.bad { border-color: var(--bad); }
+  .fix b { display: block; margin-bottom: 3px; }
+  .fix ul { margin: 4px 0 0; padding-left: 18px; color: #c9cedb; }
+  .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin-left: auto; align-items: center; }
+  #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
+    flex-direction: column; color: white; gap: 16px; text-align: center; }
+  #flash img { max-width: 92vw; max-height: 80vh; }
+  #flash .big { font-size: 64px; font-weight: 800; }
+  #flash .msg { max-width: 520px; font-size: 16px; color: #ccd; }
+  input[type=file] { display: none; }
+  .muted { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Glance<span>.</span></h1>
+  <p>Mark the order you <em>want</em> people to notice things. See the order your design <em>actually</em> pulls the eye.</p>
+</header>
+<main>
+  <section id="stageWrap">
+    <div class="toolbar" id="toolbar">
+      <label class="btn" for="file">Upload</label>
+      <input type="file" id="file" accept="image/*">
+      <button id="demoBtn">Load demo</button>
+      <span class="sep"></span>
+      <button data-view="original" class="on">Original</button>
+      <button data-view="heat">Attention heatmap</button>
+      <button data-view="squint">Squint</button>
+      <button data-view="gray">Grayscale</button>
+      <button data-view="protan">Protanopia</button>
+      <button data-view="deutan">Deuteranopia</button>
+      <button data-view="tritan">Tritanopia</button>
+      <span class="sep"></span>
+      <button id="glanceBtn">1-second test</button>
+      <button id="exportBtn">Export PNG</button>
+      <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
+    </div>
+    <div id="stage">
+      <canvas id="canvas"></canvas>
+      <div id="drop">
+        <h2>Drop a screenshot of your design</h2>
+        <div>or paste it (Ctrl/⌘+V), upload it, or try the demo</div>
+        <div style="display:flex; gap:8px"><label class="btn" for="file">Upload image</label><button class="primary" id="demoBtn2">Try the demo</button></div>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <h3>1 · Mark what matters</h3>
+    <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
+    <div id="elList"><p class="hint muted">No elements yet.</p></div>
+
+    <h3>2 · How it actually reads</h3>
+    <div id="results"><p class="hint muted">Box at least two elements to compare.</p></div>
+
+    <h3>3 · Fixes</h3>
+    <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
+
+    <h3>About the model</h3>
+    <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and everything runs locally in your browser. Your images never leave your device.</p>
+  </aside>
+</main>
+<div id="flash"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const canvas = $('#canvas'), ctx = canvas.getContext('2d');
+const state = { img: null, views: {}, view: 'original', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1 };
+
+/* ---------- color helpers ---------- */
+const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+const LIN = new Float32Array(256); for (let i = 0; i < 256; i++) LIN[i] = lin(i);
+const delin = v => { v = v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055; return Math.max(0, Math.min(255, Math.round(v * 255))); };
+const fLab = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116;
+
+/* ---------- blur ---------- */
+function boxPass(src, dst, w, h, r, horiz) {
+  const n = 2 * r + 1;
+  if (horiz) {
+    for (let y = 0; y < h; y++) {
+      const row = y * w; let acc = 0;
+      for (let k = -r; k <= r; k++) acc += src[row + Math.min(Math.max(k, 0), w - 1)];
+      for (let x = 0; x < w; x++) {
+        dst[row + x] = acc / n;
+        acc += src[row + Math.min(x + r + 1, w - 1)] - src[row + Math.max(x - r, 0)];
+      }
+    }
+  } else {
+    for (let x = 0; x < w; x++) {
+      let acc = 0;
+      for (let k = -r; k <= r; k++) acc += src[Math.min(Math.max(k, 0), h - 1) * w + x];
+      for (let y = 0; y < h; y++) {
+        dst[y * w + x] = acc / n;
+        acc += src[Math.min(y + r + 1, h - 1) * w + x] - src[Math.max(y - r, 0) * w + x];
+      }
+    }
+  }
+}
+function gauss(src, w, h, r) {
+  r = Math.max(1, Math.round(r));
+  let a = Float32Array.from(src), b = new Float32Array(src.length);
+  for (let i = 0; i < 3; i++) { boxPass(a, b, w, h, r, true); boxPass(b, a, w, h, r, false); }
+  return a;
+}
+function normalize(arr) {
+  let mn = Infinity, mx = -Infinity;
+  for (const v of arr) { if (v < mn) mn = v; if (v > mx) mx = v; }
+  const d = mx - mn || 1;
+  for (let i = 0; i < arr.length; i++) arr[i] = (arr[i] - mn) / d;
+  return arr;
+}
+
+/* ---------- saliency ---------- */
+function computeSaliency(img) {
+  const maxDim = 220;
+  const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
+  const w = Math.max(8, Math.round(img.width * sc)), h = Math.max(8, Math.round(img.height * sc));
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const cx = c.getContext('2d'); cx.drawImage(img, 0, 0, w, h);
+  const d = cx.getImageData(0, 0, w, h).data;
+  const N = w * h, L = new Float32Array(N), A = new Float32Array(N), B = new Float32Array(N), Y = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const r = LIN[d[i * 4]], g = LIN[d[i * 4 + 1]], bl = LIN[d[i * 4 + 2]];
+    const X = (0.4124 * r + 0.3576 * g + 0.1805 * bl) / 0.95047;
+    const Yv = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    const Z = (0.0193 * r + 0.1192 * g + 0.9505 * bl) / 1.08883;
+    const fx = fLab(X), fy = fLab(Yv), fz = fLab(Z);
+    L[i] = 116 * fy - 16; A[i] = 500 * (fx - fy); B[i] = 200 * (fy - fz); Y[i] = Yv;
+  }
+  const m = Math.max(w, h);
+  const fine = [gauss(L, w, h, 1), gauss(A, w, h, 1), gauss(B, w, h, 1)];
+  const S = new Float32Array(N);
+  const mean = fine.map(ch => ch.reduce((s, v) => s + v, 0) / N);
+  for (const [rad, wt] of [[m / 28, 1], [m / 12, 1], [m / 5, 0.8]]) {
+    const sur = [gauss(L, w, h, rad), gauss(A, w, h, rad), gauss(B, w, h, rad)];
+    const part = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const dl = fine[0][i] - sur[0][i], da = (fine[1][i] - sur[1][i]) * 1.4, db = (fine[2][i] - sur[2][i]) * 1.4;
+      part[i] = Math.sqrt(dl * dl + da * da + db * db);
+    }
+    normalize(part);
+    for (let i = 0; i < N; i++) S[i] += wt * part[i];
+  }
+  const glob = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const dl = fine[0][i] - mean[0], da = (fine[1][i] - mean[1]) * 1.4, db = (fine[2][i] - mean[2]) * 1.4;
+    glob[i] = Math.sqrt(dl * dl + da * da + db * db);
+  }
+  normalize(glob);
+  for (let i = 0; i < N; i++) S[i] += 0.6 * glob[i];
+  let S2 = gauss(S, w, h, Math.max(1, m / 90));
+  // center + top-left reading bias
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const nx = x / w - 0.5, ny = y / h - 0.42;
+    const center = Math.exp(-(nx * nx + ny * ny) / (2 * 0.38 * 0.38));
+    const read = 1 - 0.18 * (y / h) - 0.06 * (x / w);
+    S2[y * w + x] *= (0.55 + 0.45 * center) * read;
+  }
+  normalize(S2);
+  for (let i = 0; i < N; i++) S2[i] = Math.pow(S2[i], 1.6);
+  return { w, h, S: S2, L, A, B, Y };
+}
+
+/* ---------- view variants ---------- */
+const CVD = {
+  protan: [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
+  deutan: [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881],
+  tritan: [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.303900],
+};
+function buildViews(img) {
+  const sc = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const w = Math.round(img.width * sc), h = Math.round(img.height * sc);
+  const mk = () => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const base = mk(); base.getContext('2d').drawImage(img, 0, 0, w, h);
+  const src = base.getContext('2d').getImageData(0, 0, w, h);
+  const views = { original: base };
+  const pix = (fn) => {
+    const c = mk(), cx = c.getContext('2d'), out = cx.createImageData(w, h), s = src.data, o = out.data;
+    for (let i = 0; i < s.length; i += 4) { fn(s, o, i); o[i + 3] = s[i + 3]; }
+    cx.putImageData(out, 0, 0); return c;
+  };
+  views.gray = pix((s, o, i) => { const v = delin(0.2126 * LIN[s[i]] + 0.7152 * LIN[s[i + 1]] + 0.0722 * LIN[s[i + 2]]); o[i] = o[i + 1] = o[i + 2] = v; });
+  for (const k of Object.keys(CVD)) {
+    const M = CVD[k];
+    views[k] = pix((s, o, i) => {
+      const r = LIN[s[i]], g = LIN[s[i + 1]], b = LIN[s[i + 2]];
+      o[i] = delin(M[0] * r + M[1] * g + M[2] * b);
+      o[i + 1] = delin(M[3] * r + M[4] * g + M[5] * b);
+      o[i + 2] = delin(M[6] * r + M[7] * g + M[8] * b);
+    });
+  }
+  // squint: downscale hard, upscale smooth
+  const tiny = document.createElement('canvas'); tiny.width = Math.max(4, Math.round(w / 22)); tiny.height = Math.max(4, Math.round(h / 22));
+  const tx = tiny.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(base, 0, 0, tiny.width, tiny.height);
+  const sq = mk(), sqx = sq.getContext('2d'); sqx.imageSmoothingEnabled = true; sqx.imageSmoothingQuality = 'high';
+  sqx.drawImage(tiny, 0, 0, w, h); views.squint = sq;
+  return views;
+}
+function heatCanvas(sal) {
+  const c = document.createElement('canvas'); c.width = sal.w; c.height = sal.h;
+  const cx = c.getContext('2d'), out = cx.createImageData(sal.w, sal.h), o = out.data;
+  for (let i = 0; i < sal.S.length; i++) {
+    const v = sal.S[i];
+    // dark blue -> cyan -> yellow -> red
+    const stops = [[20, 30, 120], [0, 190, 230], [255, 220, 40], [255, 50, 40]];
+    const t = v * 3, k = Math.min(2, Math.floor(t)), f = t - k;
+    for (let j = 0; j < 3; j++) o[i * 4 + j] = stops[k][j] + (stops[k + 1][j] - stops[k][j]) * f;
+    o[i * 4 + 3] = 40 + 190 * Math.min(1, v * 1.4);
+  }
+  cx.putImageData(out, 0, 0); return c;
+}
+
+/* ---------- element analysis ---------- */
+function regionStats(sal, el) {
+  const { w, h } = sal;
+  const x0 = Math.max(0, Math.floor(el.x * w)), y0 = Math.max(0, Math.floor(el.y * h));
+  const x1 = Math.min(w, Math.max(x0 + 1, Math.ceil((el.x + el.w) * w))), y1 = Math.min(h, Math.max(y0 + 1, Math.ceil((el.y + el.h) * h)));
+  const sv = [], lum = [], chroma = [];
+  let ySum = 0;
+  for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) {
+    const i = y * w + x; sv.push(sal.S[i]); lum.push(sal.Y[i]); ySum += sal.Y[i];
+    chroma.push(Math.hypot(sal.A[i], sal.B[i]));
+  }
+  const pad = Math.max(2, Math.round(Math.max(x1 - x0, y1 - y0) * 0.25));
+  const rx0 = Math.max(0, x0 - pad), ry0 = Math.max(0, y0 - pad), rx1 = Math.min(w, x1 + pad), ry1 = Math.min(h, y1 + pad);
+  let ring = 0, rn = 0;
+  for (let y = ry0; y < ry1; y++) for (let x = rx0; x < rx1; x++) {
+    if (x >= x0 && x < x1 && y >= y0 && y < y1) continue;
+    ring += sal.Y[y * w + x]; rn++;
+  }
+  const q = (arr, p) => { const s = [...arr].sort((a, b) => a - b); return s[Math.min(s.length - 1, Math.floor(p * s.length))]; };
+  const boxY = ySum / sv.length, ringY = rn ? ring / rn : boxY;
+  const cr = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  const boundary = cr(boxY, ringY), internal = cr(q(lum, 0.95), q(lum, 0.05));
+  const mean = sv.reduce((s, v) => s + v, 0) / sv.length;
+  const p90 = q(sv, 0.9);
+  const area = Math.max(1e-4, el.w * el.h);
+  const cy = el.y + el.h / 2;
+  const score = (0.55 * p90 + 0.45 * mean) * Math.pow(area, 0.28) * (1.08 - 0.25 * cy);
+  return { score, mean, p90, area, contrast: Math.max(boundary, internal), chroma: q(chroma, 0.8), cy, cx: el.x + el.w / 2 };
+}
+function findHotspots(sal, els) {
+  const { w, h } = sal, S = Float32Array.from(sal.S);
+  for (const el of els) {
+    const x0 = Math.floor((el.x - 0.02) * w), y0 = Math.floor((el.y - 0.02) * h), x1 = Math.ceil((el.x + el.w + 0.02) * w), y1 = Math.ceil((el.y + el.h + 0.02) * h);
+    for (let y = Math.max(0, y0); y < Math.min(h, y1); y++) for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) S[y * w + x] = 0;
+  }
+  const spots = [], rad = Math.max(w, h) / 9;
+  for (let k = 0; k < 2; k++) {
+    let mi = 0; for (let i = 1; i < S.length; i++) if (S[i] > S[mi]) mi = i;
+    if (S[mi] < 0.5) break;
+    const x = mi % w, y = Math.floor(mi / w);
+    spots.push({ x: (x + 0.5) / w, y: (y + 0.5) / h, v: S[mi] });
+    for (let yy = Math.max(0, Math.floor(y - rad)); yy < Math.min(h, y + rad); yy++)
+      for (let xx = Math.max(0, Math.floor(x - rad)); xx < Math.min(w, x + rad); xx++) S[yy * w + xx] = 0;
+  }
+  return spots;
+}
+const where = (x, y) => `${y < 0.33 ? 'top' : y < 0.66 ? 'middle' : 'bottom'} ${x < 0.33 ? 'left' : x < 0.66 ? 'center' : 'right'}`;
+const nm = el => `“${el.label || 'Untitled'}”`;
+
+function analyze() {
+  if (!state.sal || state.els.length === 0) { state.analysis = null; return; }
+  const stats = state.els.map(el => regionStats(state.sal, el));
+  const order = stats.map((s, i) => i).sort((a, b) => stats[b].score - stats[a].score);
+  const perceived = new Array(stats.length); order.forEach((idx, r) => perceived[idx] = r);
+  const n = stats.length;
+  let D = 0; for (let i = 0; i < n; i++) D += Math.abs(i - perceived[i]);
+  const maxD = Math.floor(n * n / 2) || 1;
+  const score = n < 2 ? null : Math.round(100 * (1 - D / maxD));
+  state.analysis = { stats, perceived, order, score, hotspots: findHotspots(state.sal, state.els) };
+}
+
+function adviceFor(i) {
+  const { stats, perceived, order } = state.analysis, els = state.els;
+  const e = stats[i], p = perceived[i];
+  if (p === i) return { cls: 'ok', title: `${nm(els[i])} reads #${p + 1}, as intended`, tips: [] };
+  if (p > i) {
+    // underperformer: who is stealing attention?
+    const thieves = order.slice(0, p).filter(j => j > i);
+    const c = stats[thieves[0] ?? order[0]], cEl = els[thieves[0] ?? order[0]];
+    const factors = [
+      ['size', e.area / c.area], ['contrast', Math.log(e.contrast) / Math.max(0.01, Math.log(c.contrast))],
+      ['color', (e.chroma + 2) / (c.chroma + 2)], ['position', (1.2 - e.cy) / (1.2 - c.cy)],
+    ].sort((a, b) => a[1] - b[1]);
+    const tips = [];
+    for (const [f, r] of factors.slice(0, 2)) {
+      if (r >= 0.95) continue;
+      if (f === 'size') tips.push(`It's ${(c.area / e.area).toFixed(1)}× smaller than ${nm(cEl)}. Make it larger or give it more surrounding space.`);
+      if (f === 'contrast') tips.push(`Its strongest contrast is ${e.contrast.toFixed(1)}:1, against ${c.contrast.toFixed(1)}:1 for ${nm(cEl)}. Use a darker/bolder fill or text${e.contrast < 3 ? ' (it is also below the 3:1 accessibility minimum for UI elements)' : ''}.`);
+      if (f === 'color') tips.push(`It's ${e.chroma < 15 ? 'nearly colorless' : 'less saturated'} next to ${nm(cEl)}. Give it a vivid accent color that nothing else uses.`);
+      if (f === 'position') tips.push(`It sits lower on the page than ${nm(cEl)}. Move it up, or closer to where the eye lands first (top-left / center).`);
+    }
+    tips.push(`Or quiet the competition: desaturate, shrink, or lower the contrast of ${thieves.map(j => nm(els[j])).join(', ') || nm(cEl)}.`);
+    return { cls: 'bad', title: `${nm(els[i])} is your #${i + 1} but reads #${p + 1}`, tips };
+  }
+  // overperformer
+  const med = k => { const v = stats.map(s => s[k]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
+  const why = [];
+  if (e.area > med('area') * 1.5) why.push('one of the largest elements');
+  if (e.chroma > med('chroma') * 1.3 && e.chroma > 20) why.push('more colorful than its neighbours');
+  if (e.contrast > med('contrast') * 1.2) why.push('high-contrast');
+  if (e.cy < 0.35) why.push('near the top');
+  return { cls: '', title: `${nm(els[i])} is your #${i + 1} but reads #${p + 1}`,
+    tips: [`It's pulling more attention than you planned${why.length ? ' because it is ' + why.join(', ') : ''}. If that's not deliberate, tone it down so higher-priority elements can lead.`] };
+}
+
+/* ---------- rendering ---------- */
+function layout() {
+  const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  if (!state.img) return null;
+  const v = state.views.original, pad = 20 * dpr;
+  const s = Math.min((canvas.width - 2 * pad) / v.width, (canvas.height - 2 * pad) / v.height);
+  const w = v.width * s, h = v.height * s;
+  return { x: (canvas.width - w) / 2, y: (canvas.height - h) / 2, w, h, dpr };
+}
+function badge(c, x, y, text, color, dpr) {
+  const r = 11 * dpr; c.font = `700 ${12 * dpr}px system-ui, sans-serif`;
+  const tw = Math.max(r * 2, c.measureText(text).width + 12 * dpr);
+  c.fillStyle = color; c.beginPath(); c.roundRect(x, y, tw, r * 2, r); c.fill();
+  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + r + 0.5 * dpr);
+  return tw;
+}
+function drawOverlay(c, L, opts = {}) {
+  const { dpr } = L, A = state.analysis;
+  state.els.forEach((el, i) => {
+    const x = L.x + el.x * L.w, y = L.y + el.y * L.h, w = el.w * L.w, h = el.h * L.h;
+    let color = '#4f8cff';
+    if (A && A.score !== null) color = A.perceived[i] === i ? '#3ccf8e' : Math.abs(A.perceived[i] - i) === 1 ? '#ffc247' : '#ff5d6c';
+    c.lineWidth = (i === state.sel && !opts.export ? 3 : 2) * dpr; c.strokeStyle = color;
+    c.setLineDash([]); c.strokeRect(x, y, w, h);
+    c.fillStyle = color + '18'; c.fillRect(x, y, w, h);
+    const bw = badge(c, x + 4 * dpr, y + 4 * dpr, String(i + 1), '#4f8cff', dpr);
+    if (A) badge(c, x + 8 * dpr + bw, y + 4 * dpr, String(A.perceived[i] + 1), '#ff8a3d', dpr);
+    c.font = `600 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top';
+    const label = el.label || 'Untitled';
+    const ly = y + h + 4 * dpr + 18 * dpr > L.y + L.h ? y - 20 * dpr : y + h + 4 * dpr;
+    const lw = c.measureText(label).width + 10 * dpr;
+    c.fillStyle = 'rgba(15,17,21,0.85)'; c.fillRect(x, ly, lw, 17 * dpr);
+    c.fillStyle = '#fff'; c.fillText(label, x + 5 * dpr, ly + 2.5 * dpr);
+  });
+  if (A) for (const s of A.hotspots) {
+    const x = L.x + s.x * L.w, y = L.y + s.y * L.h, r = Math.min(L.w, L.h) * 0.06;
+    c.setLineDash([6 * dpr, 5 * dpr]); c.lineWidth = 2 * dpr; c.strokeStyle = '#ff5d6c';
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    badge(c, x - 11 * dpr, y - r - 26 * dpr, '?', '#ff5d6c', dpr);
+  }
+  if (state.drag && state.drag.mode === 'new') {
+    const d = state.drag, x = L.x + Math.min(d.x0, d.x1) * L.w, y = L.y + Math.min(d.y0, d.y1) * L.h;
+    c.setLineDash([5 * dpr, 4 * dpr]); c.strokeStyle = '#fff'; c.lineWidth = 1.5 * dpr;
+    c.strokeRect(x, y, Math.abs(d.x1 - d.x0) * L.w, Math.abs(d.y1 - d.y0) * L.h); c.setLineDash([]);
+  }
+}
+function render() {
+  const L = state.layout = layout();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $('#drop').style.display = state.img ? 'none' : 'flex';
+  if (!L) return;
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (state.view === 'heat') {
+    ctx.globalAlpha = 0.35; ctx.drawImage(state.views.gray, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
+    ctx.drawImage(state.views.heat, L.x, L.y, L.w, L.h);
+  } else ctx.drawImage(state.views[state.view], L.x, L.y, L.w, L.h);
+  drawOverlay(ctx, L);
+}
+
+/* ---------- side panel ---------- */
+const esc = s => s.replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+function renderList() {
+  const list = $('#elList');
+  if (!state.els.length) { list.innerHTML = '<p class="hint muted">No elements yet. Drag a box around your most important element first.</p>'; return; }
+  list.innerHTML = state.els.map((el, i) => `
+    <div class="el ${i === state.sel ? 'sel' : ''}" data-i="${i}">
+      <span class="badge b-intent">${i + 1}</span>
+      <input value="${esc(el.label)}" data-i="${i}" placeholder="Name this element" aria-label="Element name">
+      <button data-act="up" data-i="${i}" title="Notice earlier" ${i === 0 ? 'disabled' : ''}>↑</button>
+      <button data-act="down" data-i="${i}" title="Notice later" ${i === state.els.length - 1 ? 'disabled' : ''}>↓</button>
+      <button data-act="del" data-i="${i}" title="Remove">✕</button>
+    </div>`).join('');
+}
+function renderResults() {
+  const A = state.analysis, res = $('#results'), fx = $('#fixes');
+  if (!A || A.score === null) {
+    res.innerHTML = '<p class="hint muted">Box at least two elements to compare.</p>';
+    fx.innerHTML = '<p class="hint muted">Suggestions appear here.</p>'; return;
+  }
+  const col = A.score >= 80 ? 'var(--good)' : A.score >= 50 ? 'var(--warn)' : 'var(--bad)';
+  const verdict = A.score >= 80 ? 'Reads the way you meant.' : A.score >= 50 ? 'Close, but the order is off in places.' : 'People will notice things in a very different order than you planned.';
+  res.innerHTML = `
+    <div id="score"><div id="scoreNum" style="color:${col}">${A.score}</div><div><b>Hierarchy match</b><div class="muted">${verdict}</div></div></div>
+    <div class="cols">
+      <div><div class="t">You intended</div><ol>${state.els.map(e => `<li>${esc(e.label || 'Untitled')}</li>`).join('')}</ol></div>
+      <div><div class="t">People will likely see</div><ol>${A.order.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('')}</ol></div>
+    </div>`;
+  const items = state.els.map((_, i) => adviceFor(i));
+  const hs = A.hotspots.map(s => ({ cls: 'bad', title: `Unlabeled hotspot, ${where(s.x, s.y)}`,
+    tips: ['Something you haven\'t boxed is drawing strong attention (dashed red circle). Box it to rank it, or tone it down if it\'s noise.'] }));
+  const sorted = [...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
+  fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
+}
+function update() { analyze(); render(); renderList(); renderResults(); }
+
+$('#elList').addEventListener('input', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  state.els[+e.target.dataset.i].label = e.target.value; analyze(); render(); renderResults();
+});
+$('#elList').addEventListener('click', e => {
+  const b = e.target.closest('button'), row = e.target.closest('.el');
+  if (b) {
+    const i = +b.dataset.i, els = state.els;
+    if (b.dataset.act === 'up' && i > 0) { [els[i - 1], els[i]] = [els[i], els[i - 1]]; state.sel = i - 1; }
+    if (b.dataset.act === 'down' && i < els.length - 1) { [els[i + 1], els[i]] = [els[i], els[i + 1]]; state.sel = i + 1; }
+    if (b.dataset.act === 'del') { els.splice(i, 1); state.sel = -1; }
+    update(); return;
+  }
+  if (row) { state.sel = +row.dataset.i; render(); document.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', +n.dataset.i === state.sel)); }
+});
+
+/* ---------- canvas interaction ---------- */
+function toNorm(ev) {
+  const r = canvas.getBoundingClientRect(), L = state.layout, dpr = L.dpr;
+  return { x: ((ev.clientX - r.left) * dpr - L.x) / L.w, y: ((ev.clientY - r.top) * dpr - L.y) / L.h };
+}
+const clamp01 = v => Math.max(0, Math.min(1, v));
+function hit(p) {
+  for (let i = state.els.length - 1; i >= 0; i--) {
+    const e = state.els[i];
+    if (p.x >= e.x && p.x <= e.x + e.w && p.y >= e.y && p.y <= e.y + e.h) return i;
+  }
+  return -1;
+}
+canvas.addEventListener('pointerdown', ev => {
+  if (!state.img) return;
+  const p = toNorm(ev), i = hit(p);
+  canvas.setPointerCapture(ev.pointerId);
+  if (i >= 0 && !ev.shiftKey) {
+    state.sel = i; const e = state.els[i];
+    state.drag = { mode: 'move', i, dx: p.x - e.x, dy: p.y - e.y };
+  } else {
+    state.drag = { mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) };
+  }
+  render(); renderList();
+});
+canvas.addEventListener('pointermove', ev => {
+  if (!state.img) return;
+  const p = toNorm(ev), d = state.drag;
+  if (!d) { canvas.style.cursor = hit(p) >= 0 ? 'move' : 'crosshair'; return; }
+  if (d.mode === 'new') { d.x1 = clamp01(p.x); d.y1 = clamp01(p.y); render(); }
+  else { const e = state.els[d.i]; e.x = Math.max(0, Math.min(1 - e.w, p.x - d.dx)); e.y = Math.max(0, Math.min(1 - e.h, p.y - d.dy)); analyze(); render(); }
+});
+canvas.addEventListener('pointerup', () => {
+  const d = state.drag; state.drag = null;
+  if (!d) return;
+  if (d.mode === 'new') {
+    const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
+    if (w > 0.01 && h > 0.01) {
+      state.els.push({ x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h, label: `Element ${state.nextId++}` });
+      state.sel = state.els.length - 1;
+      update();
+      const inp = document.querySelector(`#elList input[data-i="${state.sel}"]`); if (inp) { inp.focus(); inp.select(); }
+      return;
+    }
+  }
+  update();
+});
+document.addEventListener('keydown', ev => {
+  if (ev.target.tagName === 'INPUT') return;
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { state.els.splice(state.sel, 1); state.sel = -1; update(); }
+});
+
+/* ---------- loading ---------- */
+function loadImage(img, preset) {
+  state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img);
+  state.views.heat = heatCanvas(state.sal);
+  state.els = preset || []; state.sel = -1; state.nextId = state.els.length + 1;
+  update();
+}
+function loadFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => { loadImage(img); URL.revokeObjectURL(url); };
+  img.src = url;
+}
+$('#file').addEventListener('change', e => loadFile(e.target.files[0]));
+const drop = $('#stage');
+drop.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
+drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
+drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); loadFile(e.dataTransfer.files[0]); });
+document.addEventListener('paste', e => {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
+  if (item) loadFile(item.getAsFile());
+});
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  state.view = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+  render();
+}));
+window.addEventListener('resize', render);
+
+/* ---------- demo design ---------- */
+function demo() {
+  const W = 1280, H = 820, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f7f5f0'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, 72);
+  g.fillStyle = '#e6e2da'; g.fillRect(0, 72, W, 1);
+  g.fillStyle = '#222'; g.font = '700 26px system-ui, sans-serif'; g.fillText('wayfare', 48, 46);
+  g.fillStyle = '#777'; g.font = '16px system-ui, sans-serif';
+  ['Destinations', 'Pricing', 'Stories', 'Log in'].forEach((t, i) => g.fillText(t, 760 + i * 120, 44));
+  // headline
+  g.fillStyle = '#2b2b2b'; g.font = '700 52px system-ui, sans-serif';
+  g.fillText('Plan trips together,', 64, 220); g.fillText('without the group chat.', 64, 282);
+  g.fillStyle = '#8a8a8a'; g.font = '20px system-ui, sans-serif';
+  g.fillText('Shared itineraries, split costs and live votes,', 64, 336); g.fillText('all in one place.', 64, 364);
+  // weak CTA
+  g.fillStyle = '#dfe6ee'; g.beginPath(); g.roundRect(64, 400, 170, 50, 10); g.fill();
+  g.fillStyle = '#7d8fa3'; g.font = '600 18px system-ui, sans-serif'; g.fillText('Start free', 106, 431);
+  g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 252, 431);
+  // hero illustration
+  const grd = g.createLinearGradient(700, 120, 1220, 560); grd.addColorStop(0, '#ff7a3d'); grd.addColorStop(1, '#8a3dff');
+  g.fillStyle = grd; g.beginPath(); g.roundRect(700, 120, 520, 420, 28); g.fill();
+  g.fillStyle = '#ffd23d'; g.beginPath(); g.arc(1080, 230, 62, 0, 7); g.fill();
+  g.fillStyle = '#2a1a5e'; g.beginPath(); g.moveTo(700, 540); g.lineTo(880, 330); g.lineTo(1000, 450); g.lineTo(1080, 380); g.lineTo(1220, 540); g.fill();
+  // sale badge
+  g.fillStyle = '#e8202a'; g.beginPath(); g.arc(1190, 130, 54, 0, 7); g.fill();
+  g.fillStyle = '#fff'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('50%', 1190, 128); g.font = '700 14px system-ui, sans-serif'; g.fillText('OFF', 1190, 150);
+  g.textAlign = 'left';
+  // feature cards
+  ['Shared itinerary', 'Split costs', 'Group votes'].forEach((t, i) => {
+    const x = 64 + i * 392;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, 610, 360, 160, 16); g.fill();
+    g.fillStyle = '#e9e5dd'; g.beginPath(); g.arc(x + 44, 660, 20, 0, 7); g.fill();
+    g.fillStyle = '#333'; g.font = '600 20px system-ui, sans-serif'; g.fillText(t, x + 28, 716);
+    g.fillStyle = '#999'; g.font = '15px system-ui, sans-serif'; g.fillText('Everyone sees the same plan, live.', x + 28, 744);
+  });
+  const img = new Image();
+  img.onload = () => loadImage(img, [
+    { x: 60 / W, y: 396 / H, w: 178 / W, h: 58 / H, label: 'Start free button' },
+    { x: 56 / W, y: 170 / H, w: 600 / W, h: 130 / H, label: 'Headline' },
+    { x: 700 / W, y: 120 / H, w: 520 / W, h: 420 / H, label: 'Hero illustration' },
+    { x: 1134 / W, y: 74 / H, w: 112 / W, h: 112 / H, label: '50% off badge' },
+  ]);
+  img.src = c.toDataURL();
+}
+$('#demoBtn').addEventListener('click', demo);
+$('#demoBtn2').addEventListener('click', demo);
+
+/* ---------- 1-second glance test ---------- */
+$('#glanceBtn').addEventListener('click', () => {
+  if (!state.img) return;
+  const f = $('#flash'); f.style.display = 'flex';
+  const src = state.views.original.toDataURL('image/jpeg', 0.9);
+  let n = 3;
+  const tick = () => {
+    if (n > 0) { f.innerHTML = `<div class="msg">Get ready. Look at the center of the screen.</div><div class="big">${n}</div>`; n--; setTimeout(tick, 700); return; }
+    f.innerHTML = `<img src="${src}" alt="">`;
+    setTimeout(() => {
+      const A = state.analysis;
+      const top = A ? A.order.slice(0, 3).map(i => esc(state.els[i].label || 'Untitled')) : [];
+      f.innerHTML = `<div class="big">What did you notice first?</div>
+        <div class="msg">${top.length ? `Glance predicts: <b>${top.map((t, i) => `${i + 1}. ${t}`).join(' &nbsp; ')}</b>. Did your eye agree? Try it on a teammate who hasn't seen the design.` : 'Box a few elements to compare your answer with the prediction.'}</div>
+        <button class="primary" id="flashClose">Back to Glance</button>`;
+      $('#flashClose').onclick = () => { f.style.display = 'none'; };
+    }, 1000);
+  };
+  tick();
+});
+
+/* ---------- export ---------- */
+$('#exportBtn').addEventListener('click', () => {
+  if (!state.img) return;
+  const v = state.views.original, c = document.createElement('canvas');
+  c.width = v.width; c.height = v.height;
+  const g = c.getContext('2d'); g.drawImage(state.view === 'heat' ? v : state.views[state.view], 0, 0);
+  if (state.view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
+  drawOverlay(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, { export: true });
+  const a = document.createElement('a'); a.download = 'glance-report.png'; a.href = c.toDataURL('image/png'); a.click();
+});
+
+render(); renderList();
+})();
+</script>
+</body>
+</html>
