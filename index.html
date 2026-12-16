@@ -95,6 +95,7 @@
       <span class="sep"></span>
       <button data-view="original" class="on">Original</button>
       <button data-view="heat">Attention heatmap</button>
+      <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
       <button data-view="squint">Squint</button>
       <button data-view="gray">Grayscale</button>
       <button data-view="protan">Protanopia</button>
@@ -473,6 +474,54 @@ function runAutoFind() {
 $('#autoBtn').addEventListener('click', runAutoFind);
 $('#autoBtn2').addEventListener('click', runAutoFind);
 
+/* ---------- predicted gaze path ---------- */
+function gazePath(sal, n = 7) {
+  const { w, h } = sal, S = Float32Array.from(sal.S), pts = [];
+  const rad = Math.max(w, h) / 8;
+  for (let k = 0; k < n; k++) {
+    let best = -1, bi = 0;
+    const prev = pts[pts.length - 1];
+    for (let i = 0; i < S.length; i++) {
+      let v = S[i];
+      if (prev) { // eyes prefer short hops: mild distance penalty
+        const dx = (i % w) / w - prev.x, dy = Math.floor(i / w) / h - prev.y;
+        v *= 1 - 0.35 * Math.min(1, Math.hypot(dx, dy));
+      }
+      if (v > best) { best = v; bi = i; }
+    }
+    if (best < 0.08) break;
+    const x = bi % w, y = Math.floor(bi / w);
+    pts.push({ x: (x + 0.5) / w, y: (y + 0.5) / h, v: S[bi] });
+    for (let yy = Math.max(0, Math.floor(y - rad)); yy < Math.min(h, y + rad); yy++)
+      for (let xx = Math.max(0, Math.floor(x - rad)); xx < Math.min(w, x + rad); xx++) {
+        const d = Math.hypot(xx - x, yy - y) / rad; if (d < 1) S[yy * w + xx] *= d * d;
+      }
+  }
+  return pts;
+}
+function drawGaze(c, L, t = 1) {
+  const pts = state.gaze || [], dpr = L.dpr; if (!pts.length) return;
+  const shown = Math.min(pts.length, Math.max(1, Math.ceil(t * pts.length)));
+  c.lineWidth = 3 * dpr; c.strokeStyle = 'rgba(255,138,61,0.85)'; c.setLineDash([]);
+  c.beginPath();
+  pts.slice(0, shown).forEach((p, i) => { const x = L.x + p.x * L.w, y = L.y + p.y * L.h; i ? c.lineTo(x, y) : c.moveTo(x, y); });
+  c.stroke();
+  pts.slice(0, shown).forEach((p, i) => {
+    const x = L.x + p.x * L.w, y = L.y + p.y * L.h, r = (12 + 10 * p.v) * dpr;
+    c.fillStyle = 'rgba(255,138,61,0.25)'; c.beginPath(); c.arc(x, y, r * 1.8, 0, 7); c.fill();
+    c.fillStyle = '#ff8a3d'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = `800 ${14 * dpr}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(i + 1), x, y + 0.5 * dpr);
+  });
+}
+let gazeAnim = 0;
+function animateGaze() {
+  cancelAnimationFrame(gazeAnim);
+  const t0 = performance.now(), reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => { state.gazeT = reduce ? 1 : Math.min(1, (now - t0) / 2200); render(); if (state.gazeT < 1 && state.view === 'gaze') gazeAnim = requestAnimationFrame(step); };
+  gazeAnim = requestAnimationFrame(step);
+}
+
 /* ---------- rendering ---------- */
 function layout() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -530,6 +579,9 @@ function render() {
   if (state.view === 'heat') {
     ctx.globalAlpha = 0.35; ctx.drawImage(state.views.gray, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     ctx.drawImage(state.views.heat, L.x, L.y, L.w, L.h);
+  } else if (state.view === 'gaze') {
+    ctx.globalAlpha = 0.55; ctx.drawImage(state.views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
+    drawGaze(ctx, L, state.gazeT ?? 1); return;
   } else ctx.drawImage(state.views[state.view], L.x, L.y, L.w, L.h);
   drawOverlay(ctx, L);
 }
@@ -681,7 +733,7 @@ function loadImage(img, preset, opts = {}) {
   const keep = !preset && $('#keepBoxes').checked && state.els.length > 0;
   if (!keep && !opts.keepHistory) state.versions = [];
   state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img); state.lum = buildLum(img);
-  state.views.heat = heatCanvas(state.sal);
+  state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed;
   state.versions.push({ img, els: null, score: null, name: opts.name || `Version ${state.versions.length + 1}` });
@@ -692,7 +744,7 @@ function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return;
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
   state.cur = k; state.img = v.img; state.views = buildViews(v.img); state.sal = computeSaliency(v.img); state.lum = buildLum(v.img);
-  state.views.heat = heatCanvas(state.sal);
+  state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
   state.sel = -1; update();
 }
@@ -728,6 +780,7 @@ document.addEventListener('paste', e => {
 });
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
   state.view = b.dataset.view;
+  if (state.view === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
   render();
 }));
@@ -823,9 +876,9 @@ $('#exportBtn').addEventListener('click', () => {
   if (!state.img) return;
   const v = state.views.original, c = document.createElement('canvas');
   c.width = v.width; c.height = v.height;
-  const g = c.getContext('2d'); g.drawImage(state.view === 'heat' ? v : state.views[state.view], 0, 0);
+  const g = c.getContext('2d'); g.drawImage(state.view === 'heat' || state.view === 'gaze' ? v : state.views[state.view], 0, 0);
   if (state.view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
-  drawOverlay(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, { export: true });
+  if (state.view === 'gaze') drawGaze(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, 1); else drawOverlay(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, { export: true });
   const a = document.createElement('a'); a.download = 'glance-report.png'; a.href = c.toDataURL('image/png'); a.click();
 });
 
