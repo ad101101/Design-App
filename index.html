@@ -64,6 +64,12 @@
   #flash .msg { max-width: 520px; font-size: 16px; color: #ccd; }
   input[type=file] { display: none; }
   .muted { color: var(--muted); }
+  .ver { display: grid; grid-template-columns: 34px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
+  .ver.cur { font-weight: 700; }
+  .ver .bar { height: 10px; background: var(--panel2); border-radius: 5px; overflow: hidden; border: 1px solid var(--line); }
+  .ver .bar i { display: block; height: 100%; }
+  .ver .d { font-size: 12px; text-align: right; }
+  button:disabled { opacity: 0.4; cursor: default; }
 </style>
 </head>
 <body>
@@ -87,6 +93,8 @@
       <button data-view="tritan">Tritanopia</button>
       <span class="sep"></span>
       <button id="glanceBtn">1-second test</button>
+      <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
+      <button id="copyBtn">Copy report</button>
       <button id="exportBtn">Export PNG</button>
       <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     </div>
@@ -107,6 +115,11 @@
     <h3>2 · How it actually reads</h3>
     <div id="results"><p class="hint muted">Box at least two elements to compare.</p></div>
 
+    <h3>Versions</h3>
+    <p class="hint">Changed your design? Load the new screenshot and Glance keeps your boxes, so you can see if the score went up.</p>
+    <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="keepBoxes" checked style="display:inline"> Keep my boxes when I load a new version</label>
+    <div id="versions"><p class="hint muted">Each design you load shows up here with its score.</p></div>
+
     <h3>3 · Fixes</h3>
     <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
 
@@ -121,7 +134,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const canvas = $('#canvas'), ctx = canvas.getContext('2d');
-const state = { img: null, views: {}, view: 'original', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1 };
+const state = { img: null, views: {}, view: 'original', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1, undo: [], versions: [], cur: -1, demoFixed: false };
 
 /* ---------- color helpers ---------- */
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -168,7 +181,7 @@ function normalize(arr) {
 
 /* ---------- saliency ---------- */
 function computeSaliency(img) {
-  const maxDim = 220;
+  const maxDim = 320;
   const sc = Math.min(1, maxDim / Math.max(img.width, img.height));
   const w = Math.max(8, Math.round(img.width * sc)), h = Math.max(8, Math.round(img.height * sc));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
@@ -204,6 +217,14 @@ function computeSaliency(img) {
   }
   normalize(glob);
   for (let i = 0; i < N; i++) S[i] += 0.6 * glob[i];
+  // text & fine detail: local density of high-frequency luminance edges
+  const det = new Float32Array(N);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x;
+    det[i] = Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]);
+  }
+  const dens = normalize(gauss(det, w, h, m / 45));
+  for (let i = 0; i < N; i++) S[i] += 0.9 * dens[i];
   let S2 = gauss(S, w, h, Math.max(1, m / 90));
   // center + top-left reading bias
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -325,6 +346,7 @@ function analyze() {
   const maxD = Math.floor(n * n / 2) || 1;
   const score = n < 2 ? null : Math.round(100 * (1 - D / maxD));
   state.analysis = { stats, perceived, order, score, hotspots: findHotspots(state.sal, state.els) };
+  if (state.cur >= 0) state.versions[state.cur].score = score;
 }
 
 function adviceFor(i) {
@@ -387,8 +409,9 @@ function drawOverlay(c, L, opts = {}) {
     c.lineWidth = (i === state.sel && !opts.export ? 3 : 2) * dpr; c.strokeStyle = color;
     c.setLineDash([]); c.strokeRect(x, y, w, h);
     c.fillStyle = color + '18'; c.fillRect(x, y, w, h);
-    const bw = badge(c, x + 4 * dpr, y + 4 * dpr, String(i + 1), '#4f8cff', dpr);
-    if (A) badge(c, x + 8 * dpr + bw, y + 4 * dpr, String(A.perceived[i] + 1), '#ff8a3d', dpr);
+    const by = h < 34 * dpr ? Math.max(L.y, y - 26 * dpr) : y + 4 * dpr;
+    const bw = badge(c, x + 4 * dpr, by, String(i + 1), '#4f8cff', dpr);
+    if (A) badge(c, x + 8 * dpr + bw, by, String(A.perceived[i] + 1), '#ff8a3d', dpr);
     c.font = `600 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top';
     const label = el.label || 'Untitled';
     const ly = y + h + 4 * dpr + 18 * dpr > L.y + L.h ? y - 20 * dpr : y + h + 4 * dpr;
@@ -455,16 +478,22 @@ function renderResults() {
   const sorted = [...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
-function update() { analyze(); render(); renderList(); renderResults(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; }
+function snap() { state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
+function undo() { if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
+$('#undoBtn').addEventListener('click', undo);
 
+$('#elList').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') state.renamePending = true; });
 $('#elList').addEventListener('input', e => {
   if (e.target.tagName !== 'INPUT') return;
+  if (state.renamePending) { snap(); state.renamePending = false; $('#undoBtn').disabled = false; }
   state.els[+e.target.dataset.i].label = e.target.value; analyze(); render(); renderResults();
 });
 $('#elList').addEventListener('click', e => {
   const b = e.target.closest('button'), row = e.target.closest('.el');
   if (b) {
     const i = +b.dataset.i, els = state.els;
+    snap();
     if (b.dataset.act === 'up' && i > 0) { [els[i - 1], els[i]] = [els[i], els[i - 1]]; state.sel = i - 1; }
     if (b.dataset.act === 'down' && i < els.length - 1) { [els[i + 1], els[i]] = [els[i], els[i + 1]]; state.sel = i + 1; }
     if (b.dataset.act === 'del') { els.splice(i, 1); state.sel = -1; }
@@ -491,7 +520,7 @@ canvas.addEventListener('pointerdown', ev => {
   const p = toNorm(ev), i = hit(p);
   canvas.setPointerCapture(ev.pointerId);
   if (i >= 0 && !ev.shiftKey) {
-    state.sel = i; const e = state.els[i];
+    snap(); state.sel = i; const e = state.els[i];
     state.drag = { mode: 'move', i, dx: p.x - e.x, dy: p.y - e.y };
   } else {
     state.drag = { mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) };
@@ -508,9 +537,11 @@ canvas.addEventListener('pointermove', ev => {
 canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
+  if (d.mode === 'move' && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
     const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
     if (w > 0.01 && h > 0.01) {
+      snap();
       state.els.push({ x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h, label: `Element ${state.nextId++}` });
       state.sel = state.els.length - 1;
       update();
@@ -522,20 +553,49 @@ canvas.addEventListener('pointerup', () => {
 });
 document.addEventListener('keydown', ev => {
   if (ev.target.tagName === 'INPUT') return;
-  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { state.els.splice(state.sel, 1); state.sel = -1; update(); }
+  if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); return; }
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { snap(); state.els.splice(state.sel, 1); state.sel = -1; update(); }
 });
 
 /* ---------- loading ---------- */
-function loadImage(img, preset) {
+function loadImage(img, preset, opts = {}) {
+  const keep = !preset && $('#keepBoxes').checked && state.els.length > 0;
+  if (!keep && !opts.keepHistory) state.versions = [];
   state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img);
   state.views.heat = heatCanvas(state.sal);
-  state.els = preset || []; state.sel = -1; state.nextId = state.els.length + 1;
+  if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
+  state.sel = -1; state.demoFixed = !!opts.demoFixed;
+  state.versions.push({ img, els: null, score: null, name: opts.name || `Version ${state.versions.length + 1}` });
+  state.cur = state.versions.length - 1;
   update();
 }
+function switchVersion(k) {
+  const v = state.versions[k]; if (!v || k === state.cur) return;
+  state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
+  state.cur = k; state.img = v.img; state.views = buildViews(v.img); state.sal = computeSaliency(v.img);
+  state.views.heat = heatCanvas(state.sal);
+  if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
+  state.sel = -1; update();
+}
+function renderVersions() {
+  const box = $('#versions'), V = state.versions;
+  if (!V.length) { box.innerHTML = '<p class="hint muted">Each design you load shows up here with its score.</p>'; return; }
+  const color = s => s === null ? 'var(--line)' : s >= 80 ? 'var(--good)' : s >= 50 ? 'var(--warn)' : 'var(--bad)';
+  box.innerHTML = V.map((v, k) => {
+    const prev = k > 0 ? V[k - 1].score : null, d = v.score !== null && prev !== null ? v.score - prev : null;
+    return `<div class="ver ${k === state.cur ? 'cur' : ''}" data-k="${k}" title="Show ${esc(v.name)}">
+      <span>v${k + 1}</span>
+      <div><div style="margin-bottom:2px">${esc(v.name)}${v.score !== null ? ` · <b>${v.score}</b>` : ''}</div><div class="bar"><i style="width:${v.score ?? 0}%;background:${color(v.score)}"></i></div></div>
+      <span class="d" style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d === null ? '' : (d > 0 ? '+' : '') + d}</span>
+    </div>`;
+  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Demo: original' ? '<button class="primary" id="fixDemo" style="width:100%;margin-top:6px">Load the fixed version of the demo</button>' : '');
+  const fb = $('#fixDemo'); if (fb) fb.onclick = () => demo(true);
+}
+$('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
   const url = URL.createObjectURL(file), img = new Image();
-  img.onload = () => { loadImage(img); URL.revokeObjectURL(url); };
+  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && state.els.length > 0, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); URL.revokeObjectURL(url); };
   img.src = url;
 }
 $('#file').addEventListener('change', e => loadFile(e.target.files[0]));
@@ -555,7 +615,7 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 window.addEventListener('resize', render);
 
 /* ---------- demo design ---------- */
-function demo() {
+function demo(fixed) {
   const W = 1280, H = 820, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#f7f5f0'; g.fillRect(0, 0, W, H);
@@ -565,22 +625,34 @@ function demo() {
   g.fillStyle = '#777'; g.font = '16px system-ui, sans-serif';
   ['Destinations', 'Pricing', 'Stories', 'Log in'].forEach((t, i) => g.fillText(t, 760 + i * 120, 44));
   // headline
-  g.fillStyle = '#2b2b2b'; g.font = '700 52px system-ui, sans-serif';
+  g.fillStyle = fixed ? '#111' : '#2b2b2b'; g.font = '700 52px system-ui, sans-serif';
   g.fillText('Plan trips together,', 64, 220); g.fillText('without the group chat.', 64, 282);
   g.fillStyle = '#8a8a8a'; g.font = '20px system-ui, sans-serif';
   g.fillText('Shared itineraries, split costs and live votes,', 64, 336); g.fillText('all in one place.', 64, 364);
-  // weak CTA
-  g.fillStyle = '#dfe6ee'; g.beginPath(); g.roundRect(64, 400, 170, 50, 10); g.fill();
-  g.fillStyle = '#7d8fa3'; g.font = '600 18px system-ui, sans-serif'; g.fillText('Start free', 106, 431);
-  g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 252, 431);
-  // hero illustration
-  const grd = g.createLinearGradient(700, 120, 1220, 560); grd.addColorStop(0, '#ff7a3d'); grd.addColorStop(1, '#8a3dff');
+  // call to action
+  if (fixed) {
+    g.fillStyle = '#e8430c'; g.beginPath(); g.roundRect(64, 396, 250, 68, 12); g.fill();
+    g.fillStyle = '#fff'; g.font = '700 24px system-ui, sans-serif'; g.fillText('Start free  →', 104, 438);
+    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 334, 436);
+  } else {
+    g.fillStyle = '#dfe6ee'; g.beginPath(); g.roundRect(64, 400, 170, 50, 10); g.fill();
+    g.fillStyle = '#7d8fa3'; g.font = '600 18px system-ui, sans-serif'; g.fillText('Start free', 106, 431);
+    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 252, 431);
+  }
+  // hero illustration (calmer in the fixed version)
+  const grd = g.createLinearGradient(700, 120, 1220, 560);
+  grd.addColorStop(0, fixed ? '#efe3da' : '#ff7a3d'); grd.addColorStop(1, fixed ? '#e2dcea' : '#8a3dff');
   g.fillStyle = grd; g.beginPath(); g.roundRect(700, 120, 520, 420, 28); g.fill();
-  g.fillStyle = '#ffd23d'; g.beginPath(); g.arc(1080, 230, 62, 0, 7); g.fill();
-  g.fillStyle = '#2a1a5e'; g.beginPath(); g.moveTo(700, 540); g.lineTo(880, 330); g.lineTo(1000, 450); g.lineTo(1080, 380); g.lineTo(1220, 540); g.fill();
-  // sale badge
-  g.fillStyle = '#e8202a'; g.beginPath(); g.arc(1190, 130, 54, 0, 7); g.fill();
-  g.fillStyle = '#fff'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('50%', 1190, 128); g.font = '700 14px system-ui, sans-serif'; g.fillText('OFF', 1190, 150);
+  g.fillStyle = fixed ? '#efe1bd' : '#ffd23d'; g.beginPath(); g.arc(1080, 230, 62, 0, 7); g.fill();
+  g.fillStyle = fixed ? '#cfc6dc' : '#2a1a5e'; g.beginPath(); g.moveTo(700, 540); g.lineTo(880, 330); g.lineTo(1000, 450); g.lineTo(1080, 380); g.lineTo(1220, 540); g.fill();
+  // sale badge (a quiet pill in the fixed version)
+  if (fixed) {
+    g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(1110, 92, 104, 32, 16); g.fill();
+    g.fillStyle = '#8a7f75'; g.font = '600 14px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('50% off', 1162, 113);
+  } else {
+    g.fillStyle = '#e8202a'; g.beginPath(); g.arc(1190, 130, 54, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = '800 22px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('50%', 1190, 128); g.font = '700 14px system-ui, sans-serif'; g.fillText('OFF', 1190, 150);
+  }
   g.textAlign = 'left';
   // feature cards
   ['Shared itinerary', 'Split costs', 'Group votes'].forEach((t, i) => {
@@ -591,16 +663,20 @@ function demo() {
     g.fillStyle = '#999'; g.font = '15px system-ui, sans-serif'; g.fillText('Everyone sees the same plan, live.', x + 28, 744);
   });
   const img = new Image();
-  img.onload = () => loadImage(img, [
-    { x: 60 / W, y: 396 / H, w: 178 / W, h: 58 / H, label: 'Start free button' },
+  const boxes = [
+    fixed ? { x: 60 / W, y: 392 / H, w: 258 / W, h: 76 / H, label: 'Start free button' } : { x: 60 / W, y: 396 / H, w: 178 / W, h: 58 / H, label: 'Start free button' },
     { x: 56 / W, y: 170 / H, w: 600 / W, h: 130 / H, label: 'Headline' },
     { x: 700 / W, y: 120 / H, w: 520 / W, h: 420 / H, label: 'Hero illustration' },
-    { x: 1134 / W, y: 74 / H, w: 112 / W, h: 112 / H, label: '50% off badge' },
-  ]);
+    fixed ? { x: 1104 / W, y: 86 / H, w: 116 / W, h: 44 / H, label: '50% off badge' } : { x: 1134 / W, y: 74 / H, w: 112 / W, h: 112 / H, label: '50% off badge' },
+  ];
+  img.onload = () => {
+    if (fixed && state.versions.length) state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
+    loadImage(img, boxes, fixed ? { keepHistory: true, demoFixed: true, name: 'Demo: fixed' } : { name: 'Demo: original' });
+  };
   img.src = c.toDataURL();
 }
-$('#demoBtn').addEventListener('click', demo);
-$('#demoBtn2').addEventListener('click', demo);
+$('#demoBtn').addEventListener('click', () => demo(false));
+$('#demoBtn2').addEventListener('click', () => demo(false));
 
 /* ---------- 1-second glance test ---------- */
 $('#glanceBtn').addEventListener('click', () => {
@@ -634,7 +710,31 @@ $('#exportBtn').addEventListener('click', () => {
   const a = document.createElement('a'); a.download = 'glance-report.png'; a.href = c.toDataURL('image/png'); a.click();
 });
 
-render(); renderList();
+function reportText() {
+  const A = state.analysis;
+  if (!A || A.score === null) return 'Glance: box at least two elements to get a report.';
+  const L = i => state.els[i].label || 'Untitled';
+  const fixes = state.els.map((_, i) => adviceFor(i)).filter(f => f.cls !== 'ok');
+  const lines = [`Glance report: hierarchy match ${A.score}/100`, '',
+    'Intended order: ' + state.els.map((_, i) => `${i + 1}. ${L(i)}`).join('  '),
+    'Likely seen as: ' + A.order.map((i, r) => `${r + 1}. ${L(i)}`).join('  '), ''];
+  if (fixes.length) { lines.push('Fixes:'); for (const f of fixes) { lines.push('• ' + f.title.replace(/[“”]/g, '"')); for (const t of f.tips) lines.push('   - ' + t.replace(/[“”]/g, '"')); } }
+  else lines.push('Everything reads in the order you intended.');
+  if (A.hotspots.length) lines.push('', `Unlabeled hotspots: ${A.hotspots.map(h => where(h.x, h.y)).join(', ')}`);
+  if (state.versions.length > 1) lines.push('', 'Versions: ' + state.versions.map((v, k) => `v${k + 1} ${v.name} ${v.score ?? '–'}`).join(' → '));
+  return lines.join('\n');
+}
+$('#copyBtn').addEventListener('click', async () => {
+  const text = reportText(), b = $('#copyBtn');
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } t.remove();
+  }
+  b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy report'; }, 1600);
+});
+
+render(); renderList(); update();
 })();
 </script>
 </body>
