@@ -1,24 +1,94 @@
-# Glance
+<h1 align="center">Glance</h1>
 
-**Does your design read the way you meant?**
+<p align="center">
+  <a href="https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU">
+    <img src="https://img.shields.io/badge/%E2%96%B6%20Open%20Glance-4f8cff?style=for-the-badge&labelColor=ff8a3d" alt="Open Glance" height="48">
+  </a>
+</p>
 
-Every designer decides what people should notice first, second and third. Glance checks whether the design actually reads that way.
+<p align="center">
+  <a href="https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU">
+    <img src="Glance%20screenshot.png" alt="Glance app: click to open" width="100%">
+  </a>
+</p>
 
-1. Drop in a screenshot (upload, drag and drop, or paste).
-2. Drag boxes around the elements that matter and put them in the order you *intend* people to notice them.
-3. Glance predicts the order the design *actually* pulls the eye, shows both side by side with a **hierarchy match score**, and tells you how to fix each mismatch (size, contrast, color, position, or which element is stealing attention).
+<p align="center"><b>Click the picture or the button to open the app.</b></p>
 
-It also flags **unlabeled hotspots** (things you didn't box that grab attention), and has:
+---
 
-- an attention heatmap view
-- squint, grayscale, protanopia, deuteranopia and tritanopia views
-- a **1-second glance test** to try on a teammate
-- PNG export of the annotated design
+## What is Glance?
 
-## Run it
+**Glance** is a free website that tells you if your design reads the way you meant it to. All you need is a screenshot: no account, no plugin, nothing to install.
 
-It's a single static file with no build step and no dependencies. Open `index.html` in a browser, or serve the folder with any static server. Images never leave your device.
+Every designer decides what people should notice first, second and third. Glance checks whether that's what actually happens. It does two things:
 
-## How the prediction works
+1. **Compares what you want people to see with what they'll actually see.** Box the important parts of your design and put them in the order you *want* people to notice them. Glance predicts the order the design *really* pulls the eye and gives you a **hierarchy match score** from 0 to 100.
+2. **Tells you how to fix it.** For every element that's out of place, Glance says why, like "it's 21× smaller than the hero image" or "it's nearly colorless", and what to change.
 
-A fast, local heuristic rather than eye tracking: multi-scale color/brightness center-surround contrast in CIELAB, global color rarity, a center and top-left reading bias, and element size. Each boxed element gets a visual weight from its peak and mean attention and its area, and those weights are ranked against your intended order.
+## Features
+
+### Hierarchy check
+- **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
+- **Set your order**: the list order is the order you want people to notice things. Use the **↑** and **↓** buttons to change it
+- **Match score**: a score from 0 to 100, colored green (reads the way you meant), yellow (close) or red (very different)
+- **Side-by-side lists**: *You intended* next to *People will likely see*
+- **Two numbers on every box**: blue is your intended order, orange is the order people will likely notice it
+- **Colored boxes**: green means on target, yellow means off by one, red means way off
+- **Move boxes**: drag a box to move it. Click a box and press **Delete** to remove it
+
+### Fixes
+- **Why it's out of place**: for each element that reads too late, Glance compares it with the element stealing its attention and points to the biggest gaps:
+
+  | Problem | What Glance tells you |
+  |---|---|
+  | Too small | "It's 21.2× smaller than “Hero illustration”. Make it larger or give it more space." |
+  | Low contrast | "Its strongest contrast is 1.6:1 against 4.8:1…", plus a warning if it's under the 3:1 accessibility minimum |
+  | No color | "It's nearly colorless. Give it a vivid accent color that nothing else uses." |
+  | Too low on the page | "Move it up, or closer to where the eye lands first." |
+  | Something else is too loud | "Or quiet the competition: desaturate, shrink, or lower the contrast of …" |
+
+- **Attention thieves**: elements that read *earlier* than you planned get flagged too, with the reason (largest, most colorful, highest contrast, near the top)
+- **Unlabeled hotspots**: if something you didn't box is grabbing attention, Glance circles it with a dashed red line so you can box it or tone it down
+
+### Ways to look at your design
+- **Attention heatmap**: red and yellow show where eyes go first, blue shows where they don't
+- **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show
+- **Grayscale**: checks that your hierarchy still works without color
+- **Color blindness**: see the design as people with protanopia, deuteranopia or tritanopia see it
+- **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
+- **Export PNG**: saves your design with all the boxes and numbers on it
+
+### Easy to use
+- **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
+- **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost
+- **Private**: your images never leave your device
+
+## How to use it
+
+1. Open **[Glance](https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU)**, or download `index.html` and open it in your browser.
+2. Take a screenshot of your design and paste it in, or tap **Upload**.
+3. Drag a box around the element you want people to notice **first**, and name it.
+4. Box the next most important element, then the next. Use **↑** and **↓** to fix the order.
+5. Read your **match score** and the **Fixes** list, change your design, and check again.
+
+> **Tip:** Box between 3 and 6 elements. Fewer than 2 can't be compared, and too many makes the order hard to read.
+
+## How it works
+
+Glance is a single web page. There's no server and no account.
+
+- **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, and how rare that color is on the page. It adds a small boost for the center and top-left, where people tend to look first
+- **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
+- **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
+- **Contrast**: measured with the same formula as the WCAG accessibility guidelines
+- **Color blindness views** use the Machado (2009) color vision model
+- **It's a prediction, not eye tracking**: it's fast and usually right about the big picture, but test important designs with real people too
+
+## Built with
+
+- HTML, CSS and JavaScript in a single page, with no libraries
+- The HTML Canvas API for image processing and drawing
+
+## Author
+
+Made by **Aditya Srivastava**. All rights reserved. See [LICENSE](LICENSE).
