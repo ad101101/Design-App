@@ -61,6 +61,7 @@ Every designer decides what people should notice first, second and third. Glance
 
 ### Ways to look at your design
 - **Attention heatmap**: red and yellow show where eyes go first, blue shows where they don't
+- **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
 - **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: see the design as people with protanopia, deuteranopia or tritanopia see it
@@ -92,6 +93,7 @@ Every designer decides what people should notice first, second and third. Glance
 Glance is a single web page. There's no server and no account.
 
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
+- **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
