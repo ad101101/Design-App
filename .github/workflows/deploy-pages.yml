@@ -1,0 +1,54 @@
+name: Deploy site to Cloudflare Pages
+
+# Publishes the website to https://glance-design.pages.dev on every push to main.
+# Needs two repo secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+# (the same ones Fairway Access uses).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the secrets are added
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          missing=""
+          [ -n "$CF_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$CF_ACCOUNT" ] || missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          if [ -n "$missing" ]; then
+            echo "::error::Not deployed yet. Add these repo secrets (Settings → Secrets and variables → Actions), then run this workflow again:$missing"
+            exit 1
+          fi
+      - name: Collect the website files
+        run: |
+          mkdir site
+          cp index.html site/
+      - name: Create the Pages project (first time only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          if ! curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/glance-design" > /dev/null 2>&1; then
+            curl -sS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" \
+              --data '{"name":"glance-design","production_branch":"main"}' "$api" | jq '{success, errors}'
+          fi
+          addr="https://$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/glance-design" | jq -r .result.subdomain)"
+          echo "PAGES_ADDRESS $addr"
+          echo "## Glance is live at $addr" >> "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        uses: cloudflare/wrangler-action@v4
+        with:
+          wranglerVersion: '4'
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site --project-name glance-design --branch main --commit-dirty=true

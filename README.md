@@ -1,13 +1,13 @@
 <h1 align="center">Glance</h1>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU">
+  <a href="https://glance-design.pages.dev/">
     <img src="https://img.shields.io/badge/%E2%96%B6%20Open%20Glance-4f8cff?style=for-the-badge&labelColor=ff8a3d" alt="Open Glance" height="48">
   </a>
 </p>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU">
+  <a href="https://glance-design.pages.dev/">
     <img src="Glance%20screenshot.png" alt="Glance app: click to open" width="100%">
   </a>
 </p>
@@ -77,7 +77,7 @@ Every designer decides what people should notice first, second and third. Glance
 
 ## How to use it
 
-1. Open **[Glance](https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU)**, or download `index.html` and open it in your browser.
+1. Open **[Glance](https://glance-design.pages.dev/)**, or download `index.html` and open it in your browser.
 2. Take a screenshot of your design and paste it in, or tap **Upload**.
 3. Tap **✨ Auto-find elements**, or drag a box around each element yourself, and name them.
 4. Put them in the order you want people to notice them, using **↑** and **↓**.
@@ -102,8 +102,12 @@ Glance is a single web page. There's no server and no account.
 
 ## Built with
 
-- HTML, CSS and JavaScript in a single page, with no libraries
+- HTML, CSS and JavaScript in a single page, with no libraries, hosted on Cloudflare Pages
 - The HTML Canvas API for image processing and drawing
+
+## Website
+
+Glance is published to **[glance-design.pages.dev](https://glance-design.pages.dev/)** by the **Deploy site to Cloudflare Pages** workflow every time `main` changes. It needs two repo secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (*Settings → Secrets and variables → Actions*). The token needs the **Cloudflare Pages: Edit** permission.
 
 ## Author
 
