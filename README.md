@@ -35,6 +35,13 @@ Every designer decides what people should notice first, second and third. Glance
 - **Two numbers on every box**: blue is your intended order, orange is the order people will likely notice it
 - **Colored boxes**: green means on target, yellow means off by one, red means way off
 - **Move boxes**: drag a box to move it. Click a box and press **Delete** to remove it
+- **Undo**: tap **Undo** or press **Ctrl+Z** (**⌘+Z** on Mac) to take back the last change
+
+### Versions
+- **Check your fix**: changed your design? Load the new screenshot and Glance keeps your boxes, so you don't have to draw them again
+- **Score history**: every version is listed with its score and how much it went up or down, like *v1 · 0* then *v2 · 100 (+100)*
+- **Flip between versions**: tap any version to see it again with its own boxes
+- Untick **Keep my boxes when I load a new version** to start fresh with a different design
 
 ### Fixes
 - **Why it's out of place**: for each element that reads too late, Glance compares it with the element stealing its attention and points to the biggest gaps:
@@ -56,11 +63,12 @@ Every designer decides what people should notice first, second and third. Glance
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
-- **Export PNG**: saves your design with all the boxes and numbers on it
+- **Copy report**: copies the score, both orders and every fix as plain text, ready to paste into Slack, an email or a design review
+- **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Easy to use
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
-- **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost
+- **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
 - **Private**: your images never leave your device
 
 ## How to use it
@@ -69,7 +77,9 @@ Every designer decides what people should notice first, second and third. Glance
 2. Take a screenshot of your design and paste it in, or tap **Upload**.
 3. Drag a box around the element you want people to notice **first**, and name it.
 4. Box the next most important element, then the next. Use **↑** and **↓** to fix the order.
-5. Read your **match score** and the **Fixes** list, change your design, and check again.
+5. Read your **match score** and the **Fixes** list.
+6. Change your design, paste the new screenshot, and watch the score in **Versions**.
+7. Tap **Copy report** to share the results with your team.
 
 > **Tip:** Box between 3 and 6 elements. Fewer than 2 can't be compared, and too many makes the order hard to read.
 
@@ -77,7 +87,7 @@ Every designer decides what people should notice first, second and third. Glance
 
 Glance is a single web page. There's no server and no account.
 
-- **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, and how rare that color is on the page. It adds a small boost for the center and top-left, where people tend to look first
+- **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines
