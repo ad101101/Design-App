@@ -28,6 +28,7 @@ Every designer decides what people should notice first, second and third. Glance
 ## Features
 
 ### Hierarchy check
+- **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
 - **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
 - **Set your order**: the list order is the order you want people to notice things. Use the **↑** and **↓** buttons to change it
 - **Match score**: a score from 0 to 100, colored green (reads the way you meant), yellow (close) or red (very different)
@@ -35,6 +36,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Two numbers on every box**: blue is your intended order, orange is the order people will likely notice it
 - **Colored boxes**: green means on target, yellow means off by one, red means way off
 - **Move boxes**: drag a box to move it. Click a box and press **Delete** to remove it
+- **Contrast check**: every element shows its contrast ratio, colored green (passes WCAG AA for text, 4.5:1), yellow (only OK for large text and buttons, 3:1) or red (fails)
 - **Undo**: tap **Undo** or press **Ctrl+Z** (**⌘+Z** on Mac) to take back the last change
 
 ### Versions
@@ -70,13 +72,15 @@ Every designer decides what people should notice first, second and third. Glance
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
 - **Private**: your images never leave your device
+- **Remembers your work**: close the tab or reload, and your design and boxes come back
+- **Light and dark mode**: follows your phone or computer's setting
 
 ## How to use it
 
 1. Open **[Glance](https://claude.ai/artifact/Et7WRvGu5qXXuRczKoKMtU)**, or download `index.html` and open it in your browser.
 2. Take a screenshot of your design and paste it in, or tap **Upload**.
-3. Drag a box around the element you want people to notice **first**, and name it.
-4. Box the next most important element, then the next. Use **↑** and **↓** to fix the order.
+3. Tap **✨ Auto-find elements**, or drag a box around each element yourself, and name them.
+4. Put them in the order you want people to notice them, using **↑** and **↓**.
 5. Read your **match score** and the **Fixes** list.
 6. Change your design, paste the new screenshot, and watch the score in **Versions**.
 7. Tap **Copy report** to share the results with your team.
@@ -90,7 +94,9 @@ Glance is a single web page. There's no server and no account.
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
-- **Contrast**: measured with the same formula as the WCAG accessibility guidelines
+- **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
+- **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
+- **Saving**: your latest design and boxes are saved in your own browser (localStorage). Nothing is sent anywhere
 - **Color blindness views** use the Machado (2009) color vision model
 - **It's a prediction, not eye tracking**: it's fast and usually right about the big picture, but test important designs with real people too
 
