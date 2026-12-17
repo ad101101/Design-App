@@ -102,6 +102,7 @@
       <button data-view="deutan">Deuteranopia</button>
       <button data-view="tritan">Tritanopia</button>
       <span class="sep"></span>
+      <button id="compareBtn" title="Show this version next to the previous one" disabled>Compare versions</button>
       <button id="glanceBtn">1-second test</button>
       <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
       <button id="copyBtn">Copy report</button>
@@ -382,7 +383,7 @@ function analyze() {
   const maxD = Math.floor(n * n / 2) || 1;
   const score = n < 2 ? null : Math.round(100 * (1 - D / maxD));
   state.analysis = { stats, perceived, order, score, hotspots: findHotspots(state.sal, state.els) };
-  if (state.cur >= 0) state.versions[state.cur].score = score;
+  if (state.cur >= 0) Object.assign(state.versions[state.cur], { score, analysis: state.analysis, els: JSON.parse(JSON.stringify(state.els)) });
 }
 
 function adviceFor(i) {
@@ -527,10 +528,17 @@ function layout() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
   if (!state.img) return null;
-  const v = state.views.original, pad = 20 * dpr;
-  const s = Math.min((canvas.width - 2 * pad) / v.width, (canvas.height - 2 * pad) / v.height);
+  return fit(state.views.original, 0, canvas.width, 0, dpr);
+}
+function fit(v, x0, cw, top, dpr) {
+  const pad = 20 * dpr, ch = canvas.height - top;
+  const s = Math.min((cw - 2 * pad) / v.width, (ch - 2 * pad) / v.height);
   const w = v.width * s, h = v.height * s;
-  return { x: (canvas.width - w) / 2, y: (canvas.height - h) / 2, w, h, dpr };
+  return { x: x0 + (cw - w) / 2, y: top + (ch - h) / 2, w, h, dpr };
+}
+function otherVersion() {
+  if (!state.compare || state.versions.length < 2) return -1;
+  return state.cur > 0 ? state.cur - 1 : 1;
 }
 function badge(c, x, y, text, color, dpr) {
   const r = 11 * dpr; c.font = `700 ${12 * dpr}px system-ui, sans-serif`;
@@ -570,20 +578,44 @@ function drawOverlay(c, L, opts = {}) {
     c.strokeRect(x, y, Math.abs(d.x1 - d.x0) * L.w, Math.abs(d.y1 - d.y0) * L.h); c.setLineDash([]);
   }
 }
+function drawDesign(views, L) {
+  if (state.view === 'heat') {
+    ctx.globalAlpha = 0.35; ctx.drawImage(views.gray, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
+    ctx.drawImage(views.heat, L.x, L.y, L.w, L.h);
+  } else if (state.view === 'gaze') {
+    ctx.globalAlpha = 0.55; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
+    drawGaze(ctx, L, state.gazeT ?? 1); return;
+  } else ctx.drawImage(views[state.view], L.x, L.y, L.w, L.h);
+  drawOverlay(ctx, L);
+}
+function caption(text, x, w, dpr, color) {
+  ctx.font = `700 ${14 * dpr}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = color; ctx.fillText(text, x + w / 2, 18 * dpr);
+}
 function render() {
-  const L = state.layout = layout();
+  let L = state.layout = layout();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   $('#drop').style.display = state.img ? 'none' : 'flex';
+  $('#compareBtn').disabled = state.versions.length < 2;
+  $('#compareBtn').classList.toggle('on', otherVersion() >= 0);
   if (!L) return;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  if (state.view === 'heat') {
-    ctx.globalAlpha = 0.35; ctx.drawImage(state.views.gray, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
-    ctx.drawImage(state.views.heat, L.x, L.y, L.w, L.h);
-  } else if (state.view === 'gaze') {
-    ctx.globalAlpha = 0.55; ctx.drawImage(state.views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
-    drawGaze(ctx, L, state.gazeT ?? 1); return;
-  } else ctx.drawImage(state.views[state.view], L.x, L.y, L.w, L.h);
-  drawOverlay(ctx, L);
+  const k = otherVersion();
+  if (k < 0) { drawDesign(state.views, L); return; }
+  const V = state.versions, o = V[k], half = canvas.width / 2, dpr = L.dpr, top = 34 * dpr;
+  const ink = getComputedStyle(document.body).color;
+  const sc = v => v.score === null ? '–' : v.score;
+  // the other version on the left/right, read-only
+  const left = k < state.cur, Lo = fit(o.views.original, left ? 0 : half, half, top, dpr);
+  L = state.layout = fit(state.views.original, left ? half : 0, half, top, dpr);
+  const save = { els: state.els, analysis: state.analysis, gaze: state.gaze, sel: state.sel, drag: state.drag };
+  Object.assign(state, { els: o.els || [], analysis: o.analysis || null, gaze: o.gaze, sel: -1, drag: null });
+  drawDesign(o.views, Lo);
+  Object.assign(state, save);
+  drawDesign(state.views, L);
+  caption(`v${k + 1} · ${o.name} · ${sc(o)}`, left ? 0 : half, half, dpr, ink);
+  caption(`v${state.cur + 1} · ${V[state.cur].name} · ${sc(V[state.cur])}  (editing)`, left ? half : 0, half, dpr, ink);
+  ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height);
 }
 
 /* ---------- side panel ---------- */
@@ -653,6 +685,7 @@ function restore() {
 function snap() { state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
 function undo() { if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
 $('#undoBtn').addEventListener('click', undo);
+$('#compareBtn').addEventListener('click', () => { state.compare = !state.compare; render(); });
 
 $('#elList').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT') state.renamePending = true; });
 $('#elList').addEventListener('input', e => {
@@ -736,15 +769,14 @@ function loadImage(img, preset, opts = {}) {
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed;
-  state.versions.push({ img, els: null, score: null, name: opts.name || `Version ${state.versions.length + 1}` });
+  state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
   state.cur = state.versions.length - 1;
   update();
 }
 function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return;
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
-  state.cur = k; state.img = v.img; state.views = buildViews(v.img); state.sal = computeSaliency(v.img); state.lum = buildLum(v.img);
-  state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
+  state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
   state.sel = -1; update();
 }

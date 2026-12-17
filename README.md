@@ -42,6 +42,7 @@ Every designer decides what people should notice first, second and third. Glance
 ### Versions
 - **Check your fix**: changed your design? Load the new screenshot and Glance keeps your boxes, so you don't have to draw them again
 - **Score history**: every version is listed with its score and how much it went up or down, like *v1 · 0* then *v2 · 100 (+100)*
+- **Compare versions**: tap **Compare versions** to see this version and the one before it side by side, each with its own boxes and score. It works with every view, so you can watch the gaze path change from the old design to the new one
 - **Flip between versions**: tap any version to see it again with its own boxes
 - Untick **Keep my boxes when I load a new version** to start fresh with a different design
 
