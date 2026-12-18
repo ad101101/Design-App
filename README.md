@@ -75,6 +75,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
 - **Private**: your images never leave your device
 - **Remembers your work**: close the tab or reload, and your design and boxes come back
+- **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
 - **Light and dark mode**: follows your phone or computer's setting
 
 ## How to use it
