@@ -569,6 +569,13 @@ function drawOverlay(c, L, opts = {}) {
     c.lineWidth = (i === state.sel && !opts.export ? 3 : 2) * dpr; c.strokeStyle = color;
     c.setLineDash([]); c.strokeRect(x, y, w, h);
     c.fillStyle = color + '18'; c.fillRect(x, y, w, h);
+    if (i === state.sel && !opts.export) {
+      const hs = 9 * dpr;
+      for (const [hx, hy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
+        c.fillStyle = '#fff'; c.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+        c.lineWidth = 2 * dpr; c.strokeStyle = color; c.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
+      }
+    }
     const by = h < 34 * dpr ? Math.max(L.y, y - 26 * dpr) : y + 4 * dpr;
     const bw = badge(c, x + 4 * dpr, by, String(i + 1), '#4f8cff', dpr);
     if (A) badge(c, x + 8 * dpr + bw, by, String(A.perceived[i] + 1), '#ff8a3d', dpr);
@@ -734,11 +741,23 @@ function hit(p) {
   }
   return -1;
 }
+function handleAt(p, ev) {
+  // corner handle of the selected box under the pointer: returns 'nw' | 'ne' | 'sw' | 'se' | null
+  const e = state.els[state.sel], L = state.layout; if (!e || !L) return null;
+  const tol = (ev && ev.pointerType === 'touch' ? 22 : 10) * L.dpr;
+  const tx = tol / L.w, ty = tol / L.h;
+  for (const [k, hx, hy] of [['nw', e.x, e.y], ['ne', e.x + e.w, e.y], ['sw', e.x, e.y + e.h], ['se', e.x + e.w, e.y + e.h]])
+    if (Math.abs(p.x - hx) <= tx && Math.abs(p.y - hy) <= ty) return k;
+  return null;
+}
 canvas.addEventListener('pointerdown', ev => {
   if (!state.img) return;
-  const p = toNorm(ev), i = hit(p);
+  const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
   canvas.setPointerCapture(ev.pointerId);
-  if (i >= 0 && !ev.shiftKey) {
+  if (hnd) {
+    snap(); const e = state.els[state.sel];
+    state.drag = { mode: 'resize', i: state.sel, hnd, ax: hnd[1] === 'w' ? e.x + e.w : e.x, ay: hnd[0] === 'n' ? e.y + e.h : e.y };
+  } else if (i >= 0 && !ev.shiftKey) {
     snap(); state.sel = i; const e = state.els[i];
     state.drag = { mode: 'move', i, dx: p.x - e.x, dy: p.y - e.y };
   } else {
@@ -749,14 +768,21 @@ canvas.addEventListener('pointerdown', ev => {
 canvas.addEventListener('pointermove', ev => {
   if (!state.img) return;
   const p = toNorm(ev), d = state.drag;
-  if (!d) { canvas.style.cursor = hit(p) >= 0 ? 'move' : 'crosshair'; return; }
+  if (!d) { const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
+  if (d.mode === 'resize') {
+    const e = state.els[d.i], x = clamp01(p.x), y = clamp01(p.y), min = 0.01;
+    e.x = Math.min(d.ax, x); e.w = Math.max(min, Math.abs(x - d.ax));
+    e.y = Math.min(d.ay, y); e.h = Math.max(min, Math.abs(y - d.ay));
+    if (e.x + e.w > 1) e.x = 1 - e.w; if (e.y + e.h > 1) e.y = 1 - e.h;
+    analyze(); render(); return;
+  }
   if (d.mode === 'new') { d.x1 = clamp01(p.x); d.y1 = clamp01(p.y); render(); }
   else { const e = state.els[d.i]; e.x = Math.max(0, Math.min(1 - e.w, p.x - d.dx)); e.y = Math.max(0, Math.min(1 - e.h, p.y - d.dy)); analyze(); render(); }
 });
 canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
-  if (d.mode === 'move' && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
+  if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
     const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
     if (w > 0.01 && h > 0.01) {
