@@ -35,7 +35,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Side-by-side lists**: *You intended* next to *People will likely see*
 - **Two numbers on every box**: blue is your intended order, orange is the order people will likely notice it
 - **Colored boxes**: green means on target, yellow means off by one, red means way off
-- **Move boxes**: drag a box to move it. Click a box and press **Delete** to remove it
+- **Move and resize boxes**: drag a box to move it. Click a box to select it, then drag one of its four corner handles to make it bigger or smaller. Click a box and press **Delete** to remove it
 - **Contrast check**: every element shows its contrast ratio, colored green (passes WCAG AA for text, 4.5:1), yellow (only OK for large text and buttons, 3:1) or red (fails)
 - **Undo**: tap **Undo** or press **Ctrl+Z** (**⌘+Z** on Mac) to take back the last change
 
