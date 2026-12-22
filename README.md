@@ -33,6 +33,8 @@ Every designer decides what people should notice first, second and third. Glance
 - **Set your order**: the list order is the order you want people to notice things. Drag a row by its **⠿** handle to move it, or use the **↑** and **↓** buttons
 - **Match score**: a score from 0 to 100, colored green (reads the way you meant), yellow (close) or red (very different)
 - **Side-by-side lists**: *You intended* next to *People will likely see*
+- **Share of attention**: bars show how much of the eye's pull each element gets. Your #1 is blue, so you can see at a glance whether it really leads
+- **Fighting for attention**: if your top two elements pull almost equally, Glance warns you that nothing clearly leads
 - **Two numbers on every box**: blue is your intended order, orange is the order people will likely notice it
 - **Colored boxes**: green means on target, yellow means off by one, red means way off
 - **Move and resize boxes**: drag a box to move it. Click a box to select it, then drag one of its four corner handles to make it bigger or smaller. Click a box and press **Delete** to remove it
