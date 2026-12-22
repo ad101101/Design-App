@@ -81,6 +81,11 @@
   #flash .msg { max-width: 520px; font-size: 16px; color: #ccd; }
   input[type=file] { display: none; }
   .muted { color: var(--muted); }
+  .srow { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 3em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
+  .srow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .srow b { text-align: right; }
+  .sbar { height: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; overflow: hidden; }
+  .sbar i { display: block; height: 100%; }
   .chip { font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 6px; white-space: nowrap; border: 1px solid currentColor; }
   #restored { display: none; font-size: 12px; color: var(--muted); margin-left: 8px; }
   .ver { display: grid; grid-template-columns: 34px 1fr 34px; gap: 8px; align-items: center; margin-bottom: 6px; font-size: 13px; cursor: pointer; }
@@ -701,6 +706,24 @@ function renderList() {
       <button data-act="del" data-i="${i}" title="Remove">✕</button>
     </div>`).join('');
 }
+function shares(A) {
+  const tot = A.stats.reduce((t, s) => t + s.score, 0) || 1;
+  return A.stats.map(s => s.score / tot);
+}
+function shareRows(A) {
+  const sh = shares(A), top = Math.max(...sh);
+  return A.order.map(i => `<div class="srow"><span>${esc(state.els[i].label || 'Untitled')}</span>
+    <div class="sbar"><i style="width:${(100 * sh[i] / top).toFixed(1)}%;background:${i === 0 ? 'var(--intent)' : 'var(--seen)'}"></i></div>
+    <b>${sh[i] < 0.005 ? '<1' : Math.round(sh[i] * 100)}%</b></div>`).join('');
+}
+function competition(A) {
+  // the top two elements pulling almost equally: nothing clearly leads
+  if (A.order.length < 2) return null;
+  const sh = shares(A), [a, b] = A.order;
+  if (sh[b] / sh[a] < 0.85) return null;
+  return { cls: 'bad', title: `${nm(state.els[a])} and ${nm(state.els[b])} are fighting for attention`,
+    tips: [`They pull almost equally (${Math.round(sh[a] * 100)}% vs ${Math.round(sh[b] * 100)}%), so the eye has no clear place to start. Make your #1 clearly stronger, or the other clearly weaker. Strong hierarchies usually give the lead element well over 1.5× the pull of the next one.`] };
+}
 function renderResults() {
   const A = state.analysis, res = $('#results'), fx = $('#fixes');
   if (!A || A.score === null) {
@@ -714,11 +737,14 @@ function renderResults() {
     <div class="cols">
       <div><div class="t">You intended</div><ol>${state.els.map(e => `<li>${esc(e.label || 'Untitled')}</li>`).join('')}</ol></div>
       <div><div class="t">People will likely see</div><ol>${A.order.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('')}</ol></div>
-    </div>`;
+    </div>
+    <div class="t" style="margin:12px 0 4px">Share of attention</div>
+    <div class="share">${shareRows(A)}</div>`;
   const items = state.els.map((_, i) => adviceFor(i));
   const hs = A.hotspots.map(s => ({ cls: 'bad', title: `Unlabeled hotspot, ${where(s.x, s.y)}`,
     tips: ['Something you haven\'t boxed is drawing strong attention (dashed red circle). Box it to rank it, or tone it down if it\'s noise.'] }));
-  const sorted = [...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
+  const comp = competition(A);
+  const sorted = [...(comp ? [comp] : []), ...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
 function update() { analyze(); render(); renderList(); renderResults(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); }
@@ -1039,6 +1065,8 @@ function reportText() {
   const lines = [`Glance report: hierarchy match ${A.score}/100`, '',
     'Intended order: ' + state.els.map((_, i) => `${i + 1}. ${L(i)}`).join('  '),
     'Likely seen as: ' + A.order.map((i, r) => `${r + 1}. ${L(i)}`).join('  '), ''];
+  const sh = shares(A); lines.push('Share of attention: ' + A.order.map(i => `${L(i)} ${Math.round(sh[i] * 100)}%`).join(', '), '');
+  const comp = competition(A); if (comp) fixes.unshift(comp);
   if (fixes.length) { lines.push('Fixes:'); for (const f of fixes) { lines.push('• ' + f.title.replace(/[“”]/g, '"')); for (const t of f.tips) lines.push('   - ' + t.replace(/[“”]/g, '"')); } }
   else lines.push('Everything reads in the order you intended.');
   if (A.hotspots.length) lines.push('', `Unlabeled hotspots: ${A.hotspots.map(h => where(h.x, h.y)).join(', ')}`);
