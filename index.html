@@ -522,12 +522,38 @@ function autoFind(sal, lum) {
   keep.sort((a, b) => (Math.abs(a.y - b.y) < 0.04 ? a.x - b.x : a.y - b.y));
   return keep.map(b => ({ x: b.x, y: b.y, w: b.w, h: b.h }));
 }
+function guessName(b) {
+  // rough guess from shape, color and how much text-like detail is inside
+  const { w, h, L } = state.lum, sal = state.sal;
+  const x0 = Math.floor(b.x * w), y0 = Math.floor(b.y * h), x1 = Math.ceil((b.x + b.w) * w), y1 = Math.ceil((b.y + b.h) * h);
+  let edges = 0, n = 0;
+  for (let y = Math.max(1, y0); y < Math.min(h - 1, y1); y++) for (let x = Math.max(1, x0); x < Math.min(w - 1, x1); x++) {
+    const i = y * w + x; n++;
+    if (Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 14) edges++;
+  }
+  const dens = edges / Math.max(1, n), st = regionStats(sal, b), aspect = (b.w * w) / Math.max(1, b.h * h);
+  const pxH = b.h * h / Math.max(w, h); // height relative to the longer side
+  if (b.w * b.h > 0.06 && dens < 0.25) return 'Image';
+  if (st.chroma > 25 && aspect > 1.6 && aspect < 8 && pxH < 0.12 && dens < 0.35) return 'Button';
+  if (b.y < 0.12 && b.x < 0.25 && b.w < 0.25) return 'Logo';
+  if (b.y < 0.12 && b.w < 0.2) return 'Nav link';
+  if (st.chroma > 30 && aspect < 2 && b.w * b.h < 0.03) return 'Badge';
+  if (pxH > 0.07 && aspect > 2.5) return 'Headline';
+  if (aspect > 2.5) return 'Text';
+  return 'Element';
+}
 function runAutoFind() {
   if (!state.sal) return;
   const found = autoFind(state.sal, state.lum);
   if (!found.length) return;
   snap();
-  for (const f of found) state.els.push({ ...f, label: `Element ${state.nextId++}` });
+  const used = new Set(state.els.map(e => e.label));
+  for (const f of found) {
+    const base = guessName(f); let label = base, k = 2;
+    while (used.has(label)) label = `${base} ${k++}`;
+    used.add(label); state.nextId++;
+    state.els.push({ ...f, label });
+  }
   update();
 }
 $('#autoBtn').addEventListener('click', runAutoFind);

@@ -28,7 +28,7 @@ Every designer decides what people should notice first, second and third. Glance
 ## Features
 
 ### Hierarchy check
-- **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
+- **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. It also guesses what each one is (Headline, Button, Image, Text, Logo, Nav link or Badge) and names it for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
 - **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
 - **Set your order**: the list order is the order you want people to notice things. Drag a row by its **⠿** handle to move it, or use the **↑** and **↓** buttons
 - **Match score**: a score from 0 to 100, colored green (reads the way you meant), yellow (close) or red (very different)
