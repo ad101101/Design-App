@@ -79,6 +79,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views, **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design and boxes come back
 - **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
+- **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
 - **Light and dark mode**: follows your phone or computer's setting
 
 ## How to use it
