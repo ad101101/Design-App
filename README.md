@@ -60,6 +60,7 @@ Every designer decides what people should notice first, second and third. Glance
   | Something else is too loud | "Or quiet the competition: desaturate, shrink, or lower the contrast of …" |
 
 - **Attention thieves**: elements that read *earlier* than you planned get flagged too, with the reason (largest, most colorful, highest contrast, near the top)
+- **Below the fold**: for tall, full-page screenshots, a purple dashed line shows where a laptop's first screen ends. If one of your top 3 elements is below it, Glance warns you that people have to scroll to see it. Drag the line to match your own screen size
 - **Unlabeled hotspots**: if something you didn't box is grabbing attention, Glance circles it with a dashed red line so you can box it or tone it down
 
 ### Ways to look at your design

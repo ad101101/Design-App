@@ -669,6 +669,15 @@ function drawOverlay(c, L, opts = {}) {
     c.fillStyle = 'rgba(15,17,21,0.85)'; c.fillRect(x, ly, lw, 17 * dpr);
     c.fillStyle = '#fff'; c.fillText(label, x + 5 * dpr, ly + 2.5 * dpr);
   });
+  if (state.fold && !opts.export) {
+    const y = L.y + state.fold * L.h;
+    c.setLineDash([10 * dpr, 6 * dpr]); c.lineWidth = 2 * dpr; c.strokeStyle = '#a855f7';
+    c.beginPath(); c.moveTo(L.x, y); c.lineTo(L.x + L.w, y); c.stroke(); c.setLineDash([]);
+    c.font = `700 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'right'; c.textBaseline = 'bottom';
+    const t = 'Fold: end of the first screen (drag to move)', tw = c.measureText(t).width + 12 * dpr;
+    c.fillStyle = '#a855f7'; c.fillRect(L.x + L.w - tw, y - 20 * dpr, tw, 20 * dpr);
+    c.fillStyle = '#fff'; c.fillText(t, L.x + L.w - 6 * dpr, y - 4 * dpr);
+  }
   if (A) for (const s of A.hotspots) {
     const x = L.x + s.x * L.w, y = L.y + s.y * L.h, r = Math.min(L.w, L.h) * 0.06;
     c.setLineDash([6 * dpr, 5 * dpr]); c.lineWidth = 2 * dpr; c.strokeStyle = '#ff5d6c';
@@ -754,6 +763,12 @@ function shareRows(A) {
     <div class="sbar"><i style="width:${(100 * sh[i] / top).toFixed(1)}%;background:${i === 0 ? 'var(--intent)' : 'var(--seen)'}"></i></div>
     <b>${sh[i] < 0.005 ? '<1' : Math.round(sh[i] * 100)}%</b></div>`).join('');
 }
+function belowFold() {
+  if (!state.fold) return [];
+  return state.els.slice(0, 3).map((e, i) => ({ e, i })).filter(({ e }) => e.y >= state.fold).map(({ e, i }) => ({
+    cls: 'bad', title: `${nm(e)} is your #${i + 1} but sits below the fold`,
+    tips: ['People only see it after they scroll, and many never do. Move it into the first screen, or put a short version of it (like a button) above the fold.'] }));
+}
 function competition(A) {
   // the top two elements pulling almost equally: nothing clearly leads
   if (A.order.length < 2) return null;
@@ -781,8 +796,8 @@ function renderResults() {
   const items = state.els.map((_, i) => adviceFor(i));
   const hs = A.hotspots.map(s => ({ cls: 'bad', title: `Unlabeled hotspot, ${where(s.x, s.y)}`,
     tips: ['Something you haven\'t boxed is drawing strong attention (dashed red circle). Box it to rank it, or tone it down if it\'s noise.'] }));
-  const comp = competition(A);
-  const sorted = [...(comp ? [comp] : []), ...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
+  const comp = competition(A), below = belowFold();
+  const sorted = [...(comp ? [comp] : []), ...below, ...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
 function update() { analyze(); render(); renderList(); renderResults(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); }
@@ -870,6 +885,11 @@ function hit(p) {
   }
   return -1;
 }
+function nearFold(p, ev) {
+  if (!state.fold || !state.layout) return false;
+  const tol = (ev && ev.pointerType === 'touch' ? 18 : 8) * state.layout.dpr / state.layout.h;
+  return Math.abs(p.y - state.fold) <= tol;
+}
 function handleAt(p, ev) {
   // corner handle of the selected box under the pointer: returns 'nw' | 'ne' | 'sw' | 'se' | null
   const e = state.els[state.sel], L = state.layout; if (!e || !L) return null;
@@ -883,6 +903,7 @@ canvas.addEventListener('pointerdown', ev => {
   if (!state.img) return;
   const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
   canvas.setPointerCapture(ev.pointerId);
+  if (!hnd && nearFold(p, ev)) { state.drag = { mode: 'fold' }; return; }
   if (hnd) {
     snap(); const e = state.els[state.sel];
     state.drag = { mode: 'resize', i: state.sel, hnd, ax: hnd[1] === 'w' ? e.x + e.w : e.x, ay: hnd[0] === 'n' ? e.y + e.h : e.y };
@@ -897,7 +918,8 @@ canvas.addEventListener('pointerdown', ev => {
 canvas.addEventListener('pointermove', ev => {
   if (!state.img) return;
   const p = toNorm(ev), d = state.drag;
-  if (!d) { const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
+  if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); return; }
+  if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
     const e = state.els[d.i], x = clamp01(p.x), y = clamp01(p.y), min = 0.01;
     e.x = Math.min(d.ax, x); e.w = Math.max(min, Math.abs(x - d.ax));
@@ -943,6 +965,11 @@ document.addEventListener('keydown', ev => {
 });
 
 /* ---------- loading ---------- */
+function foldFor(img) {
+  // first screen of a typical laptop (16:10) when the screenshot is a full-width page
+  const ar = img.height / img.width;
+  return ar > 0.75 ? 0.625 / ar : null;
+}
 function loadImage(img, preset, opts = {}) {
   const keep = !preset && $('#keepBoxes').checked && state.els.length > 0;
   if (!keep && !opts.keepHistory) state.versions = [];
@@ -950,6 +977,7 @@ function loadImage(img, preset, opts = {}) {
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed;
+  state.fold = foldFor(img);
   state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
   state.cur = state.versions.length - 1;
   update();
@@ -957,7 +985,7 @@ function loadImage(img, preset, opts = {}) {
 function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return;
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
-  state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
+  state.fold = foldFor(v.img); state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
   state.sel = -1; update();
 }
@@ -1104,7 +1132,7 @@ function reportText() {
     'Intended order: ' + state.els.map((_, i) => `${i + 1}. ${L(i)}`).join('  '),
     'Likely seen as: ' + A.order.map((i, r) => `${r + 1}. ${L(i)}`).join('  '), ''];
   const sh = shares(A); lines.push('Share of attention: ' + A.order.map(i => `${L(i)} ${Math.round(sh[i] * 100)}%`).join(', '), '');
-  const comp = competition(A); if (comp) fixes.unshift(comp);
+  const comp = competition(A); if (comp) fixes.unshift(comp); fixes.unshift(...belowFold());
   if (fixes.length) { lines.push('Fixes:'); for (const f of fixes) { lines.push('• ' + f.title.replace(/[“”]/g, '"')); for (const t of f.tips) lines.push('   - ' + t.replace(/[“”]/g, '"')); } }
   else lines.push('Everything reads in the order you intended.');
   if (A.hotspots.length) lines.push('', `Unlabeled hotspots: ${A.hotspots.map(h => where(h.x, h.y)).join(', ')}`);
