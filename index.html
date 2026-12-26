@@ -134,6 +134,10 @@
       <button id="demoBtn">Load demo</button>
       <button id="autoBtn" title="Find the main elements for you">Auto-find elements</button>
       <span class="sep"></span>
+      <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+      <button id="zoomLbl" title="Fit to screen">100%</button>
+      <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      <span class="sep"></span>
       <button data-view="original" class="on">Original</button>
       <button data-view="heat">Attention heatmap</button>
       <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
@@ -203,6 +207,9 @@
       <tr><td><kbd>Delete</kbd></td><td>Remove the selected box</td></tr>
       <tr><td><kbd>Shift</kbd> + drag</td><td>Draw a new box on top of another one</td></tr>
       <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
+      <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
+      <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
+      <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
       <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close this help, or deselect a box</td></tr>
     </table>
@@ -624,8 +631,22 @@ function layout() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
   if (!state.img) return null;
-  return fit(state.views.original, 0, canvas.width, 0, dpr);
+  const L = fit(state.views.original, 0, canvas.width, 0, dpr), z = state.zoom || 1;
+  if (z === 1) return L;
+  // zoom around the canvas center, then shift by the pan offset (in canvas pixels)
+  const cx = canvas.width / 2, cy = canvas.height / 2, pan = state.pan || { x: 0, y: 0 };
+  return { x: cx + (L.x - cx) * z + pan.x * dpr, y: cy + (L.y - cy) * z + pan.y * dpr, w: L.w * z, h: L.h * z, dpr };
 }
+function setZoom(z, at) {
+  // keep the point under `at` (client coords) still while zooming
+  const old = state.zoom || 1; z = Math.max(1, Math.min(8, z));
+  if (z === 1) { state.zoom = 1; state.pan = { x: 0, y: 0 }; render(); updZoom(); return; }
+  const r = canvas.getBoundingClientRect(), pan = state.pan || { x: 0, y: 0 };
+  const ax = at ? at.x - r.left - r.width / 2 : 0, ay = at ? at.y - r.top - r.height / 2 : 0;
+  state.pan = { x: ax - (ax - pan.x) * z / old, y: ay - (ay - pan.y) * z / old };
+  state.zoom = z; render(); updZoom();
+}
+function updZoom() { $('#zoomLbl').textContent = Math.round((state.zoom || 1) * 100) + '%'; }
 function fit(v, x0, cw, top, dpr) {
   const pad = 20 * dpr, ch = canvas.height - top;
   const s = Math.min((cw - 2 * pad) / v.width, (ch - 2 * pad) / v.height);
@@ -873,6 +894,17 @@ $('#elList').addEventListener('click', e => {
 });
 
 /* ---------- canvas interaction ---------- */
+canvas.addEventListener('wheel', ev => {
+  if (!state.img || otherVersion() >= 0) return;
+  ev.preventDefault();
+  setZoom((state.zoom || 1) * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), { x: ev.clientX, y: ev.clientY });
+}, { passive: false });
+$('#zoomIn').addEventListener('click', () => setZoom((state.zoom || 1) * 1.5));
+$('#zoomOut').addEventListener('click', () => setZoom((state.zoom || 1) / 1.5));
+$('#zoomLbl').addEventListener('click', () => setZoom(1));
+let spaceDown = false;
+addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { spaceDown = true; if (state.img) { canvas.style.cursor = 'grab'; e.preventDefault(); } } });
+addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
 function toNorm(ev) {
   const r = canvas.getBoundingClientRect(), L = state.layout, dpr = L.dpr;
   return { x: ((ev.clientX - r.left) * dpr - L.x) / L.w, y: ((ev.clientY - r.top) * dpr - L.y) / L.h };
@@ -901,8 +933,9 @@ function handleAt(p, ev) {
 }
 canvas.addEventListener('pointerdown', ev => {
   if (!state.img) return;
-  const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
   canvas.setPointerCapture(ev.pointerId);
+  if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
+  const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
   if (!hnd && nearFold(p, ev)) { state.drag = { mode: 'fold' }; return; }
   if (hnd) {
     snap(); const e = state.els[state.sel];
@@ -918,6 +951,7 @@ canvas.addEventListener('pointerdown', ev => {
 canvas.addEventListener('pointermove', ev => {
   if (!state.img) return;
   const p = toNorm(ev), d = state.drag;
+  if (d && d.mode === 'pan') { state.pan = { x: d.pan.x + ev.clientX - d.sx, y: d.pan.y + ev.clientY - d.sy }; render(); return; }
   if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); return; }
   if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
@@ -933,6 +967,7 @@ canvas.addEventListener('pointermove', ev => {
 canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
+  if (d.mode === 'pan') return;
   if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
     const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
@@ -956,6 +991,9 @@ document.addEventListener('keydown', ev => {
   if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
   if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) { /* fall through to shortcuts below */ }
   else if (ev.key === '?') { showHelp(true); return; }
+  else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
+  else if (ev.key === '-') { setZoom((state.zoom || 1) / 1.5); return; }
+  else if (ev.key === '0') { setZoom(1); return; }
   else if (/^[1-9]$/.test(ev.key) && help.style.display !== 'flex') {
     const b = document.querySelectorAll('[data-view]')[+ev.key - 1]; if (b) { b.click(); return; }
   }
@@ -976,7 +1014,7 @@ function loadImage(img, preset, opts = {}) {
   state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img); state.lum = buildLum(img);
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
-  state.sel = -1; state.demoFixed = !!opts.demoFixed;
+  state.sel = -1; state.demoFixed = !!opts.demoFixed; state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom();
   state.fold = foldFor(img);
   state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
   state.cur = state.versions.length - 1;
