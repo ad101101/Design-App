@@ -39,6 +39,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Colored boxes**: green means on target, yellow means off by one, red means way off
 - **Move and resize boxes**: drag a box to move it. Click a box to select it, then drag one of its four corner handles to make it bigger or smaller. Click a box and press **Delete** to remove it
 - **Contrast check**: every element shows its contrast ratio, colored green (passes WCAG AA for text, 4.5:1), yellow (only OK for large text and buttons, 3:1) or red (fails)
+- **Zoom in**: scroll on the design, or use the **−** **100%** **+** buttons, to zoom in on small details. Hold **Space** and drag to move around. Tap **100%** (or press **0**) to fit it back to the screen
 - **Undo**: tap **Undo** or press **Ctrl+Z** (**⌘+Z** on Mac) to take back the last change
 
 ### Versions
