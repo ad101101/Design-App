@@ -116,6 +116,41 @@
   .ver .bar i { display: block; height: 100%; }
   .ver .d { font-size: 12px; text-align: right; }
   button:disabled { opacity: 0.4; cursor: default; }
+  .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; color: #7a4300; background: #ffd23d; border-radius: 5px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }
+  body.pro .pro-tag { display: none; }
+  #proBtn { align-self: center; white-space: nowrap; font-weight: 600; }
+  dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; width: min(480px, calc(100vw - 32px)); max-height: 90vh; padding: 20px 22px; }
+  dialog::backdrop { background: rgba(0,0,0,0.55); }
+  dialog h2 { margin: 0 0 6px; font-size: 20px; }
+  dialog ul { margin: 10px 0 14px; padding-left: 20px; } dialog li { margin: 5px 0; }
+  dialog .field { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); }
+  dialog input { display: block; width: 100%; margin-top: 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
+  dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; }
+  a.btn { text-decoration: none; display: inline-block; }
+  a.btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
+  #proMsg { min-height: 1.45em; margin: 8px 0 0; font-size: 13px; }
+  .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
+  .saved img { width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 4px; flex: none; }
+  .saved input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
+  .saved button { padding: 2px 8px; }
+  #report { display: none; }
+  @page { margin: 14mm; }
+  @media print {
+    body.reporting > :not(#report) { display: none !important; }
+    html:has(body.reporting), body.reporting { height: auto; background: #fff; }
+    body.reporting #report { display: block; color: #161a22; font-size: 12px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #report header { padding: 0 0 10px; border-bottom: 2px solid #161a22; display: flex; justify-content: space-between; }
+    #report h1 { font-size: 22px; } #report h2 { font-size: 15px; margin: 18px 0 6px; break-after: avoid; }
+    #report .top { display: flex; gap: 18px; align-items: center; margin: 14px 0; }
+    #report .num { font-size: 46px; font-weight: 800; line-height: 1; }
+    #report .orders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } #report ol { margin: 4px 0; padding-left: 22px; }
+    #report figure { margin: 0; break-inside: avoid; } #report figcaption { color: #5d6577; margin-top: 4px; }
+    #report img { max-width: 100%; max-height: 150mm; border: 1px solid #d9dde5; }
+    #report .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    #report .item { break-inside: avoid; border-left: 3px solid #b77900; padding: 2px 0 2px 10px; margin: 8px 0; } #report .item.bad { border-color: #d42c3c; }
+    #report .item ul { margin: 3px 0 0; padding-left: 18px; color: #39404f; }
+    #report footer { margin-top: 18px; color: #5d6577; font-size: 10px; }
+  }
   @media (max-width: 900px) {
     main { grid-template-columns: minmax(0, 1fr); height: auto; }
     main > *, #stageWrap > * { min-width: 0; }
@@ -125,7 +160,8 @@
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
     .toolbar .legend { margin-left: 8px; }
-    header { flex-wrap: wrap; } header p { font-size: 13px; }
+    header { flex-wrap: wrap; } header p { font-size: 13px; order: 1; flex: 1 0 100% !important; }
+    #proBtn { margin-left: auto; }
     aside { border-left: none; border-top: 1px solid var(--line); }
     button, .btn { min-height: 40px; }
   }
@@ -135,6 +171,7 @@
 <header>
   <h1>Glance<span>.</span></h1><span id="restored"></span>
   <p style="flex:1">Mark the order you <em>want</em> people to notice things. See the order your design <em>actually</em> pulls the eye.</p>
+  <button id="proBtn">⭐ Go Pro</button>
 </header>
 <main>
   <section id="stageWrap">
@@ -149,6 +186,8 @@
       <button id="glanceBtn">1-second test</button>
       <button id="copyBtn">Copy report</button>
       <button id="exportBtn">Export PNG</button>
+      <button id="reportBtn" title="A client-ready report with your name on it">PDF report<span class="pro-tag">PRO</span></button>
+      <button id="sheetBtn" title="Every view of your design in one picture">All views<span class="pro-tag">PRO</span></button>
       <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
     </div>
     <div class="toolbar viewbar">
@@ -201,6 +240,11 @@
     <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="keepBoxes" checked style="display:inline"> Keep my boxes when I load a new version</label>
     <div id="versions"><p class="hint muted">Each design you load shows up here with its score.</p></div>
 
+    <h3>Saved designs</h3>
+    <button id="saveBtn" style="width:100%">Save this design<span class="pro-tag">PRO</span></button>
+    <p class="hint" id="saveMsg" role="status" style="margin:6px 0 0"></p>
+    <div id="savedList"></div>
+
     <h3>3 · Fixes</h3>
     <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
 
@@ -209,6 +253,38 @@
   </aside>
 </main>
 <div id="flash"></div>
+<div id="report"></div>
+<dialog id="proDlg" aria-labelledby="proTitle">
+  <h2 id="proTitle">⭐ Glance Pro</h2>
+  <div id="proBuy">
+    <div><b>$5, one time.</b> No subscription. Everything that's free now stays free.</div>
+    <ul>
+      <li><b>PDF report</b> with your name on it, ready to send to a client</li>
+      <li><b>Saved designs</b>: keep your designs and boxes, and open them again later</li>
+      <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
+    </ul>
+    <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro" target="_blank" rel="noopener">Get Pro for $5</a>
+    <form id="proForm">
+      <label class="field">Already bought it? Paste the license key from your receipt
+        <input id="proKey" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
+      <div class="row"><button type="button" data-close>Close</button><button class="primary" id="proGo">Activate</button></div>
+    </form>
+  </div>
+  <div id="proOn">
+    <p>Pro is on in this browser. Thank you! To use it on another device, paste the same license key there.</p>
+    <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" class="primary" data-close>Done</button></div>
+  </div>
+  <p id="proMsg" role="status"></p>
+</dialog>
+<dialog id="reportDlg" aria-labelledby="reportTitle">
+  <h2 id="reportTitle">PDF report</h2>
+  <form id="reportForm">
+    <label class="field">Your name or studio <input id="repBy" maxlength="60" placeholder="Shown at the top of the report"></label>
+    <label class="field">Project <input id="repName" maxlength="80"></label>
+    <p class="hint">Your print window opens next. Choose <b>Save as PDF</b> there.</p>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="primary">Make the report</button></div>
+  </form>
+</dialog>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
     <h2 id="helpTitle">How to use Glance</h2>
@@ -1174,26 +1250,32 @@ $('#glanceBtn').addEventListener('click', () => {
 });
 
 /* ---------- export ---------- */
-$('#exportBtn').addEventListener('click', () => {
-  if (!state.img) return;
+function viewCanvas(view, overlay = true) {
+  // one view at full size, with the boxes and numbers drawn on it
   const v = state.views.original, c = document.createElement('canvas');
   c.width = v.width; c.height = v.height;
-  const g = c.getContext('2d'); g.drawImage(state.view === 'heat' || state.view === 'gaze' ? v : state.views[state.view], 0, 0);
-  if (state.view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
-  if (state.view === 'gaze') drawGaze(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, 1); else drawOverlay(g, { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) }, { export: true });
-  const a = document.createElement('a'); a.download = 'glance-report.png'; a.href = c.toDataURL('image/png'); a.click();
-});
+  const L = { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) };
+  const g = c.getContext('2d'); g.drawImage(view === 'heat' || view === 'gaze' ? v : state.views[view], 0, 0);
+  if (view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
+  if (view === 'gaze') drawGaze(g, L, 1); else if (overlay) drawOverlay(g, L, { export: true });
+  return c;
+}
+function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
+$('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
 
+function reportFixes() {
+  const comp = competition(state.analysis);
+  return [...belowFold(), ...(comp ? [comp] : []), ...state.els.map((_, i) => adviceFor(i)).filter(f => f.cls !== 'ok')];
+}
 function reportText() {
   const A = state.analysis;
   if (!A || A.score === null) return 'Glance: box at least two elements to get a report.';
   const L = i => state.els[i].label || 'Untitled';
-  const fixes = state.els.map((_, i) => adviceFor(i)).filter(f => f.cls !== 'ok');
+  const fixes = reportFixes();
   const lines = [`Glance report: hierarchy match ${A.score}/100`, '',
     'Intended order: ' + state.els.map((_, i) => `${i + 1}. ${L(i)}`).join('  '),
     'Likely seen as: ' + A.order.map((i, r) => `${r + 1}. ${L(i)}`).join('  '), ''];
   const sh = shares(A); lines.push('Share of attention: ' + A.order.map(i => `${L(i)} ${Math.round(sh[i] * 100)}%`).join(', '), '');
-  const comp = competition(A); if (comp) fixes.unshift(comp); fixes.unshift(...belowFold());
   if (fixes.length) { lines.push('Fixes:'); for (const f of fixes) { lines.push('• ' + f.title.replace(/[“”]/g, '"')); for (const t of f.tips) lines.push('   - ' + t.replace(/[“”]/g, '"')); } }
   else lines.push('Everything reads in the order you intended.');
   if (A.hotspots.length) lines.push('', `Unlabeled hotspots: ${A.hotspots.map(h => where(h.x, h.y)).join(', ')}`);
@@ -1209,6 +1291,164 @@ $('#copyBtn').addEventListener('click', async () => {
   }
   b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy report'; }, 1600);
 });
+
+/* ---------- Glance Pro ---------- */
+const PRO_KEY = 'glance:pro', DAY = 864e5;
+const LICENSE_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/license';
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage unavailable: lasts until reload */ } },
+};
+let pro = store.get(PRO_KEY);
+function setPro(v) {
+  pro = v; store.set(PRO_KEY, v);
+  document.body.classList.toggle('pro', !!pro);
+  $('#proBtn').textContent = pro ? '⭐ Pro' : '⭐ Go Pro';
+  $('#proBuy').hidden = !!pro; $('#proOn').hidden = !pro;
+}
+async function checkKey(key) {
+  // { ok: true }, { ok: false, reason }, or null when the check itself failed
+  try {
+    const res = await fetch(LICENSE_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key }) });
+    const data = res.ok ? await res.json() : null;
+    return data && typeof data.ok === 'boolean' ? data : null;
+  } catch (e) { return null; }
+}
+function proMsg(text, color = 'var(--muted)') { const m = $('#proMsg'); m.textContent = text; m.style.color = color; }
+function openPro(why = '') { proMsg(why); $('#proDlg').showModal(); }
+const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
+$('#proBtn').addEventListener('click', () => openPro());
+$('#proOff').addEventListener('click', () => { setPro(null); proMsg('Removed. Your license key still works if you paste it again.'); });
+$('#proForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const key = $('#proKey').value.trim(), go = $('#proGo');
+  if (!key) { proMsg('Paste your license key first.', 'var(--bad)'); return; }
+  go.disabled = true; proMsg('Checking your key…');
+  const r = await checkKey(key);
+  go.disabled = false;
+  if (!r) proMsg("Couldn't check your key right now. Check your connection and try again.", 'var(--bad)');
+  else if (r.ok) { setPro({ key, checked: Date.now() }); $('#proKey').value = ''; proMsg('Pro is on!', 'var(--good)'); }
+  else proMsg(r.reason === 'refunded' ? 'This purchase was refunded, so its key no longer works.' : "That key didn't work. Copy the whole key from your Gumroad receipt.", 'var(--bad)');
+});
+for (const d of document.querySelectorAll('dialog')) {
+  d.addEventListener('keydown', e => e.stopPropagation()); // keep view shortcuts and Delete away from the design behind it
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+}
+
+/* PDF report: fills #report, which only shows when printing */
+$('#reportBtn').addEventListener('click', () => {
+  if (needPro('The PDF report') || !state.img) return;
+  $('#repBy').value = store.get('glance:by') || ''; $('#repName').value = state.versions[state.cur].name;
+  $('#reportDlg').showModal();
+});
+function reportHtml(by, name) {
+  const A = state.analysis, scored = A && A.score !== null;
+  const pic = view => viewCanvas(view).toDataURL('image/jpeg', 0.88);
+  const names = idx => idx.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('');
+  const fixes = scored ? reportFixes() : [];
+  return `<header><div><h1>${esc(name || 'Design review')}</h1><div>Visual hierarchy report</div></div>
+      <div style="text-align:right"><b>${esc(by)}</b><div>${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}</div></div></header>
+    ${scored ? `<div class="top"><div class="num">${A.score}</div><div><b>Hierarchy match, out of 100</b><div>How closely the order people will likely notice things matches the order you intended.</div></div></div>
+    <div class="orders"><div><b>Intended order</b><ol>${names(state.els.map((_, i) => i))}</ol></div><div><b>What people will likely see</b><ol>${names(A.order)}</ol></div></div>` : ''}
+    <h2>The design</h2>
+    <figure><img src="${pic('original')}" alt=""><figcaption>Blue numbers: intended order. Orange numbers: predicted order.</figcaption></figure>
+    <div class="pair"><figure><img src="${pic('heat')}" alt=""><figcaption>Attention heatmap: red and yellow draw the eye first.</figcaption></figure>
+    <figure><img src="${pic('gaze')}" alt=""><figcaption>Gaze path: where the eye will likely go in the first few seconds.</figcaption></figure></div>
+    ${scored ? `<h2>What to change</h2>${fixes.length ? fixes.map(f => `<div class="item ${f.cls}"><b>${esc(f.title)}</b><ul>${f.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('') : '<p>Everything reads in the order you intended.</p>'}` : ''}
+    <footer>Predicted with Glance. A model of visual attention, not eye tracking.</footer>`;
+}
+$('#reportForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const by = $('#repBy').value.trim(), name = $('#repName').value.trim(), rep = $('#report'), title = document.title;
+  store.set('glance:by', by); $('#reportDlg').close();
+  rep.innerHTML = reportHtml(by, name);
+  await Promise.all([...rep.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  document.body.classList.add('reporting'); document.title = `${name || 'Design'} report`; // browsers use the title as the file name
+  addEventListener('afterprint', () => { document.body.classList.remove('reporting'); document.title = title; rep.innerHTML = ''; }, { once: true });
+  window.print();
+});
+
+/* every view in one picture */
+$('#sheetBtn').addEventListener('click', () => {
+  if (needPro('The all-views picture') || !state.img) return;
+  const cells = [['original', 'Your design'], ['heat', 'Heatmap'], ['gaze', 'Gaze path'], ['squint', 'Squint'], ['gray', 'Grayscale'], ['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia']];
+  const v = state.views.original, ar = v.height / v.width, cols = ar > 1.2 ? 4 : 2, rows = cells.length / cols, gap = 24, cap = 40;
+  // phones refuse canvases over about 16 million pixels
+  const cw = Math.round(Math.min(800, Math.sqrt(12e6 / (cells.length * ar)))), ch = Math.round(cw * ar);
+  const c = document.createElement('canvas'); c.width = cols * (cw + gap) + gap; c.height = rows * (ch + cap + gap) + gap;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.font = '700 20px system-ui, sans-serif'; g.textBaseline = 'middle'; g.imageSmoothingQuality = 'high';
+  cells.forEach(([view, label], i) => {
+    const x = gap + (i % cols) * (cw + gap), y = gap + Math.floor(i / cols) * (ch + cap + gap);
+    g.fillStyle = '#161a22'; g.fillText(label, x, y + cap / 2 - 4);
+    g.drawImage(viewCanvas(view, view === 'original'), x, y + cap, cw, ch);
+    g.strokeStyle = '#d9dde5'; g.strokeRect(x, y + cap, cw, ch);
+  });
+  download(c, 'glance-all-views.png');
+});
+
+/* saved designs live in IndexedDB, which has room for many pictures */
+const savedIds = new WeakMap(); // loaded picture → its saved copy, so saving again updates it
+function db(mode, fn) {
+  return new Promise((res, rej) => {
+    const o = indexedDB.open('glance', 1);
+    o.onupgradeneeded = () => o.result.createObjectStore('designs', { keyPath: 'id', autoIncrement: true });
+    o.onerror = () => rej(o.error);
+    o.onsuccess = () => {
+      const t = o.result.transaction('designs', mode), q = fn(t.objectStore('designs'));
+      t.oncomplete = () => { o.result.close(); res(q.result); };
+      t.onabort = t.onerror = () => { o.result.close(); rej(t.error || q.error); };
+    };
+  });
+}
+function saveMsg(t) { $('#saveMsg').textContent = t; }
+async function renderSaved() {
+  let all = [];
+  try { all = await db('readonly', s => s.getAll()); } catch (e) { /* storage blocked: nothing to list */ }
+  $('#savedList').innerHTML = all.reverse().map(d => `<div class="saved" data-id="${d.id}"><img src="${d.thumb}" alt="">
+    <input value="${esc(d.name)}" maxlength="60" aria-label="Design name"><b>${d.score ?? '–'}</b>
+    <button data-act="open">Open</button><button data-act="del" title="Delete" aria-label="Delete ${esc(d.name)}">✕</button></div>`).join('');
+}
+$('#saveBtn').addEventListener('click', async () => {
+  if (needPro('Saving designs')) return;
+  if (!state.img) { saveMsg('Load a design first.'); return; }
+  const img = state.img, v = state.views.original, id = savedIds.get(img);
+  const t = document.createElement('canvas'); t.width = 156; t.height = Math.max(1, Math.round(156 * Math.min(1, v.height / v.width)));
+  t.getContext('2d').drawImage(v, 0, 0, t.width, 156 * v.height / v.width);
+  const d = { name: state.versions[state.cur].name, score: state.analysis?.score ?? null, els: JSON.parse(JSON.stringify(state.els)), fold: state.fold,
+    img: v.toDataURL('image/jpeg', 0.9), thumb: t.toDataURL('image/jpeg', 0.8) };
+  try {
+    const old = id && await db('readonly', s => s.get(id));
+    if (old) await db('readwrite', s => s.put({ ...d, id, name: old.name })); else savedIds.set(img, await db('readwrite', s => s.add(d)));
+    saveMsg(old ? 'Updated your saved copy.' : 'Saved in this browser.');
+  } catch (e) { saveMsg("Couldn't save. Your browser may be out of space or blocking storage."); }
+  renderSaved();
+});
+$('#savedList').addEventListener('change', async e => {
+  const id = +e.target.closest('.saved').dataset.id, name = e.target.value.trim() || 'Untitled';
+  try { const d = await db('readonly', s => s.get(id)); if (d) await db('readwrite', s => s.put({ ...d, name })); } catch (err) { saveMsg("Couldn't rename it."); }
+});
+$('#savedList').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = +b.closest('.saved').dataset.id;
+  try {
+    if (b.dataset.act === 'del') {
+      if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; setTimeout(() => { b.textContent = '✕'; delete b.dataset.sure; }, 3000); return; }
+      await db('readwrite', s => s.delete(id)); saveMsg('Deleted.'); renderSaved(); return;
+    }
+    const d = await db('readonly', s => s.get(id)), img = new Image();
+    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name }); state.fold = d.fold; update(); saveMsg(''); };
+    img.src = d.img;
+  } catch (err) { saveMsg("Couldn't reach your saved designs."); }
+});
+
+setPro(pro); renderSaved();
+if (pro && Date.now() - pro.checked > DAY) {
+  // a refund turns Pro off; being offline doesn't
+  const key = pro.key;
+  checkKey(key).then(r => { if (r && pro && pro.key === key) setPro(r.ok ? { key, checked: Date.now() } : null); });
+}
+if (new URLSearchParams(location.search).has('pro')) openPro();
 
 render(); renderList(); update(); restore();
 })();
