@@ -208,6 +208,7 @@
       <button data-view="layout" title="Where the header, title and other parts should go">Layout map<span class="pro-tag">PRO</span></button>
       <button id="reportBtn" title="A client-ready report with your name on it">PDF report<span class="pro-tag">PRO</span></button>
       <button id="sheetBtn" title="Every view of your design in one picture">All views<span class="pro-tag">PRO</span></button>
+      <button id="tutBtn" title="A step-by-step walk through every button">Tutorial</button>
       <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
     </div>
     <div class="toolbar viewbar">
@@ -313,6 +314,11 @@
   </div>
   <p id="proMsg" role="status"></p>
 </dialog>
+<dialog id="tutOffer" aria-labelledby="tutOfferTitle">
+  <h2 id="tutOfferTitle">👋 New to Glance?</h2>
+  <p>Take a 1-minute tutorial. It shows what each button does, one at a time. You can replay it any time from the <b>Tutorial</b> button.</p>
+  <div class="row"><button type="button" id="tutNo" data-close>No thanks</button><button type="button" class="primary" id="tutYes">Start the tutorial</button></div>
+</dialog>
 <div id="tourRing"></div>
 <dialog id="tourDlg" aria-labelledby="tourTitle">
   <div class="hint" id="tourCount" style="margin:0 0 2px"></div>
@@ -348,7 +354,7 @@
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
-      <tr><td><kbd>?</kbd></td><td>Show this help</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show this help (the <b>Tutorial</b> button walks you through every button)</td></tr>
       <tr><td><kbd>Esc</kbd></td><td>Close this help, or deselect a box</td></tr>
     </table>
     <p class="hint" style="margin-top:12px">Your images never leave your device.</p>
@@ -1516,8 +1522,10 @@ function offerTour() {
   // offer the tour once per browser; after that it's only a quiet replay button
   if (!pro) return;
   const seen = !!store.get('glance:toured'); store.set('glance:toured', true);
+  const done = !!store.get('glance:tutorialDone');
   $('#tourOffer').hidden = seen; $('#tourBtn').classList.toggle('primary', !seen);
-  $('#tourBtn').textContent = seen ? 'Replay the tour' : 'Show me how it works';
+  $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your 4 Pro features are.' : '<b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.';
+  $('#tourBtn').textContent = done ? 'Show me the Pro features' : seen ? 'Replay the tour' : 'Show me how it works';
 }
 function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
 const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
@@ -1540,18 +1548,31 @@ for (const d of document.querySelectorAll('dialog')) {
 }
 
 /* guided tour, offered when Pro is turned on */
-const TOUR = [
-  ['label.btn[for=file]', 'Add your design', 'Upload a screenshot, drop it on the page, or paste it. For this tour we use whatever is open, or the demo if nothing is.'],
-  ['#autoBtn', 'Box what matters', 'Tap this and Glance boxes the main parts for you. You can also drag on the design to draw a box yourself.'],
-  ['#elList', 'Put them in your order', 'The top of the list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order.'],
-  ['#score', 'See your score', '100 means people will likely notice things in the order you want. The Fixes list further down tells you what to change.'],
-  ['.viewbar .seg', 'Look at it in other ways', 'The heatmap shows what pulls the eye, and the gaze path shows where it goes first, second and third.'],
-  ['#versions', 'Check your fix', 'Changed your design? Upload the new screenshot. Your boxes stay, and you can see if the score went up.'],
+const FREE_TOUR = [
+  ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
+  ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
+  ['#autoBtn', 'Auto-find elements', 'Glance draws boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
+  ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
+  ['#score', 'Your score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
+  ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
+  ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
+  ['#zoomLbl', 'Zoom', 'Use − and + (or scroll on the design) to get closer to small details. Tap the percentage to fit it back on screen.'],
+  ['#undoBtn', 'Undo', 'Takes back your last change to the boxes. Ctrl+Z (⌘+Z) does the same.'],
+  ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. Your boxes stay, and you can see if the score went up.'],
+  ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
+  ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
+  ['#copyBtn', 'Copy report', 'Copies your score and fixes as text, ready to paste into a message.'],
+  ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
+  ['#helpBtn', 'Help', 'Quick how-to and keyboard shortcuts. The Tutorial button next to it replays this walk-through.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
+];
+const PRO_TOUR = [
   ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
   ['#saveBtn', 'Pro: saved designs', 'Keeps this design and its boxes in your browser. Open it again any time from the list that appears here.'],
   ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
 ];
+let TOUR = FREE_TOUR;
 let tourAt = 0;
 function openSecOf(el) { const d = el && el.closest('details.sec'); if (d && !d.open) d.open = true; }
 function placeTour() {
@@ -1565,6 +1586,11 @@ function placeTour() {
   if (y < 8) { y = b.top; if (b.left - gap - w >= 8) x = b.left - gap - w; else y = H; }
   d.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; d.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
 }
+function startTour(steps) {
+  TOUR = steps; if (!state.img) demo(false);
+  // wait a moment for the demo to load so the score and list exist
+  setTimeout(() => showTour(0), state.img ? 0 : 600);
+}
 function showTour(i) {
   tourAt = i; const [sel, title, text] = TOUR[i], last = i === TOUR.length - 1;
   $('#tourCount').textContent = `${i + 1} of ${TOUR.length}`; $('#tourTitle').textContent = title; $('#tourText').textContent = text;
@@ -1574,10 +1600,17 @@ function showTour(i) {
   tgt.scrollIntoView({ block: 'center', inline: 'center' });
   placeTour(); $('#tourNext').focus();
 }
-$('#tourBtn').addEventListener('click', () => { $('#proDlg').close(); if (!state.img) demo(false); showTour(0); });
+$('#tourBtn').addEventListener('click', () => { $('#proDlg').close(); startTour(store.get('glance:tutorialDone') ? PRO_TOUR : FREE_TOUR.slice(0, -1).concat(PRO_TOUR)); });
 $('#tourNext').addEventListener('click', () => { if (tourAt === TOUR.length - 1) $('#tourDlg').close(); else showTour(tourAt + 1); });
 $('#tourBack').addEventListener('click', () => showTour(tourAt - 1));
-$('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; });
+$('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; if (TOUR.includes(FREE_TOUR[0])) store.set('glance:tutorialDone', true); });
+$('#tutBtn').addEventListener('click', () => startTour(pro ? FREE_TOUR.slice(0, -1).concat(PRO_TOUR) : FREE_TOUR));
+$('#tutYes').addEventListener('click', () => { $('#tutOffer').close(); startTour(FREE_TOUR); });
+// offer the tutorial once per browser, on the first visit
+if (!store.get('glance:tutorialOffered') && !store.get('glance:toured')) {
+  // wait a moment, and don't interrupt someone who already started (loaded a design or opened something)
+  setTimeout(() => { if (!document.querySelector('dialog[open]') && !state.img) { store.set('glance:tutorialOffered', true); $('#tutOffer').showModal(); } }, 900);
+}
 addEventListener('resize', placeTour); addEventListener('scroll', placeTour, true);
 
 /* PDF report: fills #report, which only shows when printing */
