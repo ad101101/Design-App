@@ -93,6 +93,16 @@
   #flash .msg { max-width: 520px; font-size: 16px; color: #ccd; }
   input[type=file] { display: none; }
   .muted { color: var(--muted); }
+  .viewbar { padding-top: 0; border-bottom: 1px solid var(--line); }
+  #toolbar { border-bottom: none; }
+  .seg { display: inline-flex; }
+  .seg > * { border-radius: 0; margin-left: -1px; }
+  .seg > :first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+  .seg > :last-child { border-radius: 0 8px 8px 0; }
+  .seg button.on, .seg select.on { position: relative; z-index: 1; }
+  #cvd { width: 10.5em; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; font: inherit; cursor: pointer; }
+  select.on { background: var(--on); border-color: var(--intent); }
   .srow { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 3em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
   .srow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .srow b { text-align: right; }
@@ -134,25 +144,33 @@
       <button id="demoBtn">Load demo</button>
       <button id="autoBtn" title="Find the main elements for you">Auto-find elements</button>
       <span class="sep"></span>
-      <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
-      <button id="zoomLbl" title="Fit to screen">100%</button>
-      <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
-      <span class="sep"></span>
-      <button data-view="original" class="on">Original</button>
-      <button data-view="heat">Attention heatmap</button>
-      <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
-      <button data-view="squint">Squint</button>
-      <button data-view="gray">Grayscale</button>
-      <button data-view="protan">Protanopia</button>
-      <button data-view="deutan">Deuteranopia</button>
-      <button data-view="tritan">Tritanopia</button>
-      <span class="sep"></span>
+      <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
       <button id="compareBtn" title="Show this version next to the previous one" disabled>Compare versions</button>
       <button id="glanceBtn">1-second test</button>
-      <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
       <button id="copyBtn">Copy report</button>
       <button id="exportBtn">Export PNG</button>
       <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
+    </div>
+    <div class="toolbar viewbar">
+      <div class="seg" role="group" aria-label="View">
+        <button data-view="original" class="on">Original</button>
+        <button data-view="heat">Heatmap</button>
+        <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
+        <button data-view="squint">Squint</button>
+        <button data-view="gray">Grayscale</button>
+        <select id="cvd" aria-label="Color blindness view" title="See it the way people with color blindness do">
+          <option value="">Color blindness…</option>
+          <option value="protan">Protanopia (red-blind)</option>
+          <option value="deutan">Deuteranopia (green-blind)</option>
+          <option value="tritan">Tritanopia (blue-blind)</option>
+        </select>
+      </div>
+      <span class="sep"></span>
+      <div class="seg" role="group" aria-label="Zoom">
+        <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="zoomLbl" title="Fit to screen">100%</button>
+        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      </div>
       <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     </div>
     <div id="stage">
@@ -206,7 +224,7 @@
       <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Remove the selected box</td></tr>
       <tr><td><kbd>Shift</kbd> + drag</td><td>Draw a new box on top of another one</td></tr>
-      <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
+      <tr><td><kbd>1</kbd> to <kbd>8</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
@@ -994,8 +1012,8 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
   else if (ev.key === '-') { setZoom((state.zoom || 1) / 1.5); return; }
   else if (ev.key === '0') { setZoom(1); return; }
-  else if (/^[1-9]$/.test(ev.key) && help.style.display !== 'flex') {
-    const b = document.querySelectorAll('[data-view]')[+ev.key - 1]; if (b) { b.click(); return; }
+  else if (/^[1-8]$/.test(ev.key) && help.style.display !== 'flex') {
+    const v = VIEWS[+ev.key - 1]; if (v) { setView(v); return; }
   }
   if (ev.target.tagName === 'INPUT') return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); return; }
@@ -1057,12 +1075,17 @@ document.addEventListener('paste', e => {
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (item) loadFile(item.getAsFile());
 });
-document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
-  state.view = b.dataset.view;
-  if (state.view === 'gaze') animateGaze();
-  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x === b));
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan'];
+function setView(v) {
+  state.view = v;
+  if (v === 'gaze') animateGaze();
+  document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
+  const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
+  sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
   render();
-}));
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+$('#cvd').addEventListener('change', e => setView(e.target.value || 'original'));
 window.addEventListener('resize', render);
 
 /* ---------- demo design ---------- */
