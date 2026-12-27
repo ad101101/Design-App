@@ -129,8 +129,14 @@
   .ver .bar i { display: block; height: 100%; }
   .ver .d { font-size: 12px; text-align: right; }
   button:disabled { opacity: 0.4; cursor: default; }
-  .pro-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.04em; color: #7a4300; background: #ffd23d; border-radius: 5px; padding: 1px 5px; margin-left: 4px; vertical-align: 1px; }
-  body.pro .pro-tag { display: none; }
+  button.gold { background: linear-gradient(180deg, #ffe27a, #f5b921); border-color: #c98a00; color: #3d2600; font-weight: 600; }
+  button.gold:hover { background: linear-gradient(180deg, #ffeba0, #ffc83a); border-color: #8f6100; }
+  button.gold.on { background: #f5b921; border-color: #7a5200; box-shadow: inset 0 0 0 2px #7a5200; }
+  .toolbar button.gold { padding-left: 12px; padding-right: 12px; }
+  /* emoji are gold too, so they sit on a dark background to stand out */
+  .lock { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-left: 6px; border-radius: 11px; background: #3d2600; font-size: 12px; line-height: 1; vertical-align: 1px; }
+  #proBtn, #proBtn:hover { background: #2e1f00; border: 2px solid #f5b921; color: #ffd84d; }
+  body.pro .lock { display: none; }
   #proBtn { align-self: center; white-space: nowrap; font-weight: 600; }
   dialog { background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 14px; width: min(480px, calc(100vw - 32px)); max-height: 90vh; padding: 20px 22px; }
   dialog::backdrop { background: rgba(0,0,0,0.55); }
@@ -190,7 +196,7 @@
 <header>
   <h1>Glance<span>.</span></h1><span id="restored"></span>
   <p style="flex:1">Mark the order you <em>want</em> people to notice things. See the order your design <em>actually</em> pulls the eye.</p>
-  <button id="proBtn">⭐ Go Pro</button>
+  <button id="proBtn" class="gold">⭐ Go Pro</button>
 </header>
 <main>
   <section id="stageWrap">
@@ -205,9 +211,9 @@
       <button id="glanceBtn">1-second test</button>
       <button id="copyBtn">Copy report</button>
       <button id="exportBtn">Export PNG</button>
-      <button data-view="layout" title="Where the header, title and other parts should go">Layout map<span class="pro-tag">PRO</span></button>
-      <button id="reportBtn" title="A client-ready report with your name on it">PDF report<span class="pro-tag">PRO</span></button>
-      <button id="sheetBtn" title="Every view of your design in one picture">All views<span class="pro-tag">PRO</span></button>
+      <button data-view="layout" class="gold" title="Where the header, title and other parts should go">Layout map<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+      <button id="reportBtn" class="gold" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+      <button id="sheetBtn" class="gold" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
       <button id="tutBtn" title="A step-by-step walk through every button">Tutorial</button>
       <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
     </div>
@@ -275,7 +281,7 @@
     </details>
 
     <details class="sec" data-sec="saved"><summary><span>Saved designs</span><span class="sum" id="sumSaved"></span></summary>
-    <button id="saveBtn" style="width:100%">Save this design<span class="pro-tag">PRO</span></button>
+    <button id="saveBtn" class="gold" style="width:100%">Save this design<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
     <p class="hint" id="saveMsg" role="status" style="margin:6px 0 0"></p>
     <div id="savedList"></div>
     </details>
@@ -986,6 +992,7 @@ function drawDesign(views, L) {
     ctx.globalAlpha = 0.55; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawGaze(ctx, L, state.gazeT ?? 1); return;
   } else if (state.view === 'layout') {
+    ctx.fillStyle = '#fff'; ctx.fillRect(L.x, L.y, L.w, L.h);
     ctx.globalAlpha = 0.4; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawLayoutMap(ctx, L); return;
   } else ctx.drawImage(views[state.view], L.x, L.y, L.w, L.h);
