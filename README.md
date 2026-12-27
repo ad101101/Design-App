@@ -93,7 +93,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 - **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one
 - **All views**: your design, heatmap, gaze path, squint, grayscale and color blindness views together in one picture
 
-**To turn it on:** tap **⭐ Go Pro**, get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices.
+**To turn it on:** tap **⭐ Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
 
 ## How to use it
 

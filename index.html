@@ -31,16 +31,17 @@
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  header { display: flex; align-items: baseline; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+  body { display: flex; flex-direction: column; }
+  header { flex: none; display: flex; align-items: baseline; gap: 14px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
   header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
   header h1 span { color: var(--seen); }
   header p { margin: 0; color: var(--muted); }
-  main { display: grid; grid-template-columns: 1fr 380px; height: calc(100% - 55px); }
+  main { display: grid; grid-template-columns: 1fr 430px; flex: 1; min-height: 0; }
   #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; }
   .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
-  button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
-    padding: 6px 11px; font: inherit; cursor: pointer; }
+  button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+    padding: 10px 16px; min-height: 46px; font: inherit; font-size: 16px; line-height: 1.5; cursor: pointer; }
   button:hover, .btn:hover { border-color: var(--hover); }
   button.on { background: var(--on); border-color: var(--intent); }
   button.primary { background: var(--intent); border-color: var(--intent); color: white; font-weight: 600; }
@@ -71,7 +72,7 @@
   .el.sel { border-color: var(--intent); }
   .el input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
   .el input:focus { outline: 1px solid var(--line); border-radius: 4px; }
-  .el button { padding: 2px 7px; }
+  .el button { padding: 0; min-width: 38px; min-height: 38px; flex: none; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 11px;
     font-weight: 700; font-size: 12px; color: white; padding: 0 6px; }
   .b-intent { background: var(--intent); } .b-seen { background: var(--seen); }
@@ -85,7 +86,7 @@
   .fix.ok { border-color: var(--good); } .fix.bad { border-color: var(--bad); }
   .fix b { display: block; margin-bottom: 3px; }
   .fix ul { margin: 4px 0 0; padding-left: 18px; color: var(--tip); }
-  .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin-left: auto; align-items: center; }
+  .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
   #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
     flex-direction: column; color: white; gap: 16px; text-align: center; }
   #flash img { max-width: 92vw; max-height: 80vh; }
@@ -97,11 +98,12 @@
   #toolbar { border-bottom: none; }
   .seg { display: inline-flex; }
   .seg > * { border-radius: 0; margin-left: -1px; }
-  .seg > :first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
-  .seg > :last-child { border-radius: 0 8px 8px 0; }
+  .seg > :first-child { border-radius: 10px 0 0 10px; margin-left: 0; }
+  .seg > :last-child { border-radius: 0 10px 10px 0; }
   .seg button.on, .seg select.on { position: relative; z-index: 1; }
-  #cvd { width: 10.5em; }
-  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; font: inherit; cursor: pointer; }
+  #cvd { width: 9.5em; }
+  .viewbar button { padding-left: 12px; padding-right: 12px; }
+  select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; min-height: 46px; font: inherit; font-size: 16px; cursor: pointer; }
   select.on { background: var(--on); border-color: var(--intent); }
   .srow { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 3em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
   .srow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -132,12 +134,16 @@
   .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
   .saved img { width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 4px; flex: none; }
   .saved input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
-  .saved button { padding: 2px 8px; }
+  .saved button { padding: 0 10px; min-width: 38px; min-height: 38px; flex: none; }
+  #tourRing { position: fixed; display: none; z-index: 30; border-radius: 10px; outline: 3px solid var(--intent); box-shadow: 0 0 0 200vmax rgba(0,0,0,0.5); pointer-events: none; }
+  #tourDlg { position: fixed; margin: 0; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; }
+  #tourDlg::backdrop { background: transparent; }
+  #tourDlg h2 { font-size: 17px; } #tourDlg p { margin: 0; }
   #report { display: none; }
   @page { margin: 14mm; }
   @media print {
     body.reporting > :not(#report) { display: none !important; }
-    html:has(body.reporting), body.reporting { height: auto; background: #fff; }
+    html:has(body.reporting), body.reporting { display: block; height: auto; background: #fff; }
     body.reporting #report { display: block; color: #161a22; font-size: 12px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     #report header { padding: 0 0 10px; border-bottom: 2px solid #161a22; display: flex; justify-content: space-between; }
     #report h1 { font-size: 22px; } #report h2 { font-size: 15px; margin: 18px 0 6px; break-after: avoid; }
@@ -152,18 +158,19 @@
     #report footer { margin-top: 18px; color: #5d6577; font-size: 10px; }
   }
   @media (max-width: 900px) {
-    main { grid-template-columns: minmax(0, 1fr); height: auto; }
+    main { grid-template-columns: minmax(0, 1fr); flex: none; }
     main > *, #stageWrap > * { min-width: 0; }
     #stageWrap { height: auto; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 40px)); min-height: 280px; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
-    .toolbar .legend { margin-left: 8px; }
     header { flex-wrap: wrap; } header p { font-size: 13px; order: 1; flex: 1 0 100% !important; }
     #proBtn { margin-left: auto; }
     aside { border-left: none; border-top: 1px solid var(--line); }
-    button, .btn { min-height: 40px; }
+    button, .btn { min-height: 48px; }
+    .el button, .saved button { min-width: 40px; min-height: 40px; }
+    .el { gap: 4px; }
   }
 </style>
 </head>
@@ -210,7 +217,6 @@
         <button id="zoomLbl" title="Fit to screen">100%</button>
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
       </div>
-      <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
@@ -229,6 +235,7 @@
   <aside>
     <h3>1 · Mark what matters</h3>
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
+    <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     <div id="elList"><p class="hint muted">No elements yet.</p></div>
     <button id="autoBtn2" style="width:100%">✨ Auto-find elements</button>
 
@@ -263,7 +270,7 @@
       <li><b>Saved designs</b>: keep your designs and boxes, and open them again later</li>
       <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
     </ul>
-    <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro" target="_blank" rel="noopener">Get Pro for $5</a>
+    <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
     <form id="proForm">
       <label class="field">Already bought it? Paste the license key from your receipt
         <input id="proKey" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
@@ -272,9 +279,18 @@
   </div>
   <div id="proOn">
     <p>Pro is on in this browser. Thank you! To use it on another device, paste the same license key there.</p>
-    <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" class="primary" data-close>Done</button></div>
+    <p><b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.</p>
+    <button type="button" class="primary" id="tourBtn" style="width:100%">Show me how it works</button>
+    <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" data-close>Not now</button></div>
   </div>
   <p id="proMsg" role="status"></p>
+</dialog>
+<div id="tourRing"></div>
+<dialog id="tourDlg" aria-labelledby="tourTitle">
+  <div class="hint" id="tourCount" style="margin:0 0 2px"></div>
+  <h2 id="tourTitle"></h2>
+  <p id="tourText" aria-live="polite"></p>
+  <div class="row"><button type="button" data-close id="tourSkip">Skip</button><button type="button" id="tourBack">Back</button><button type="button" class="primary" id="tourNext">Next</button></div>
 </dialog>
 <dialog id="reportDlg" aria-labelledby="reportTitle">
   <h2 id="reportTitle">PDF report</h2>
@@ -1332,8 +1348,46 @@ $('#proForm').addEventListener('submit', async e => {
 });
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('keydown', e => e.stopPropagation()); // keep view shortcuts and Delete away from the design behind it
-  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
+  d.addEventListener('click', e => { if ((e.target === d && d.id !== 'tourDlg') || e.target.closest('[data-close]')) d.close(); });
 }
+
+/* guided tour, offered when Pro is turned on */
+const TOUR = [
+  ['label.btn[for=file]', 'Add your design', 'Upload a screenshot, drop it on the page, or paste it. For this tour we use whatever is open, or the demo if nothing is.'],
+  ['#autoBtn', 'Box what matters', 'Tap this and Glance boxes the main parts for you. You can also drag on the design to draw a box yourself.'],
+  ['#elList', 'Put them in your order', 'The top of the list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order.'],
+  ['#score', 'See your score', '100 means people will likely notice things in the order you want. The Fixes list further down tells you what to change.'],
+  ['.viewbar .seg', 'Look at it in other ways', 'The heatmap shows what pulls the eye, and the gaze path shows where it goes first, second and third.'],
+  ['#versions', 'Check your fix', 'Changed your design? Upload the new screenshot. Your boxes stay, and you can see if the score went up.'],
+  ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
+  ['#saveBtn', 'Pro: saved designs', 'Keeps this design and its boxes in your browser. Open it again any time from the list that appears here.'],
+  ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
+];
+let tourAt = 0;
+function placeTour() {
+  const d = $('#tourDlg'); if (!d.open) return;
+  // the score only exists once two elements are boxed
+  const t = document.querySelector(TOUR[tourAt][0]) || $('#results'), b = t.getBoundingClientRect(), pad = 5, gap = 14;
+  Object.assign($('#tourRing').style, { display: 'block', left: b.left - pad + 'px', top: b.top - pad + 'px', width: b.width + 2 * pad + 'px', height: b.height + 2 * pad + 'px' });
+  const w = d.offsetWidth, h = d.offsetHeight, W = innerWidth, H = innerHeight;
+  let x = b.left + b.width / 2 - w / 2, y = b.bottom + gap;
+  if (y + h > H - 8) y = b.top - gap - h; // no room below: go above, then to the left, then the bottom of the screen
+  if (y < 8) { y = b.top; if (b.left - gap - w >= 8) x = b.left - gap - w; else y = H; }
+  d.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; d.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
+}
+function showTour(i) {
+  tourAt = i; const [sel, title, text] = TOUR[i], last = i === TOUR.length - 1;
+  $('#tourCount').textContent = `${i + 1} of ${TOUR.length}`; $('#tourTitle').textContent = title; $('#tourText').textContent = text;
+  $('#tourBack').disabled = i === 0; $('#tourNext').textContent = last ? 'Finish' : 'Next'; $('#tourSkip').hidden = last;
+  if (!$('#tourDlg').open) $('#tourDlg').showModal();
+  (document.querySelector(sel) || $('#results')).scrollIntoView({ block: 'center', inline: 'center' });
+  placeTour(); $('#tourNext').focus();
+}
+$('#tourBtn').addEventListener('click', () => { $('#proDlg').close(); if (!state.img) demo(false); showTour(0); });
+$('#tourNext').addEventListener('click', () => { if (tourAt === TOUR.length - 1) $('#tourDlg').close(); else showTour(tourAt + 1); });
+$('#tourBack').addEventListener('click', () => showTour(tourAt - 1));
+$('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; });
+addEventListener('resize', placeTour); addEventListener('scroll', placeTour, true);
 
 /* PDF report: fills #report, which only shows when printing */
 $('#reportBtn').addEventListener('click', () => {
