@@ -85,6 +85,16 @@ Every designer decides what people should notice first, second and third. Glance
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
 - **Light and dark mode**: follows your phone or computer's setting
 
+## Glance Pro
+
+Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscription) that adds:
+
+- **PDF report**: a clean report with your own name or studio on it, your match score, the marked-up design, the heatmap, the gaze path and every fix, ready to send to a client
+- **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one
+- **All views**: your design, heatmap, gaze path, squint, grayscale and color blindness views together in one picture
+
+**To turn it on:** tap **⭐ Go Pro**, get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices.
+
 ## How to use it
 
 1. Open **[Glance](https://glance-design.pages.dev/)**, or download `index.html` and open it in your browser.
@@ -99,7 +109,7 @@ Every designer decides what people should notice first, second and third. Glance
 
 ## How it works
 
-Glance is a single web page. There's no server and no account.
+Glance is a single web page with no account. The only thing it ever sends anywhere is a Pro license key, to check it with Gumroad.
 
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
@@ -107,7 +117,8 @@ Glance is a single web page. There's no server and no account.
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
 - **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
-- **Saving**: your latest design and boxes are saved in your own browser (localStorage). Nothing is sent anywhere
+- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and Pro's saved designs are kept there too (IndexedDB). Your designs aren't sent anywhere
+- **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model
 - **It's a prediction, not eye tracking**: it's fast and usually right about the big picture, but test important designs with real people too
 
