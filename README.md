@@ -79,7 +79,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
 - **Private**: your images never leave your device
-- **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views, **Esc** to deselect a box
+- **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design and boxes come back
 - **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
@@ -89,9 +89,10 @@ Every designer decides what people should notice first, second and third. Glance
 
 Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscription) that adds:
 
-- **PDF report**: a clean report with your own name or studio on it, your match score, the marked-up design, the heatmap, the gaze path and every fix, ready to send to a client
+- **Layout map**: purple boxes show where your header, title, text, button and picture should go, with arrows from where they are now and a list of what to move. It uses your order and common page layouts, for computer or phone screens
+- **PDF report**: a clean report with your own name or studio on it, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
 - **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one
-- **All views**: your design, heatmap, gaze path, squint, grayscale and color blindness views together in one picture
+- **All views**: your design, heatmap, gaze path, squint, grayscale, color blindness views and layout map together in one picture
 
 **To turn it on:** tap **⭐ Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
 
