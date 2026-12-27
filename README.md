@@ -69,12 +69,13 @@ Every designer decides what people should notice first, second and third. Glance
 - **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
 - **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show
 - **Grayscale**: checks that your hierarchy still works without color
-- **Color blindness**: see the design as people with protanopia, deuteranopia or tritanopia see it
+- **Color blindness**: pick from the **Color blindness…** menu to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
 - **Copy report**: copies the score, both orders and every fix as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Easy to use
+- **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
 - **Private**: your images never leave your device
