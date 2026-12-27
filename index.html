@@ -62,7 +62,7 @@
   #help kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 6px; font: 600 12px system-ui, sans-serif; }
   aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 16px; }
   aside h3 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
-  aside h3:first-child { margin-top: 0; }
+  aside h3:first-child, #layoutPanel[hidden] + h3 { margin-top: 0; }
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
   .grip { cursor: grab; color: var(--muted); font-size: 18px; line-height: 1; padding: 6px 2px 6px 4px; touch-action: none; user-select: none; }
   .el.dragging { opacity: 0.85; border-color: var(--intent); box-shadow: 0 6px 18px rgba(0,0,0,0.25); position: relative; z-index: 2; }
@@ -193,6 +193,7 @@
       <button id="glanceBtn">1-second test</button>
       <button id="copyBtn">Copy report</button>
       <button id="exportBtn">Export PNG</button>
+      <button data-view="layout" title="Where the header, title and other parts should go">Layout map<span class="pro-tag">PRO</span></button>
       <button id="reportBtn" title="A client-ready report with your name on it">PDF report<span class="pro-tag">PRO</span></button>
       <button id="sheetBtn" title="Every view of your design in one picture">All views<span class="pro-tag">PRO</span></button>
       <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
@@ -233,6 +234,12 @@
     </div>
   </section>
   <aside>
+    <div id="layoutPanel" hidden>
+      <h3>Layout map</h3>
+      <p class="hint">Purple boxes show where each part should go, based on your order and common page layouts. It's a starting point, not a rule.</p>
+      <div class="seg" role="group" aria-label="Screen type" style="display:flex;margin-bottom:10px"><button data-phone="0" style="flex:1">Computer</button><button data-phone="1" style="flex:1">Phone</button></div>
+      <div id="layoutTips"></div>
+    </div>
     <h3>1 · Mark what matters</h3>
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
     <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
@@ -266,6 +273,7 @@
   <div id="proBuy">
     <div><b>$5, one time.</b> No subscription. Everything that's free now stays free.</div>
     <ul>
+      <li><b>Layout map</b>: see where your header, title, button and picture should go</li>
       <li><b>PDF report</b> with your name on it, ready to send to a client</li>
       <li><b>Saved designs</b>: keep your designs and boxes, and open them again later</li>
       <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
@@ -316,7 +324,7 @@
       <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Remove the selected box</td></tr>
       <tr><td><kbd>Shift</kbd> + drag</td><td>Draw a new box on top of another one</td></tr>
-      <tr><td><kbd>1</kbd> to <kbd>8</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
+      <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
@@ -736,6 +744,129 @@ function animateGaze() {
   gazeAnim = requestAnimationFrame(step);
 }
 
+/* ---------- layout map (Pro): where each part should go ---------- */
+const ROLES = [['button', /button|cta|sign ?up|buy|get started/i], ['badge', /badge|sale|tag|% off/i], ['logo', /logo|brand/i], ['nav', /nav|menu|header|log ?in/i],
+  ['title', /headline|heading|title|\bh1\b/i], ['image', /image|illustration|photo|picture|video|hero/i], ['text', /text|paragraph|subtitle|description|copy/i]];
+const WHY = {
+  logo: 'People look for the logo at the top left.', nav: 'Keep the menu at the top right, small and quiet.',
+  title: 'The title goes near the top, where eyes land first.', text: 'Keep supporting text right under the title.',
+  button: 'The button goes right after the message, with space around it.', image: 'The picture supports the title without competing with it.',
+  badge: 'Keep the badge small, by the corner of the picture.', other: 'Extra parts go in an even row below the main message.',
+};
+const roleOf = name => (ROLES.find(([, re]) => re.test(name)) || ['other'])[0];
+function isPhone() {
+  if (state.phone !== null && state.phone !== undefined) return state.phone;
+  const v = state.views.original, ar = v.height / v.width; return ar > 1.95 && ar < 2.4; // the shape of a phone screenshot
+}
+function layoutPlan() {
+  // → [{ i, role, name, x, y, w, h }] in 0..1 page units; i is the element's index, or -1 for a part that isn't boxed
+  const phone = isPhone(), F = phone ? 1 : state.fold || 1, by = {};
+  const put = (role, o) => (by[role] = by[role] || []).push(o);
+  const roles = state.els.map(el => { const role = roleOf(el.label || ''); return role === 'other' ? roleOf(guessName(el)) : role; });
+  if (!roles.includes('title')) { // nothing is named as the title, so the tallest text is the best guess
+    const t = roles.map((role, i) => i).filter(i => roles[i] === 'text').sort((a, b) => state.els[b].h - state.els[a].h)[0];
+    if (t !== undefined) roles[t] = 'title';
+  }
+  state.els.forEach((el, i) => {
+    let role = roles[i];
+    // one title, picture and text block lead the page; the rest line up below
+    if (['title', 'image', 'text', 'badge'].includes(role) && by[role]) role = 'other';
+    if (role === 'button' && by.button && by.button.length > 1) role = 'other';
+    put(role, { i, name: el.label || 'Untitled' });
+  });
+  if (!by.title) put('title', { i: -1, name: 'Title' });
+  if (!by.text) put('text', { i: -1, name: 'Text' });
+  if (!state.els.length) for (const [role, name] of [['button', 'Button'], ['image', 'Picture']]) put(role, { i: -1, name });
+  const out = [], add = (role, o, x, y, w, h) => out.push({ ...o, role, x, y, w, h });
+  const m = 0.05, headH = (phone ? 0.08 : 0.09) * F, inner = 1 - 2 * m;
+  add('header', { i: -1, name: 'Header' }, 0, 0, 1, headH);
+  (by.logo || []).forEach((o, k) => add('logo', o, m + k * 0.16, headH * 0.22, phone ? 0.3 : 0.14, headH * 0.56));
+  const nav = by.nav || [], nw = Math.min(phone ? 0.3 : 0.12, 0.5 / Math.max(1, nav.length));
+  nav.forEach((o, k) => add('nav', o, 1 - m - (nav.length - k) * nw, headH * 0.28, nw * 0.92, headH * 0.44));
+  // main message: title, text, button. Whatever is meant to be noticed first gets more room.
+  const first = o => o.i === 0, others = by.other || [], img = by.image && by.image[0];
+  const top = headH + 0.05 * F, bottom = (phone && !others.length ? 0.92 : 0.68) * F, H = bottom - top;
+  // keep the picture on the side it's on now (left, or above the title on a phone): both ways work
+  const now = o => (o && o.i >= 0 ? state.els[o.i] : null), pic = now(img), ttl = now(by.title[0]);
+  const picFirst = !!(pic && ttl) && (phone ? pic.y + pic.h / 2 < ttl.y + ttl.h / 2 : pic.x + pic.w / 2 < ttl.x + ttl.w / 2 - 0.1);
+  const gap = 0.055 * H, k = !img || first(img) || img.i < 0 ? 1 : 0.86; // a picture that isn't #1 gets a little less room
+  const col = phone ? inner : img ? 0.42 : 0.62, stackH = phone && img ? H * 0.52 : H, picH = phone ? (H - stackH - gap) * k : H * k;
+  const x0 = !phone && picFirst ? 1 - m - col : m; let y = phone && picFirst ? top + picH + gap : top, box = null;
+  const rows = [['title', by.title[0], first(by.title[0]) ? 0.4 : 0.36, 1], ['text', by.text[0], 0.17, 0.9]];
+  if (by.button) rows.push(['button', by.button[0], first(by.button[0]) ? 0.19 : 0.15, by.button[1] ? 0.48 : first(by.button[0]) ? 0.65 : 0.5]);
+  for (const [role, o, hh, ww] of rows) {
+    add(role, o, x0, y, col * ww, hh * stackH);
+    if (role === 'button' && by.button[1]) add('button', by.button[1], x0 + col * 0.52, y, col * 0.4, hh * stackH);
+    y += hh * stackH + gap * (phone ? 0.5 : 1);
+  }
+  if (img) {
+    const w = phone ? inner : 0.43 * k;
+    box = { x: phone || picFirst ? m : 1 - m - w, y: phone ? (picFirst ? top : y) : top + (H - picH) / 2, w, h: picH };
+    add('image', img, box.x, box.y, box.w, box.h);
+  }
+  if (by.badge) {
+    const bw = phone ? 0.2 : 0.09, bh = 0.07 * F, a = box || { x: x0, y: top, w: col };
+    add('badge', by.badge[0], a.x + a.w - bw - 0.015, a.y + 0.02 * F, bw, bh);
+  }
+  const cols = phone ? 2 : 3, nr = Math.ceil(others.length / cols), y0 = bottom + 0.04 * F, rh = Math.min(0.22 * F, (1 - y0 - 0.02) / Math.max(1, nr));
+  others.forEach((o, k) => {
+    const row = Math.floor(k / cols), n = Math.min(cols, others.length - row * cols), cw = (inner - 0.03 * (n - 1)) / n;
+    add('other', o, m + (k % cols) * (cw + 0.03), y0 + row * rh, cw, rh * 0.88);
+  });
+  return out;
+}
+function layoutShift(p) {
+  // compare the edge each part lines up on: left for most, right for the menu and badge, the middle for pictures
+  const e = state.els[p.i], at = { nav: 1, badge: 1, image: 0.5, other: 0.5 }[p.role] || 0;
+  const dx = p.x + p.w * at - e.x - e.w * at, dy = p.y + p.h / 2 - e.y - e.h / 2;
+  return { dx: Math.abs(dx) > 0.07 ? dx : 0, dy: Math.abs(dy) > 0.07 ? dy : 0 };
+}
+function layoutMove(p) {
+  // what has to change to get from the box to its suggested spot; '' when it's already close
+  const e = state.els[p.i], { dx, dy } = layoutShift(p), out = [];
+  const dirs = [dy && (dy < 0 ? 'up' : 'down'), dx && (dx < 0 ? 'left' : 'right')].filter(Boolean);
+  if (dirs.length) out.push(`Move it ${dirs.join(' and ')}.`);
+  // boxes around words are drawn tight, so only judge the size of solid shapes
+  const k = Math.sqrt(p.w * p.h / Math.max(1e-4, e.w * e.h));
+  if (['button', 'image', 'badge'].includes(p.role)) { if (k > 1.3) out.push('Make it bigger.'); else if (k < 0.75) out.push('Make it smaller.'); }
+  return out.join(' ');
+}
+function drawLayoutMap(c, L) {
+  const { dpr } = L, X = v => L.x + v * L.w, Y = v => L.y + v * L.h, plan = layoutPlan();
+  c.lineWidth = 1.5 * dpr; c.strokeStyle = 'rgba(90,96,112,0.9)'; c.setLineDash([4 * dpr, 4 * dpr]);
+  for (const e of state.els) c.strokeRect(X(e.x), Y(e.y), e.w * L.w, e.h * L.h);
+  c.setLineDash([]);
+  for (const p of plan) {
+    c.fillStyle = p.role === 'header' ? 'rgba(168,85,247,0.12)' : 'rgba(168,85,247,0.24)'; c.fillRect(X(p.x), Y(p.y), p.w * L.w, p.h * L.h);
+    c.lineWidth = 2 * dpr; c.strokeStyle = '#a855f7'; c.strokeRect(X(p.x), Y(p.y), p.w * L.w, p.h * L.h);
+  }
+  for (const p of plan) {
+    if (p.i < 0) continue;
+    const { dx, dy } = layoutShift(p); if (!dx && !dy) continue;
+    const e = state.els[p.i], x0 = X(e.x + e.w / 2), y0 = Y(e.y + e.h / 2), x1 = x0 + dx * L.w, y1 = y0 + dy * L.h, a = Math.atan2(y1 - y0, x1 - x0), s = 11 * dpr;
+    c.strokeStyle = c.fillStyle = '#ff8a3d'; c.lineWidth = 3 * dpr;
+    c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1 - s * 0.7 * Math.cos(a), y1 - s * 0.7 * Math.sin(a)); c.stroke();
+    c.beginPath(); c.arc(x0, y0, 4 * dpr, 0, 7); c.fill();
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x1 - s * Math.cos(a - 0.45), y1 - s * Math.sin(a - 0.45)); c.lineTo(x1 - s * Math.cos(a + 0.45), y1 - s * Math.sin(a + 0.45)); c.fill();
+  }
+  // names last, so nothing covers them
+  c.font = `700 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+  for (const p of plan) {
+    if (p.role === 'header' && plan.some(q => q.role === 'logo')) continue;
+    const w = c.measureText(p.name).width + 12 * dpr, x = Math.min(X(p.x), L.x + L.w - w), y = Y(p.y);
+    c.fillStyle = '#7e22ce'; c.fillRect(x, y, w, 19 * dpr); c.fillStyle = '#fff'; c.fillText(p.name, x + 6 * dpr, y + 10 * dpr);
+  }
+}
+function renderLayoutTips() {
+  const on = state.view === 'layout' && !!state.img; $('#layoutPanel').hidden = !on; if (!on) return;
+  document.querySelectorAll('[data-phone]').forEach(b => b.classList.toggle('on', (b.dataset.phone === '1') === isPhone()));
+  $('#layoutTips').innerHTML = layoutPlan().filter(p => p.role !== 'header' && (p.i >= 0 || p.role === 'title' || !state.els.length)).map(p => {
+    const move = p.i < 0 ? 'Not boxed yet. Box it to see how far it has to move.' : layoutMove(p);
+    return `<div class="fix ${move ? '' : 'ok'}"><b>${esc(p.name)}${move ? '' : ': good spot'}</b>${move ? move + ' ' : ''}<span class="muted">${WHY[p.role]}</span></div>`;
+  }).join('');
+}
+document.querySelectorAll('[data-phone]').forEach(b => b.addEventListener('click', () => { state.phone = b.dataset.phone === '1'; render(); renderLayoutTips(); }));
+
 /* ---------- rendering ---------- */
 function layout() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -828,6 +959,9 @@ function drawDesign(views, L) {
   } else if (state.view === 'gaze') {
     ctx.globalAlpha = 0.55; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawGaze(ctx, L, state.gazeT ?? 1); return;
+  } else if (state.view === 'layout') {
+    ctx.globalAlpha = 0.4; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
+    drawLayoutMap(ctx, L); return;
   } else ctx.drawImage(views[state.view], L.x, L.y, L.w, L.h);
   drawOverlay(ctx, L);
 }
@@ -931,7 +1065,7 @@ function renderResults() {
   const sorted = [...(comp ? [comp] : []), ...below, ...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); }
 const KEY = 'glance:v1'; let saveT = 0, savedImg = null, savedUrl = '';
 function save() {
   clearTimeout(saveT);
@@ -1104,7 +1238,7 @@ document.addEventListener('keydown', ev => {
   else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
   else if (ev.key === '-') { setZoom((state.zoom || 1) / 1.5); return; }
   else if (ev.key === '0') { setZoom(1); return; }
-  else if (/^[1-8]$/.test(ev.key) && help.style.display !== 'flex') {
+  else if (/^[1-9]$/.test(ev.key) && help.style.display !== 'flex') {
     const v = VIEWS[+ev.key - 1]; if (v) { setView(v); return; }
   }
   if (ev.target.tagName === 'INPUT') return;
@@ -1125,7 +1259,7 @@ function loadImage(img, preset, opts = {}) {
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed; state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom();
-  state.fold = foldFor(img);
+  state.fold = foldFor(img); state.phone = null;
   state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
   state.cur = state.versions.length - 1;
   update();
@@ -1167,14 +1301,16 @@ document.addEventListener('paste', e => {
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (item) loadFile(item.getAsFile());
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout'];
 function setView(v) {
+  if (v === 'layout' && needPro('The layout map')) return;
   state.view = v;
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
   sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
-  render();
+  render(); renderLayoutTips();
+  if (v === 'layout') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('#cvd').addEventListener('change', e => setView(e.target.value || 'original'));
@@ -1271,9 +1407,10 @@ function viewCanvas(view, overlay = true) {
   const v = state.views.original, c = document.createElement('canvas');
   c.width = v.width; c.height = v.height;
   const L = { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) };
-  const g = c.getContext('2d'); g.drawImage(view === 'heat' || view === 'gaze' ? v : state.views[view], 0, 0);
+  const g = c.getContext('2d'); if (view === 'layout') { g.fillStyle = '#fff'; g.fillRect(0, 0, v.width, v.height); g.globalAlpha = 0.4; }
+  g.drawImage(['heat', 'gaze', 'layout'].includes(view) ? v : state.views[view], 0, 0); g.globalAlpha = 1;
   if (view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
-  if (view === 'gaze') drawGaze(g, L, 1); else if (overlay) drawOverlay(g, L, { export: true });
+  if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (overlay) drawOverlay(g, L, { export: true });
   return c;
 }
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
@@ -1321,6 +1458,7 @@ function setPro(v) {
   document.body.classList.toggle('pro', !!pro);
   $('#proBtn').textContent = pro ? '⭐ Pro' : '⭐ Go Pro';
   $('#proBuy').hidden = !!pro; $('#proOn').hidden = !pro;
+  if (!pro && state.view === 'layout') setView('original');
 }
 async function checkKey(key) {
   // { ok: true }, { ok: false, reason }, or null when the check itself failed
@@ -1359,6 +1497,7 @@ const TOUR = [
   ['#score', 'See your score', '100 means people will likely notice things in the order you want. The Fixes list further down tells you what to change.'],
   ['.viewbar .seg', 'Look at it in other ways', 'The heatmap shows what pulls the eye, and the gaze path shows where it goes first, second and third.'],
   ['#versions', 'Check your fix', 'Changed your design? Upload the new screenshot. Your boxes stay, and you can see if the score went up.'],
+  ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
   ['#saveBtn', 'Pro: saved designs', 'Keeps this design and its boxes in your browser. Open it again any time from the list that appears here.'],
   ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
@@ -1408,6 +1547,7 @@ function reportHtml(by, name) {
     <figure><img src="${pic('original')}" alt=""><figcaption>Blue numbers: intended order. Orange numbers: predicted order.</figcaption></figure>
     <div class="pair"><figure><img src="${pic('heat')}" alt=""><figcaption>Attention heatmap: red and yellow draw the eye first.</figcaption></figure>
     <figure><img src="${pic('gaze')}" alt=""><figcaption>Gaze path: where the eye will likely go in the first few seconds.</figcaption></figure></div>
+    ${state.els.length ? `<h2>Suggested layout</h2><figure><img src="${pic('layout')}" alt=""><figcaption>Purple boxes: where each part could go. Arrows: how far it has to move.</figcaption></figure>` : ''}
     ${scored ? `<h2>What to change</h2>${fixes.length ? fixes.map(f => `<div class="item ${f.cls}"><b>${esc(f.title)}</b><ul>${f.tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`).join('') : '<p>Everything reads in the order you intended.</p>'}` : ''}
     <footer>Predicted with Glance. A model of visual attention, not eye tracking.</footer>`;
 }
@@ -1425,8 +1565,8 @@ $('#reportForm').addEventListener('submit', async e => {
 /* every view in one picture */
 $('#sheetBtn').addEventListener('click', () => {
   if (needPro('The all-views picture') || !state.img) return;
-  const cells = [['original', 'Your design'], ['heat', 'Heatmap'], ['gaze', 'Gaze path'], ['squint', 'Squint'], ['gray', 'Grayscale'], ['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia']];
-  const v = state.views.original, ar = v.height / v.width, cols = ar > 1.2 ? 4 : 2, rows = cells.length / cols, gap = 24, cap = 40;
+  const cells = [['original', 'Your design'], ['heat', 'Heatmap'], ['gaze', 'Gaze path'], ['squint', 'Squint'], ['gray', 'Grayscale'], ['protan', 'Protanopia'], ['deutan', 'Deuteranopia'], ['tritan', 'Tritanopia'], ['layout', 'Layout map']];
+  const v = state.views.original, ar = v.height / v.width, cols = ar > 1.2 ? 5 : 3, rows = Math.ceil(cells.length / cols), gap = 24, cap = 40;
   // phones refuse canvases over about 16 million pixels
   const cw = Math.round(Math.min(800, Math.sqrt(12e6 / (cells.length * ar)))), ch = Math.round(cw * ar);
   const c = document.createElement('canvas'); c.width = cols * (cw + gap) + gap; c.height = rows * (ch + cap + gap) + gap;
