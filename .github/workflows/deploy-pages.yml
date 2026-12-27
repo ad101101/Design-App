@@ -45,6 +45,7 @@ jobs:
           addr="https://$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/glance-design" | jq -r .result.subdomain)"
           echo "PAGES_ADDRESS $addr"
           echo "## Glance is live at $addr" >> "$GITHUB_STEP_SUMMARY"
+      # wrangler also picks up functions/ (the Pro license check) from the repo root
       - name: Publish
         uses: cloudflare/wrangler-action@v4
         with:
