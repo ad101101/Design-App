@@ -63,6 +63,17 @@
   aside { border-left: 1px solid var(--line); background: var(--panel); overflow-y: auto; padding: 16px; }
   aside h3 { margin: 18px 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
   aside h3:first-child, #layoutPanel[hidden] + h3 { margin-top: 0; }
+  details.sec { border-bottom: 1px solid var(--line); padding: 2px 0 10px; margin-bottom: 4px; }
+  details.sec > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 44px;
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); user-select: none; }
+  details.sec > summary::-webkit-details-marker { display: none; }
+  details.sec > summary::before { content: '▸'; font-size: 13px; transition: transform .15s; display: inline-block; width: 12px; }
+  details.sec[open] > summary::before { transform: rotate(90deg); }
+  details.sec > summary:hover { color: var(--text); }
+  details.sec > summary:focus-visible { outline: 2px solid var(--intent); outline-offset: 2px; border-radius: 6px; }
+  details.sec .sum { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 12px; color: var(--muted); }
+  details.sec[open] .sum { display: none; }
+  @media (prefers-reduced-motion: reduce) { details.sec > summary::before { transition: none; } }
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 8px; }
   .grip { cursor: grab; color: var(--muted); font-size: 18px; line-height: 1; padding: 6px 2px 6px 4px; touch-action: none; user-select: none; }
   .el.dragging { opacity: 0.85; border-color: var(--intent); box-shadow: 0 6px 18px rgba(0,0,0,0.25); position: relative; z-index: 2; }
@@ -241,30 +252,36 @@
       <div class="seg" role="group" aria-label="Screen type" style="display:flex;margin-bottom:10px"><button data-phone="0" style="flex:1">Computer</button><button data-phone="1" style="flex:1">Phone</button></div>
       <div id="layoutTips"></div>
     </div>
-    <h3>1 · Mark what matters</h3>
+    <details class="sec" data-sec="mark" open><summary><span>1 · Mark what matters</span><span class="sum" id="sumMark"></span></summary>
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
     <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     <div id="elList"><p class="hint muted">No elements yet.</p></div>
     <button id="autoBtn2" style="width:100%">✨ Auto-find elements</button>
+    </details>
 
-    <h3>2 · How it actually reads</h3>
+    <details class="sec" data-sec="reads" open><summary><span>2 · How it actually reads</span><span class="sum" id="sumReads"></span></summary>
     <div id="results"><p class="hint muted">Box at least two elements to compare.</p></div>
+    </details>
 
-    <h3>Versions</h3>
+    <details class="sec" data-sec="fixes" open><summary><span>3 · Fixes</span><span class="sum" id="sumFixes"></span></summary>
+    <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
+    </details>
+
+    <details class="sec" data-sec="versions"><summary><span>Versions</span><span class="sum" id="sumVersions"></span></summary>
     <p class="hint">Changed your design? Load the new screenshot and Glance keeps your boxes, so you can see if the score went up.</p>
     <label class="hint" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="keepBoxes" checked style="display:inline"> Keep my boxes when I load a new version</label>
     <div id="versions"><p class="hint muted">Each design you load shows up here with its score.</p></div>
+    </details>
 
-    <h3>Saved designs</h3>
+    <details class="sec" data-sec="saved"><summary><span>Saved designs</span><span class="sum" id="sumSaved"></span></summary>
     <button id="saveBtn" style="width:100%">Save this design<span class="pro-tag">PRO</span></button>
     <p class="hint" id="saveMsg" role="status" style="margin:6px 0 0"></p>
     <div id="savedList"></div>
+    </details>
 
-    <h3>3 · Fixes</h3>
-    <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
-
-    <h3>About the model</h3>
+    <details class="sec" data-sec="about"><summary><span>About the model</span></summary>
     <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and everything runs locally in your browser. Your images never leave your device.</p>
+    </details>
     <p class="hint legal"><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a> · <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></p>
   </aside>
 </main>
@@ -1068,7 +1085,30 @@ function renderResults() {
   const sorted = [...(comp ? [comp] : []), ...below, ...items.filter(x => x.cls === 'bad'), ...hs, ...items.filter(x => x.cls === ''), ...items.filter(x => x.cls === 'ok')];
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); }
+function secSummaries() {
+  const n = state.els.length, A = state.analysis;
+  $('#sumMark').textContent = n ? `${n} element${n > 1 ? 's' : ''}` : '';
+  $('#sumReads').textContent = A && A.score !== null ? `Score ${A.score}` : '';
+  const f = document.querySelectorAll('#fixes .fix.bad').length;
+  $('#sumFixes').textContent = A && A.score !== null ? (f ? `${f} to fix` : 'All good') : '';
+  const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].score ?? '–'}` : '';
+  const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
+}
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+/* collapsible panel sections: remember what the person opened or closed */
+const SECKEY = 'glance:sections';
+let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
+document.querySelectorAll('details.sec').forEach(d => {
+  if (d.dataset.sec in secPrefs) d.open = !!secPrefs[d.dataset.sec];
+  d.querySelector('summary').addEventListener('click', () => setTimeout(() => {
+    secPrefs[d.dataset.sec] = d.open; try { localStorage.setItem(SECKEY, JSON.stringify(secPrefs)); } catch (e) { /* storage off */ }
+  }));
+});
+function autoOpenVersions() {
+  // show Versions once there is something to compare (or the demo's fixed version to try), unless the person chose otherwise
+  const d = document.querySelector('details.sec[data-sec=versions]');
+  if (d && !d.open && !('versions' in secPrefs) && (state.versions.length > 1 || $('#fixDemo'))) d.open = true;
+}
 const KEY = 'glance:v1'; let saveT = 0, savedImg = null, savedUrl = '';
 function save() {
   clearTimeout(saveT);
@@ -1513,6 +1553,7 @@ const TOUR = [
   ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
 ];
 let tourAt = 0;
+function openSecOf(el) { const d = el && el.closest('details.sec'); if (d && !d.open) d.open = true; }
 function placeTour() {
   const d = $('#tourDlg'); if (!d.open) return;
   // the score only exists once two elements are boxed
@@ -1529,7 +1570,8 @@ function showTour(i) {
   $('#tourCount').textContent = `${i + 1} of ${TOUR.length}`; $('#tourTitle').textContent = title; $('#tourText').textContent = text;
   $('#tourBack').disabled = i === 0; $('#tourNext').textContent = last ? 'Finish' : 'Next'; $('#tourSkip').hidden = last;
   if (!$('#tourDlg').open) $('#tourDlg').showModal();
-  (document.querySelector(sel) || $('#results')).scrollIntoView({ block: 'center', inline: 'center' });
+  const tgt = document.querySelector(sel) || $('#results'); openSecOf(tgt);
+  tgt.scrollIntoView({ block: 'center', inline: 'center' });
   placeTour(); $('#tourNext').focus();
 }
 $('#tourBtn').addEventListener('click', () => { $('#proDlg').close(); if (!state.img) demo(false); showTour(0); });

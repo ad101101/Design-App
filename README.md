@@ -75,6 +75,7 @@ Every designer decides what people should notice first, second and third. Glance
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Easy to use
+- **Fold-away sections**: click any heading on the right side (Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
