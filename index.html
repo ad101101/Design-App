@@ -290,7 +290,7 @@
   </div>
   <div id="proOn">
     <p>Pro is on in this browser. Thank you! To use it on another device, paste the same license key there.</p>
-    <p><b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.</p>
+    <p id="tourOffer"><b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.</p>
     <button type="button" class="primary" id="tourBtn" style="width:100%">Show me how it works</button>
     <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" data-close>Not now</button></div>
   </div>
@@ -1472,7 +1472,14 @@ async function checkKey(key) {
   } catch (e) { return null; }
 }
 function proMsg(text, color = 'var(--muted)') { const m = $('#proMsg'); m.textContent = text; m.style.color = color; }
-function openPro(why = '') { proMsg(why); $('#proDlg').showModal(); }
+function offerTour() {
+  // offer the tour once per browser; after that it's only a quiet replay button
+  if (!pro) return;
+  const seen = !!store.get('glance:toured'); store.set('glance:toured', true);
+  $('#tourOffer').hidden = seen; $('#tourBtn').classList.toggle('primary', !seen);
+  $('#tourBtn').textContent = seen ? 'Replay the tour' : 'Show me how it works';
+}
+function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
 const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
 $('#proBtn').addEventListener('click', () => openPro());
 $('#proOff').addEventListener('click', () => { setPro(null); proMsg('Removed. Your license key still works if you paste it again.'); });
@@ -1484,7 +1491,7 @@ $('#proForm').addEventListener('submit', async e => {
   const r = await checkKey(key);
   go.disabled = false;
   if (!r) proMsg("Couldn't check your key right now. Check your connection and try again.", 'var(--bad)');
-  else if (r.ok) { setPro({ key, checked: Date.now() }); $('#proKey').value = ''; proMsg('Pro is on!', 'var(--good)'); }
+  else if (r.ok) { setPro({ key, checked: Date.now() }); offerTour(); $('#proKey').value = ''; proMsg('Pro is on!', 'var(--good)'); }
   else proMsg(r.reason === 'refunded' ? 'This purchase was refunded, so its key no longer works.' : "That key didn't work. Copy the whole key from your Gumroad receipt.", 'var(--bad)');
 });
 for (const d of document.querySelectorAll('dialog')) {
@@ -1645,7 +1652,12 @@ if (pro && Date.now() - pro.checked > DAY) {
   const key = pro.key;
   checkKey(key).then(r => { if (r && pro && pro.key === key) setPro(r.ok ? { key, checked: Date.now() } : null); });
 }
-if (new URLSearchParams(location.search).has('pro')) openPro();
+if (new URLSearchParams(location.search).has('pro')) {
+  // Gumroad links here with ?pro=1. Open the window once, then drop it from the address so a reload doesn't open it again
+  if (!pro) openPro();
+  const u = new URL(location.href); u.searchParams.delete('pro');
+  try { history.replaceState(null, '', u); } catch (e) { /* some viewers block this */ }
+}
 
 render(); renderList(); update(); restore();
 })();
