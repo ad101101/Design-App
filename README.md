@@ -110,7 +110,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 
 ## How it works
 
-Glance is a single web page with no account. The only thing it ever sends anywhere is a Pro license key, to check it with Gumroad.
+Glance is a single web page with no account. Your designs are never sent anywhere. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
 
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
@@ -131,6 +131,12 @@ Glance is a single web page with no account. The only thing it ever sends anywhe
 ## Website
 
 Glance is published to **[glance-design.pages.dev](https://glance-design.pages.dev/)** by the **Deploy site to Cloudflare Pages** workflow every time `main` changes. It needs two repo secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (*Settings → Secrets and variables → Actions*). The token needs the **Cloudflare Pages: Edit** permission.
+
+## Policies
+
+[Privacy Policy](https://glance-design.pages.dev/privacy) · [Cookie Policy](https://glance-design.pages.dev/cookies) · [Terms and Conditions](https://glance-design.pages.dev/terms)
+
+If Glance starts saving or sending something new, update `privacy.html` and `cookies.html` too.
 
 ## Author
 

@@ -130,6 +130,7 @@
   dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; }
   a.btn { text-decoration: none; display: inline-block; }
   a.btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
+  .legal a { color: inherit; }
   #proMsg { min-height: 1.45em; margin: 8px 0 0; font-size: 13px; }
   .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
   .saved img { width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 4px; flex: none; }
@@ -264,6 +265,7 @@
 
     <h3>About the model</h3>
     <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and everything runs locally in your browser. Your images never leave your device.</p>
+    <p class="hint legal"><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a> · <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></p>
   </aside>
 </main>
 <div id="flash"></div>
@@ -279,6 +281,7 @@
       <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
     </ul>
     <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
+    <p class="hint legal" style="margin:8px 0 0">By buying, you agree to the <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a>. See also the <a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <form id="proForm">
       <label class="field">Already bought it? Paste the license key from your receipt
         <input id="proKey" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
