@@ -57,6 +57,7 @@
   #stage { flex: 1; position: relative; min-height: 0; }
   #canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
   #stage.has-img #canvas { touch-action: none; }
+  #closeBetter { position: absolute; top: 6px; right: 8px; z-index: 2; min-height: 40px; padding: 4px 12px; font-size: 15px; font-weight: 600; }
   #drop { position: absolute; inset: 24px; border: 2px dashed var(--line); border-radius: 16px; display: flex;
     flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; }
   #drop.hover { border-color: var(--intent); color: var(--text); }
@@ -288,6 +289,7 @@
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
+      <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <h2>People visit your page but don't sign up or buy?</h2>
         <div class="lead">Add a screenshot. Glance shows what's likely stopping them, how to fix it, and what a better version could look like.</div>
@@ -421,7 +423,7 @@
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
       <tr><td><kbd>?</kbd></td><td>Show this help (the <b>Tutorial</b> button walks you through every button)</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Close this help, or deselect a box</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close this help or the improved page, or deselect a box</td></tr>
     </table>
     <p class="hint" style="margin-top:12px">Your images never leave your device.</p>
     <button class="primary" id="helpClose" style="width:100%;margin-top:6px">Got it</button>
@@ -1463,6 +1465,7 @@ function caption(text, x, w, dpr, color) {
 function render() {
   if (state.img) { const o = state.views.original; document.documentElement.style.setProperty('--ar', (o.height / o.width).toFixed(3)); }
   $('#stage').classList.toggle('has-img', !!state.img);
+  $('#closeBetter').hidden = state.view !== 'better' || !state.img;
   let L = state.layout = layout();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   $('#drop').style.display = state.img ? 'none' : 'flex';
@@ -1533,7 +1536,7 @@ function renderWhy() {
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
   const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Now</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
   box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Now → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
-    ${b ? `<div class="fix ok"><b>${b.did.length ? 'Changed in the preview' : 'Nothing to change automatically'}</b>${b.did.length ? `<ul>${b.did.map(t => `<li>${t}</li>`).join('')}</ul>` : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
+    ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'Changed in the preview' : 'Nothing to change automatically'}</b>${b.did.length ? `<ul>${b.did.map(t => `<li>${t}</li>`).join('')}</ul>` : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
@@ -1544,6 +1547,7 @@ function renderWhy() {
 $('#why').addEventListener('click', e => {
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  if (e.target.closest('#backBtn')) { setView('why'); show(); return; }
   const b = e.target.closest('[data-issue]'); if (!b) return;
   const v = curV(), i = +b.dataset.issue; v.issue = v.issue === i ? -1 : i;
   if (state.view !== 'why') setView('why'); else { render(); renderWhy(); }
@@ -1554,6 +1558,7 @@ document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click'
   state.goal = b.dataset.goal; for (const v of state.versions) if (v.scan) runWhy(v);
   render(); renderWhy(); renderVersions(); save(); secSummaries();
 }));
+$('#closeBetter').addEventListener('click', () => setView('why'));
 $('#pickBtn').addEventListener('click', () => { state.picking = !state.picking; if (state.view !== 'why') setView('why'); renderWhy(); if (state.picking && innerWidth <= 900) $('#stage').scrollIntoView({ block: 'center' }); });
 function drawWhy(c, L, v) {
   if (!v || !v.why) return;
@@ -1878,7 +1883,7 @@ $('#helpBtn').addEventListener('click', () => showHelp(true));
 $('#helpClose').addEventListener('click', () => showHelp(false));
 help.addEventListener('click', e => { if (e.target === help) showHelp(false); });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.edit && state.lsel >= 0) { state.lsel = -1; edBar(); render(); } else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
+  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.view === 'better') setView('why'); else if (state.edit && state.lsel >= 0) { state.lsel = -1; edBar(); render(); } else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
   if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) { /* fall through to shortcuts below */ }
   else if (ev.key === '?') { showHelp(true); return; }
   else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
@@ -2343,7 +2348,7 @@ const FREE_TOUR = [
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
-  ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both.'],
+  ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
