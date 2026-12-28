@@ -200,6 +200,14 @@
   .duo .pic { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; } .duo canvas { display: block; width: 100%; }
   .duo .cap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; } .duo .cap b { font-size: 26px; }
   table.vs { width: 100%; border-collapse: collapse; margin-top: 12px; } .vs td, .vs th { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; } .vs td + td, .vs th + th { text-align: center; width: 64px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+  .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; min-width: 0; }
+  .card.best { border: 2px solid var(--good); }
+  .card canvas { display: block; width: 100%; height: 130px; object-fit: contain; border-radius: 6px; }
+  .card button { width: 100%; margin-top: auto; } .card .hint { margin: 0; }
+  .card .top { display: flex; align-items: center; gap: 6px; font-weight: 600; } .card .top i { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); flex: none; } .card .top span { margin-left: auto; }
+  .bgs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; } .bgs button { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line); } .bgs button.on { outline: 3px solid var(--intent); outline-offset: 2px; }
+  dialog input[type=color] { width: 52px; height: 40px; padding: 2px; margin: 0; cursor: pointer; }
   .yes { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
   #brandLogo { max-width: 160px; max-height: 64px; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/16px 16px; border-radius: 6px; }
   #brandCols { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } #brandCols span { display: inline-flex; align-items: center; gap: 2px; }
@@ -300,6 +308,7 @@
         <button data-add="rect" title="Add a rectangle">+ Box</button>
         <button data-add="ellipse" title="Add a circle">+ Circle</button>
         <button id="edLogo" class="gold" title="Add your logo from My brand">+ Logo<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+        <button id="edBlocks" class="gold" title="Add a ready-made block, like a review or a price box">+ Blocks<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
       </div>
       <span class="sep"></span>
       <input id="edText" type="text" maxlength="80" placeholder="Pick text or a button to type" aria-label="Text" disabled>
@@ -351,6 +360,10 @@
     <p class="hint">Your page next to theirs: both scores, and what they do better.</p>
     <button id="manyBtn" class="gold">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
     <p class="hint">Up to 12 screenshots at once, sorted by what to fix first.</p>
+    <button id="testBtn" class="gold">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <p class="hint">Tries different colors on your real button and ranks which one people notice most.</p>
+    <button id="promoBtn" class="gold">Social pictures<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <p class="hint">Turns your page into 6 ready-to-post pictures, sized for each app.</p>
     <button id="brandBtn" class="gold">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
     <p class="hint">Your logo and colors, ready to use in Add to picture, the improved page and PDF reports.</p>
     </details>
@@ -398,6 +411,9 @@
     <ul>
       <li><b>Compare with a competitor</b>: both pages scored side by side, and what they do better</li>
       <li><b>Check many pages</b>: up to 12 at once, sorted by what to fix first</li>
+      <li><b>Test button colors</b>: see which color gets your button noticed most</li>
+      <li><b>Social pictures</b>: your page as 6 pictures sized for Instagram, YouTube, Pinterest and link previews</li>
+      <li><b>Ready-made blocks</b>: add a review, price box, sign-up form and more to your page</li>
       <li><b>My brand</b>: your logo and colors in your edits, improved pages and reports</li>
       <li><b>Layout map</b>: see where your header, title, button and picture should go</li>
       <li><b>PDF report</b> with your name on it, ready to send to a client</li>
@@ -449,6 +465,31 @@
   <p class="hint" id="manyMsg" role="status" style="margin:8px 0 0"></p>
   <div id="manyOut"></div>
   <div class="row"><button type="button" id="manyCopy" hidden>Copy the list</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="testDlg" class="wide" aria-labelledby="testTitle">
+  <h2 id="testTitle">Test button colors</h2>
+  <p class="hint">Glance recolors the button on your page and measures how much attention it gets next to everything else. The size stays the same, so only the color changes.</p>
+  <p class="hint" id="testMsg" role="status" style="margin:8px 0 0"></p>
+  <div id="testOut" class="cards"></div>
+  <form id="testForm" style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap"><label for="testOwn">Try your own color</label><input type="color" id="testOwn" value="#e11d48"><button>Test it</button></form>
+  <p class="hint">This is a prediction from one picture. The most noticed color isn't always the best fit for your brand, and it can't promise more clicks.</p>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="blockDlg" class="wide" aria-labelledby="blockTitle">
+  <h2 id="blockTitle">Ready-made blocks</h2>
+  <p class="hint">Tap one to add it to your page, then tap any words to change them. Only keep what's true for you, like real reviews and real prices.</p>
+  <div id="blockOut" class="cards"></div>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="promoDlg" class="wide" aria-labelledby="promoTitle">
+  <h2 id="promoTitle">Social pictures</h2>
+  <p class="hint">Write a short headline and pick a background. Everything is made on your device.</p>
+  <label class="field">Headline <input id="promoText" maxlength="80" placeholder="What does your page help people do?"></label>
+  <div class="field">Background<div class="bgs"><span id="promoBgs" class="bgs"></span><input type="color" id="promoBg" aria-label="Pick any background color"></div></div>
+  <label class="hint" id="promoLogoRow" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="promoLogo" checked style="display:inline;width:auto;margin:0"> Add my logo</label>
+  <div id="promoOut" class="cards"></div>
+  <p class="hint" id="promoMsg" role="status" style="margin:8px 0 0"></p>
+  <div class="row"><button type="button" id="promoAll" class="primary">Download all 6</button><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="brandDlg" aria-labelledby="brandTitle">
   <h2 id="brandTitle">My brand</h2>
@@ -1041,6 +1082,7 @@ const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).j
 const lumOf = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const cdist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+const inkOn = c => (ratio([255, 255, 255], c) >= 4.5 ? [255, 255, 255] : [17, 24, 39]); // white words if they're readable, otherwise dark
 const spread = c => Math.max(...c) - Math.min(...c); // 0 for grays, up to 255 for vivid colors
 function toHsl([r, g, b]) {
   r /= 255; g /= 255; b /= 255;
@@ -1314,7 +1356,7 @@ function swapFor(t, need) {
 }
 
 /* Draws the fixes onto a copy of the page. Only changes that can be made from a picture: colors, size, and calming a loud part. */
-function improvePage(s, D) {
+function improvePage(s, D, only) { // `only`: just give the button this color
   const c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s.cv, 0, 0);
   const did = [], has = id => D.issues.some(i => i.id === id); let box = D.box;
@@ -1377,6 +1419,7 @@ function improvePage(s, D) {
     if (line) { g.strokeStyle = hex(line); g.lineWidth = 1.5 * s.px; g.stroke(); }
     g.imageSmoothingQuality = 'high'; g.drawImage(m, r.x + (tx - p.x0) * k, r.y + (ty - p.y0) * k, m.width * k, m.height * k);
   };
+  if (only) { const b = D.button; restyle(b, { x: b.x0, y: b.y0, w: b.x1 - b.x0 + 1, h: b.y1 - b.y0 + 1 }, only, inkOn(only), 1); return { canvas: c, box, did }; }
   const riv = D.issues.find(i => i.id === 'rivals');
   if (riv) {
     let n = 0;
@@ -2155,19 +2198,20 @@ function layerFont(l, H) {
   return { fs, font: `${l.bold ? 700 : 500} ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif` };
 }
 const measCtx = document.createElement('canvas').getContext('2d');
-function fitText(l) {
+function fitText(l, W = curV().base.width, H = curV().base.height) {
   // text and buttons grow sideways to fit what is typed
   if (l.type !== 'text' && l.type !== 'button') return;
-  const base = curV().base, W = base.width, H = base.height, { fs, font } = layerFont(l, H);
+  const { fs, font } = layerFont(l, H);
   measCtx.font = font; const tw = measCtx.measureText(l.text || ' ').width;
   const w = (tw + fs * (l.type === 'button' ? 2.2 : 0.3)) / W;
-  l.w = Math.min(1, Math.max(l.type === 'button' ? w : 0.02, w)); if (l.x + l.w > 1) l.x = Math.max(0, 1 - l.w);
+  const cx = l.x + l.w / 2;
+  l.w = Math.min(1, Math.max(l.type === 'button' ? w : 0.02, w)); if (l.mid) l.x = Math.max(0, cx - l.w / 2); if (l.x + l.w > 1) l.x = Math.max(0, 1 - l.w);
 }
 function drawLayer(g, l, W, H) {
   const x = l.x * W, y = l.y * H, w = l.w * W, h = l.h * H;
   g.save();
   if (l.type === 'logo') { const pic = logoPics.get(l.pic); if (pic) { g.imageSmoothingQuality = 'high'; g.drawImage(pic, x, y, w, h); } }
-  else if (l.type === 'rect') { g.fillStyle = l.fill; g.fillRect(x, y, w, h); }
+  else if (l.type === 'rect') { g.fillStyle = l.fill; g.beginPath(); g.roundRect(x, y, w, h, (l.round || 0) * Math.min(w, h)); g.fill(); }
   else if (l.type === 'ellipse') { g.fillStyle = l.fill; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); }
   else if (l.type === 'button') {
     const r = Math.min(h / 2, h * 0.32); g.fillStyle = l.fill; g.beginPath();
@@ -2186,15 +2230,19 @@ function composeLayers(v) {
   for (const l of v.layers) drawLayer(g, l, c.width, c.height);
   return c;
 }
+const around = ls => { const x = Math.min(...ls.map(l => l.x)), y = Math.min(...ls.map(l => l.y)); return { x, y, w: Math.max(...ls.map(l => l.x + l.w)) - x, h: Math.max(...ls.map(l => l.y + l.h)) - y }; };
+const together = l => (l.group ? curV().layers.filter(o => o.group === l.group) : [l]); // everything that moves with it
 function syncLayerEls() {
   // each added thing has a box in the list, so it gets a rank and a score
-  const v = curV(), ids = new Set(v.layers.map(l => l.id));
+  // (a ready-made block counts as one thing)
+  const v = curV(), groups = new Map(); for (const l of v.layers) { const k = l.group || l.id; groups.set(k, [...(groups.get(k) || []), l]); }
+  const ids = new Set(groups.keys());
   state.els = state.els.filter(e => !e.layer || ids.has(e.layer));
-  for (const l of v.layers) {
-    let e = state.els.find(e => e.layer === l.id);
-    if (!e) { e = { label: '', layer: l.id }; state.els.push(e); }
-    Object.assign(e, { x: l.x, y: l.y, w: l.w, h: l.h });
-    if (!e.renamed) e.label = (l.text || LAYER_NAMES[l.type]).slice(0, 28);
+  for (const [k, ls] of groups) {
+    const l = ls[0]; let e = state.els.find(e => e.layer === k);
+    if (!e) { e = { label: '', layer: k }; state.els.push(e); }
+    Object.assign(e, around(ls));
+    if (!e.renamed) e.label = (l.block || l.text || LAYER_NAMES[l.type]).slice(0, 28);
   }
 }
 let liveT = 0, fullT = null;
@@ -2269,7 +2317,7 @@ function addLayer(type) {
 }
 function delLayer() {
   const v = curV(); if (state.lsel < 0) return; snapLayers();
-  v.layers.splice(state.lsel, 1); state.lsel = -1; refreshLayers(true); edBar();
+  const gone = together(selLayer()); v.layers = v.layers.filter(l => !gone.includes(l)); state.lsel = -1; refreshLayers(true); edBar();
 }
 function hitLayer(p) {
   const ls = curV()?.layers || [];
@@ -2292,7 +2340,10 @@ function editMove(p, ev) {
   const d = state.drag, l = selLayer();
   if (!d) { canvas.style.cursor = layerHandle(p, ev) ? 'nwse-resize' : hitLayer(p) >= 0 ? 'move' : 'default'; return; }
   if (!l) return;
-  if (d.mode === 'lmove') { l.x = Math.max(0, Math.min(1 - l.w, p.x - d.dx)); l.y = Math.max(0, Math.min(1 - l.h, p.y - d.dy)); }
+  if (d.mode === 'lmove') {
+    const ls = together(l), b = around(ls), keep = (v, at, size) => Math.max(Math.min(0, -at), Math.min(Math.max(0, 1 - size - at), v)); // stay on the page
+    const mx = keep(p.x - d.dx - l.x, b.x, b.w), my = keep(p.y - d.dy - l.y, b.y, b.h); for (const o of ls) { o.x += mx; o.y += my; }
+  }
   else {
     l.h = Math.max(0.015, Math.min(1 - l.y, p.y - l.y));
     if (l.type === 'text' || l.type === 'button') fitText(l);
@@ -2333,7 +2384,7 @@ $('#edSw').addEventListener('click', e => {
   snapLayers(); editLayer(x => { if (x.type === 'text') x.ink = b.dataset.c; else x.fill = b.dataset.c; }, true); edBar();
 });
 $('#edDel').addEventListener('click', delLayer);
-$('#edUp').addEventListener('click', () => { const v = curV(), l = selLayer(); if (!l) return; snapLayers(); v.layers.splice(state.lsel, 1); v.layers.push(l); state.lsel = v.layers.length - 1; refreshLayers(true); });
+$('#edUp').addEventListener('click', () => { const v = curV(), l = selLayer(); if (!l) return; snapLayers(); const up = together(l); v.layers = [...v.layers.filter(o => !up.includes(o)), ...up]; state.lsel = v.layers.indexOf(l); refreshLayers(true); });
 $('#edSave').addEventListener('click', () => { if (state.img) download(state.views.original, 'glance-design.png'); });
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
 $('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
@@ -2444,11 +2495,14 @@ const FREE_TOUR = [
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
-  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, your brand, a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
   ['#rivalBtn', 'Pro: compare with a competitor', 'Add a screenshot of their page. You see both scores, and what each page does better.'],
   ['#manyBtn', 'Pro: check many pages', 'Add up to 12 screenshots at once. The page that needs the most work comes first.'],
+  ['#testBtn', 'Pro: test button colors', 'Tries different colors on your button and ranks which one gets noticed most.'],
+  ['#promoBtn', 'Pro: social pictures', 'Turns your page into 6 pictures, sized for Instagram, YouTube, Pinterest and link previews.'],
+  ['#editBtn', 'Pro: ready-made blocks', 'Open Add to picture and tap + Blocks to drop in a review, a price box, a sign-up form and more.'],
   ['#brandBtn', 'Pro: my brand', 'Save your logo and colors once. Then use them in Add to picture, the improved page and PDF reports.'],
   ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
@@ -2743,6 +2797,176 @@ $('#edLogo').addEventListener('click', () => {
   if (needPro('Adding your logo')) return;
   if (!logoPics.has(brand.logo)) { openBrand('Choose your logo here first, then tap + Logo again.'); return; }
   addLayer('logo');
+});
+
+/* test button colors: recolor the real button and measure how much attention it gets */
+const TRY = [['Blue', [29, 78, 216]], ['Orange', [194, 65, 12]], ['Green', [4, 120, 87]], ['Purple', [126, 34, 206]], ['Red', [200, 30, 45]], ['Yellow', [250, 204, 21]], ['Black', [17, 24, 39]]];
+let tests = [], testRun = 0;
+function buttonPull(pic, box, parts) {
+  // the button's share of the attention, out of everything on the first screen
+  const sal = computeSaliency(pic), mine = regionStats(sal, box).score, rest = parts.reduce((n, b) => n + regionStats(sal, b).score, 0);
+  return mine / (mine + rest || 1) * 100;
+}
+const recolor = (v, c) => improvePage(v.scan, { ...v.why, loud: null, groups: [], issues: [] }, c).canvas;
+function closeUp(pic, box) {
+  // the button with some of the page around it
+  const w = Math.min(pic.width, Math.max(box.w * pic.width * 2.4, pic.width * 0.3)), h = Math.min(pic.height, w * 0.62), x = Math.max(0, Math.min(pic.width - w, (box.x + box.w / 2) * pic.width - w / 2)), y = Math.max(0, Math.min(pic.height - h, (box.y + box.h / 2) * pic.height - h / 2));
+  const c = document.createElement('canvas'); c.width = 420; c.height = Math.round(420 * h / w); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(pic, x, y, w, h, 0, 0, c.width, c.height); return c;
+}
+async function testColors(list) {
+  const run = ++testRun, v = curV(), W = v.why, p = W.button, fold = whyFold(v.scan, v);
+  const parts = autoFind(v.sal, v.lum, [], 8).filter(b => (!fold || b.y < fold) && !within(W.box, b) && !within(b, W.box, 0.01));
+  if (!tests.length) tests.push({ name: 'Your color now', now: true, c: p.fill, share: buttonPull(v.scan.cv, W.box, parts), pic: closeUp(v.scan.cv, W.box) });
+  for (const [i, [name, c]] of list.entries()) {
+    $('#testMsg').textContent = `Testing ${i + 1} of ${list.length}…`; await breathe(); if (run !== testRun || curV() !== v) return;
+    if (tests.some(t => cdist(t.c, c) < 8)) continue;
+    const pic = recolor(v, c); tests.push({ name, c, share: buttonPull(pic, W.box, parts), pic: closeUp(pic, W.box) });
+  }
+  renderTests();
+}
+function renderTests() {
+  const p = curV().why.button; for (const t of tests) t.clear = ratio(t.c, p.out) >= 3;
+  // colors that stand clear of the page come first, then the most noticed
+  const L = [...tests].sort((a, b) => b.clear - a.clear || b.share - a.share), now = tests.find(t => t.now), best = L[0];
+  $('#testMsg').innerHTML = best.now ? '<b>Your color now is already the most noticed of these.</b>' : `<b>${esc(best.name)} gets noticed most.</b> Your button would get about ${Math.round(best.share)}% of the attention on the first screen, compared with ${Math.round(now.share)}% now.`;
+  $('#testOut').innerHTML = L.map(t => `<div class="card ${t === best ? 'best' : ''}"><div class="pic"></div><div class="top"><i style="background:${hex(t.c)}"></i>${esc(t.name)}<span>${Math.round(t.share)}%</span></div>
+    <p class="hint">${hex(t.c)}${t.clear ? '' : '. Too close to the color behind it'}</p>${t.now ? '' : `<button type="button" data-use="${tests.indexOf(t)}">Use this color</button>`}</div>`).join('');
+  $('#testOut').querySelectorAll('.pic').forEach((d, i) => d.append(L[i].pic));
+}
+$('#testBtn').addEventListener('click', () => {
+  if (needPro('Testing button colors')) return;
+  const v = curV(); tests = []; testRun++; $('#testOut').innerHTML = ''; if (v && !v.scan) runWhy(v);
+  const ok = v && v.why.button; $('#testForm').hidden = !ok; $('#testForm').style.display = ok ? 'flex' : 'none';
+  $('#testMsg').textContent = !v ? 'Add your page first: close this and tap Upload.' : ok ? '' : "I can't find a button to recolor. Close this, tap “Choose the button” and draw a box around it.";
+  $('#testDlg').showModal(); if (ok) testColors([...brandColors().map((c, i) => [`Brand color ${i + 1}`, c]), ...TRY]);
+});
+$('#testForm').addEventListener('submit', e => { e.preventDefault(); testColors([['Your pick', rgb($('#testOwn').value)]]); });
+$('#testOut').addEventListener('click', e => {
+  const b = e.target.closest('[data-use]'); if (!b) return;
+  const t = tests[+b.dataset.use], v = curV(), pic = recolor(v, t.c), els = state.els.map(({ layer, ...o }) => ({ ...o }));
+  v.els = JSON.parse(JSON.stringify(state.els)); $('#testDlg').close();
+  loadImage(pic, els, { keepHistory: true, name: `${t.name} button`, pick: v.pick }); setView('why');
+});
+
+/* ready-made blocks for Add to picture. Sizes are for a page 1000 wide. */
+const T = (x, y, h, text, ink = '#1b1b1f', o = {}) => ({ type: 'text', x, y, w: 0, h, text, ink, ...o }), R4 = (x, y, w, h, fill, round = 0) => ({ type: 'rect', x, y, w, h, fill, round });
+const Btn = (x, y, h, text, c) => ({ type: 'button', x, y, w: 0, h, text, fill: c.main, ink: c.ink, bold: true });
+const BLOCKS = [
+  ['Announcement bar', 1000, 46, c => [R4(0, 0, 1000, 46, c.main), T(500, 10, 26, 'Share your news or offer here', c.ink, { bold: true, mid: true })]],
+  ['Headline and button', 520, 190, c => [T(0, 0, 58, 'What people get here', '#1b1b1f', { bold: true }), T(0, 66, 30, 'One short line that explains how it helps.', '#4b5563'), Btn(0, 118, 56, 'Get started', c)]],
+  ['Review', 380, 170, c => [R4(0, 0, 380, 170, '#ffffff', 0.1), T(20, 18, 32, '★★★★★', '#b45309'), T(20, 62, 26, 'Paste a real customer quote here.', '#1b1b1f', { bold: true }), T(20, 112, 24, 'Customer name, company', '#4b5563')]],
+  ['Price box', 260, 230, c => [R4(0, 0, 260, 230, '#ffffff', 0.08), T(130, 18, 26, 'Plan name', '#4b5563', { mid: true }), T(130, 48, 72, '$29', '#1b1b1f', { bold: true, mid: true }), T(130, 118, 24, 'per month', '#4b5563', { mid: true }), { ...Btn(130, 158, 50, 'Buy now', c), mid: true }]],
+  ['Sign-up form', 380, 200, c => [R4(0, 0, 380, 200, '#ffffff', 0.08), T(20, 16, 34, 'Get updates by email', '#1b1b1f', { bold: true }), R4(20, 66, 340, 48, '#eef0f4', 0.2), T(32, 77, 25, 'Email address', '#5b6472'), Btn(20, 130, 50, 'Sign me up', c)]],
+  ['Sale badge', 130, 130, c => [{ type: 'ellipse', x: 0, y: 0, w: 130, h: 130, fill: c.main }, T(65, 28, 48, '20%', c.ink, { bold: true, mid: true }), T(65, 70, 32, 'OFF', c.ink, { bold: true, mid: true })]],
+  ['Reasons to trust you', 640, 60, c => [R4(0, 0, 640, 60, '#ffffff', 0.25), T(24, 18, 25, '✓ Easy returns'), T(230, 18, 25, '✓ Secure checkout'), T(462, 18, 25, '✓ Real support')]],
+  ['Question and answer', 440, 110, c => [R4(0, 0, 440, 110, '#ffffff', 0.12), T(20, 16, 30, 'What do people ask most?', '#1b1b1f', { bold: true }), T(20, 60, 26, 'Answer it here in one line.', '#4b5563')]],
+];
+function blockLayers([name, w, h, make], W, H, at) {
+  // `at`: where the top left corner goes, in page fractions; `k` makes blocks readable on phone screenshots
+  const q = brandColors()[0] || [47, 91, 234], c = { main: hex(q), ink: hex(inkOn(q)) }, k = at.k, ux = k / 1000, uy = k * W / H / 1000;
+  return make(c).map(l => ({ fill: '#ffffff', ink: '#1b1b1f', text: '', bold: false, ...l, x: at.x + l.x * (w === 1000 ? 0.001 : ux), y: at.y + l.y * uy, w: l.w * (w === 1000 ? 0.001 : ux), h: l.h * uy, block: name }));
+}
+function addBlock(i) {
+  const B = BLOCKS[i], v = curV(), W = v.base.width, H = v.base.height, k = looksLikePhone(W, H) ? 1.8 : 1, w = B[1] === 1000 ? 1 : B[1] * k / 1000, h = B[2] * k * W / H / 1000;
+  const x = (1 - w) / 2, y = B[1] === 1000 ? 0 : Math.max(0, Math.min(1 - h, 0.3 * Math.min(1, (k > 1 ? 1.8 : 0.62) * W / H))); // on the first screen
+  snapLayers(); const group = 'g' + layerId++, ls = blockLayers(B, W, H, { x, y, k }).map(l => ({ ...l, id: layerId++, group }));
+  ls.forEach(l => fitText(l)); v.layers.push(...ls); state.lsel = v.layers.indexOf(ls.find(l => l.text)); refreshLayers(true); edBar();
+}
+function blockPic(B) {
+  // wide blocks show just their middle or left part, so the words stay readable
+  const W = B[1] === 1000 ? 1000 : B[1] + 40, seen = Math.min(W, 480), H = Math.max(B[2] + 40, seen * 0.5), c = document.createElement('canvas'); c.width = Math.round(seen); c.height = Math.round(H);
+  const g = c.getContext('2d'); g.fillStyle = '#dfe3ea'; g.fillRect(0, 0, W, H); if (W === 1000) g.translate((seen - W) / 2, 0);
+  for (const l of blockLayers(B, W, H, { x: B[1] === 1000 ? 0 : 20 / W, y: (H - B[2]) / 2 / H, k: B[1] === 1000 ? 1 : 1000 / W })) { fitText(l, W, H); drawLayer(g, l, W, H); }
+  return c;
+}
+$('#edBlocks').addEventListener('click', () => {
+  if (needPro('Adding ready-made blocks')) return;
+  $('#blockOut').innerHTML = BLOCKS.map((b, i) => `<div class="card"><div class="pic"></div><div class="top">${b[0]}</div><button type="button" data-block="${i}" aria-label="Add ${b[0]}">Add</button></div>`).join('');
+  $('#blockOut').querySelectorAll('.pic').forEach((d, i) => d.append(blockPic(BLOCKS[i]))); $('#blockDlg').showModal();
+});
+$('#blockOut').addEventListener('click', e => { const b = e.target.closest('[data-block]'); if (b) { $('#blockDlg').close(); addBlock(+b.dataset.block); } });
+
+/* social pictures: the page in a frame with a headline, in the sizes apps ask for */
+const SIZES = [['Instagram square', 1080, 1080], ['Instagram portrait', 1080, 1350], ['Story or Reel cover', 1080, 1920], ['YouTube thumbnail', 1280, 720], ['Link preview', 1200, 630], ['Pinterest pin', 1000, 1500]];
+let promoBg = '';
+function wrap(g, text, w) {
+  const out = ['']; for (const t of text.split(/\s+/).filter(Boolean)) { const l = out[out.length - 1], n = l ? l + ' ' + t : t; if (l && g.measureText(n).width > w) out.push(t); else out[out.length - 1] = n; } return out;
+}
+function promoPic([, W, H], width = W) {
+  const c = document.createElement('canvas'), z = width / W; c.width = width; c.height = Math.round(H * z);
+  const g = c.getContext('2d'), page = state.views.original, bg = rgb(promoBg), text = $('#promoText').value.trim(), wide = W > H * 1.2, pad = Math.round(Math.min(W, H) * 0.075), story = H / W > 1.7;
+  g.scale(z, z); g.imageSmoothingQuality = 'high'; g.fillStyle = promoBg; g.fillRect(0, 0, W, H);
+  const logo = $('#promoLogo').checked && logoPics.get(brand.logo), top = story ? 270 : pad; // apps cover the top of a story
+  let y = top; const side = wide && (text || logo), tw = side ? W * 0.42 - pad : W - 2 * pad, ar = page.height / page.width, phone = ar > 1.2;
+  if (logo) {
+    const k = Math.min(W * 0.26 / logo.width, 64 / logo.height), lw = logo.width * k, lh = logo.height * k;
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(pad, y, lw + 32, lh + 24, 14); g.fill(); g.drawImage(logo, pad + 16, y + 12, lw, lh); y += lh + 24 + pad * 0.6; // on white, so any logo stays readable
+  }
+  if (text) {
+    // the biggest size that fits
+    let fs = Math.round(W * (side ? 0.062 : 0.085)), lines; const room = side ? H - pad - y : H * 0.3;
+    for (; fs > 18; fs -= 2) { g.font = `800 ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif`; lines = wrap(g, text, tw); if (lines.length * fs * 1.14 <= room && lines.every(l => g.measureText(l).width <= tw)) break; }
+    g.fillStyle = hex(inkOn(bg)); g.textBaseline = 'top'; const tall = lines.length * fs * 1.14;
+    if (side) y = Math.max(y, (H - tall) / 2); else if (!phone) y += Math.max(0, (H - pad - y - tall - pad * 0.6 - tw * ar) / 2); // keep the words close to a short page
+    lines.forEach(l => { g.fillText(l, pad, y); y += fs * 1.14; }); y += pad * 0.6;
+  }
+  // the page: runs off the bottom edge when it's long, sits in the middle when it isn't
+  const x0 = side ? W * 0.42 + pad * 0.4 : pad, y0 = side ? pad : y, bw = W - x0 - pad, bh = H - y0;
+  let pw = bw; if (phone) pw = Math.min(bw, Math.max(bw * 0.5, Math.min(bw, bh / Math.min(ar, 1.9))));
+  if (pw * ar > bh - pad && pw * ar < bh + pad) pw = (bh - pad) / ar; // almost fits, so show all of it
+  const ph = pw * ar, fits = ph <= bh - pad + 1, px = x0 + (bw - pw) / 2, py = fits ? y0 + (bh - pad - ph) / 2 : y0, rad = phone ? 30 : 16;
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 40 * z; g.shadowOffsetY = 14 * z; g.fillStyle = '#fff'; g.beginPath(); g.roundRect(px, py, pw, fits ? ph : bh + 60, rad); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(px, py, pw, fits ? ph : bh + 60, rad); g.clip(); g.drawImage(page, px, py, pw, ph); g.restore();
+  return c;
+}
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+let promoT = 0;
+function renderPromo() {
+  $('#promoBg').value = promoBg; $('#promoBgs').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.c === promoBg); b.setAttribute('aria-pressed', b.dataset.c === promoBg); });
+  $('#promoOut').querySelectorAll('.pic').forEach((d, i) => d.replaceChildren(promoPic(SIZES[i], 400)));
+}
+$('#promoBtn').addEventListener('click', () => {
+  if (needPro('Making social pictures')) return;
+  const ok = !!state.img; $('#promoAll').hidden = !ok; $('#promoMsg').textContent = ok ? '' : 'Add your page first: close this and tap Upload.'; $('#promoOut').innerHTML = '';
+  $('#promoLogoRow').style.display = logoPics.has(brand.logo) ? 'flex' : 'none';
+  if (ok) {
+    const cols = [...new Set([...brandColors().map(hex), '#1e2a5a', '#2f5bea', '#0f766e', '#7c3aed', '#c2410c', '#ffc83d', '#f4f1ea'])].slice(0, 10); if (!promoBg) promoBg = cols[0];
+    $('#promoBgs').innerHTML = cols.map(c => `<button type="button" data-c="${c}" style="background:${c}" aria-label="Background ${c}"></button>`).join('');
+    $('#promoOut').innerHTML = SIZES.map(([n, w, h], i) => `<div class="card"><div class="pic"></div><div class="top">${n}</div><p class="hint">${w} × ${h}</p><button type="button" data-size="${i}" aria-label="Download ${n}">Download</button></div>`).join(''); renderPromo();
+  }
+  $('#promoDlg').showModal();
+});
+$('#promoText').addEventListener('input', () => { clearTimeout(promoT); promoT = setTimeout(renderPromo, 150); });
+$('#promoLogo').addEventListener('change', renderPromo);
+$('#promoBgs').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (b) { promoBg = b.dataset.c; renderPromo(); } });
+$('#promoBg').addEventListener('input', e => { promoBg = e.target.value; clearTimeout(promoT); promoT = setTimeout(renderPromo, 80); });
+$('#promoOut').addEventListener('click', e => { const b = e.target.closest('[data-size]'); if (b) { const s = SIZES[+b.dataset.size]; download(promoPic(s), `${slug(s[0])}.png`); } });
+const CRC = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+function zip(files) {
+  // a plain zip without compression, since PNGs are already compressed
+  const parts = [], dir = []; let at = 0;
+  for (const f of files) {
+    let crc = ~0; for (const x of f.data) crc = CRC[(crc ^ x) & 255] ^ (crc >>> 8); crc = ~crc >>> 0;
+    const name = new TextEncoder().encode(f.name), info = new DataView(new ArrayBuffer(26)); // version, flags, method, time, date, crc, sizes, name length, extra length
+    info.setUint16(0, 20, true); info.setUint16(8, 0x5c21, true); info.setUint32(10, crc, true); info.setUint32(14, f.data.length, true); info.setUint32(18, f.data.length, true); info.setUint16(22, name.length, true);
+    parts.push(new Uint8Array([80, 75, 3, 4]), info.buffer, name, f.data);
+    const tail = new DataView(new ArrayBuffer(14)); tail.setUint32(10, at, true);
+    dir.push(new Uint8Array([80, 75, 1, 2, 20, 0]), info.buffer, tail.buffer, name); at += 30 + name.length + f.data.length;
+  }
+  const size = dir.reduce((n, p) => n + p.byteLength, 0), end = new DataView(new ArrayBuffer(22)); end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, size, true); end.setUint32(16, at, true);
+  return new Blob([...parts, ...dir, end.buffer], { type: 'application/zip' });
+}
+$('#promoAll').addEventListener('click', async () => {
+  const b = $('#promoAll'), files = []; b.disabled = true;
+  try {
+    for (const [i, s] of SIZES.entries()) {
+      $('#promoMsg').textContent = `Making ${i + 1} of ${SIZES.length}…`; await breathe();
+      const blob = await new Promise(r => promoPic(s).toBlob(r, 'image/png')); files.push({ name: `${slug(s[0])}-${s[1]}x${s[2]}.png`, data: new Uint8Array(await blob.arrayBuffer()) });
+    }
+    const a = document.createElement('a'), url = URL.createObjectURL(zip(files)); a.href = url; a.download = 'glance-social-pictures.zip'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+    $('#promoMsg').textContent = 'Saved as one zip file.';
+  } catch (e) { $('#promoMsg').textContent = "Couldn't make the pictures. Try downloading them one at a time."; }
+  b.disabled = false;
 });
 
 /* every view in one picture */
