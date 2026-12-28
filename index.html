@@ -36,7 +36,14 @@
   header h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
   header h1 span { color: var(--seen); }
   header p { margin: 0; color: var(--muted); }
-  main { display: grid; grid-template-columns: 1fr 430px; flex: 1; min-height: 0; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) var(--aside, 430px); flex: 1; min-height: 0; position: relative; }
+  #asideGrip { position: absolute; top: 0; bottom: 0; right: calc(var(--aside, 430px) - 5px); width: 10px; cursor: col-resize; z-index: 5; touch-action: none; }
+  #asideGrip::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
+  #asideGrip:hover::after, #asideGrip:focus-visible::after, #asideGrip.on::after { background: var(--accent, #7c5cff); }
+  aside { zoom: var(--azoom, 1); }
+  .textsize { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: -4px 0 8px; font-size: 12px; color: var(--muted); }
+  .textsize button { min-width: 0; padding: 3px 9px; font-size: 12px; }
+  .textsize span { min-width: 3.2em; text-align: center; }
   #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; }
   .editbar { background: color-mix(in srgb, var(--accent, #7c5cff) 7%, transparent); }
@@ -213,6 +220,7 @@
     header { flex-wrap: wrap; } header p { font-size: 13px; order: 1; flex: 1 0 100% !important; }
     #proBtn { margin-left: auto; }
     aside { border-left: none; border-top: 1px solid var(--line); }
+    #asideGrip { display: none; }
     button, .btn { min-height: 48px; }
     .el button, .saved button { min-width: 40px; min-height: 40px; }
     .el { gap: 4px; }
@@ -243,7 +251,7 @@
       <button id="reportBtn" class="gold" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
       <button id="sheetBtn" class="gold" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
       <button id="tutBtn" title="A step-by-step walk through every button">Tutorial</button>
-      <button id="helpBtn" title="How to use Glance (?)" aria-label="Help">?</button>
+      <button id="helpBtn" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts</button>
     </div>
     <div class="toolbar viewbar">
       <div class="seg" role="group" aria-label="View">
@@ -304,7 +312,9 @@
       </div>
     </div>
   </section>
+  <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
+    <div class="textsize" role="group" aria-label="Panel text size">Text size <button id="aSmaller" title="Smaller text" aria-label="Smaller text">A−</button><span id="aSize">100%</span><button id="aBigger" title="Bigger text" aria-label="Bigger text">A+</button></div>
     <div id="layoutPanel" hidden>
       <h3>Layout map</h3>
       <p class="hint">Purple boxes show where each part should go, based on your order and common page layouts. It's a starting point, not a rule.</p>
@@ -403,16 +413,7 @@
 </dialog>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
-    <h2 id="helpTitle">How to use Glance</h2>
-    <ol style="padding-left:20px;margin:0">
-      <li>Paste, drop or upload a screenshot of your page, and pick what people should do there.</li>
-      <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
-      <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
-      <li>Fix your page, load the new screenshot, and check <b>Versions</b>.</li>
-      <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
-      <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
-    </ol>
-    <h3>Keyboard shortcuts</h3>
+    <h2 id="helpTitle">Keyboard shortcuts</h2>
     <table>
       <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>V</kbd></td><td>Paste a screenshot</td></tr>
       <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
@@ -422,9 +423,18 @@
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
-      <tr><td><kbd>?</kbd></td><td>Show this help (the <b>Tutorial</b> button walks you through every button)</td></tr>
-      <tr><td><kbd>Esc</kbd></td><td>Close this help or the improved page, or deselect a box</td></tr>
+      <tr><td><kbd>?</kbd></td><td>Show this window (the <b>Tutorial</b> button walks you through every button)</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close this window or the improved page, or deselect a box</td></tr>
     </table>
+    <h3>How to use Glance</h3>
+    <ol style="padding-left:20px;margin:0">
+      <li>Paste, drop or upload a screenshot of your page, and pick what people should do there.</li>
+      <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
+      <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
+      <li>Fix your page, load the new screenshot, and check <b>Versions</b>.</li>
+      <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
+      <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
+    </ol>
     <p class="hint" style="margin-top:12px">Your images never leave your device.</p>
     <button class="primary" id="helpClose" style="width:100%;margin-top:6px">Got it</button>
   </div>
@@ -1534,8 +1544,8 @@ function renderWhy() {
   if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
   if (!W) { box.innerHTML = '<p class="hint" role="status">Checking your page…</p>'; return; }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
-  const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Now</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
-  box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Now → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
+  const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
+  box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'Changed in the preview' : 'Nothing to change automatically'}</b>${b.did.length ? `<ul>${b.did.map(t => `<li>${t}</li>`).join('')}</ul>` : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
@@ -1588,7 +1598,7 @@ function drawBetter() {
   const v = curV(); if (!v || !v.why) return false;
   const b = improved(v), dpr = window.devicePixelRatio || 1, wide = canvas.width / dpr > 620, half = canvas.width / 2, top = 34 * dpr, ink = getComputedStyle(document.body).color;
   const R = fit(b.canvas, wide ? half : 0, wide ? half : canvas.width, top, dpr);
-  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Now · ${v.why.score}`, 0, half, dpr, ink); }
+  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); }
   ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); caption(`Improved preview · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
   if (wide) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
   return true;
@@ -2362,7 +2372,7 @@ const FREE_TOUR = [
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
-  ['#helpBtn', 'Help', 'Quick how-to and keyboard shortcuts. The Tutorial button next to it replays this walk-through.'],
+  ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
   ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
@@ -2536,6 +2546,34 @@ if (new URLSearchParams(location.search).has('pro')) {
   try { history.replaceState(null, '', u); } catch (e) { /* some viewers block this */ }
 }
 
+
+/* ---------- side panel: drag to resize, bigger or smaller text ---------- */
+(() => {
+  const root = document.documentElement, KEY = 'glance:panel';
+  let pref = {}; try { pref = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+  const store = () => { try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch (e) {} };
+  const maxW = () => Math.max(320, Math.min(900, innerWidth * 0.6));
+  const setW = w => { if (!w) { root.style.removeProperty('--aside'); return; } pref.w = Math.round(Math.max(300, Math.min(maxW(), w))); root.style.setProperty('--aside', pref.w + 'px'); };
+  const setZ = z => { pref.z = Math.round(Math.max(0.8, Math.min(1.6, z)) * 10) / 10; root.style.setProperty('--azoom', pref.z); $('#aSize').textContent = Math.round(pref.z * 100) + '%'; $('#aSmaller').disabled = pref.z <= 0.8; $('#aBigger').disabled = pref.z >= 1.6; };
+  if (pref.w) setW(pref.w); setZ(pref.z || 1);
+  $('#aSmaller').addEventListener('click', () => { setZ(pref.z - 0.1); store(); });
+  $('#aBigger').addEventListener('click', () => { setZ(pref.z + 0.1); store(); });
+  const grip = $('#asideGrip');
+  grip.addEventListener('pointerdown', ev => {
+    ev.preventDefault(); grip.setPointerCapture(ev.pointerId); grip.classList.add('on'); document.body.style.cursor = 'col-resize';
+    const right = $('main').getBoundingClientRect().right;
+    const move = e => { setW(right - e.clientX); render(); };
+    const up = () => { grip.classList.remove('on'); document.body.style.cursor = ''; grip.removeEventListener('pointermove', move); grip.removeEventListener('pointerup', up); grip.removeEventListener('pointercancel', up); store(); render(); };
+    grip.addEventListener('pointermove', move); grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  });
+  grip.addEventListener('dblclick', () => { delete pref.w; setW(0); store(); render(); });
+  grip.addEventListener('keydown', e => {
+    const cur = pref.w || $('aside').getBoundingClientRect().width;
+    if (e.key === 'ArrowLeft') { setW(cur + 20); store(); render(); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { setW(cur - 20); store(); render(); e.preventDefault(); }
+  });
+  addEventListener('resize', () => { if (pref.w && pref.w > maxW()) { setW(maxW()); store(); } });
+})();
 render(); renderList(); update(); renderWhy(); restore();
 })();
 </script>
