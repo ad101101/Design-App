@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
+<script>try { if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Cookie Policy · Glance</title>
 <meta name="description" content="Glance sets no cookies. See what it saves in your browser instead, and how to delete it.">
 <meta name="color-scheme" content="dark light">
@@ -33,6 +35,7 @@
       <tr><td><code>glance:by</code><br>local storage</td><td>The name or studio you put on PDF reports, so you don't have to type it again</td><td>When you make a PDF report or save My brand</td></tr>
       <tr><td><code>glance:tutorialOffered</code><br><code>glance:tutorialDone</code><br>local storage</td><td>That you've been offered or taken the tutorial, so it's only offered once</td><td>When the tutorial is offered or closed</td></tr>
       <tr><td><code>glance:sections</code><br><code>glance:panel</code><br>local storage</td><td>How you set up the side panel, such as its size and which sections are open</td><td>When you change the side panel</td></tr>
+      <tr><td><code>glance:nocount</code><br>local storage</td><td>That this browser is left out of the visit statistics. I use it for my own test visits</td><td>Only when Glance is opened with a special link</td></tr>
       <tr><td><code>glance</code><br>IndexedDB</td><td>The designs you save with Save this design, with the problems you ticked off and the result of the version before</td><td>When you tap Save this design</td></tr>
     </tbody>
   </table></div>

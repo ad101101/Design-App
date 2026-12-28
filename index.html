@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
+<script>try { if (new URLSearchParams(location.search).has('nocount')) localStorage.setItem('glance:nocount', 'true'); if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Glance: find out why visitors don't sign up or buy</title>
 <meta name="description" content="Paste a link to your page or add a screenshot. Glance shows what is likely stopping people from signing up, buying or getting in touch, how to fix it, and a preview of an improved page. Free, runs in your browser.">
 <meta name="theme-color" content="#0f1115">
@@ -504,6 +506,11 @@
   <h2 id="unsavedTitle">Save your design first?</h2>
   <p id="unsavedText">You haven't saved this design. Save it so you can open it again later from File, then Open saved designs.</p>
   <div class="row"><button type="button" id="unsavedCancel">Cancel</button><button type="button" id="unsavedNo">Don't save</button><button type="button" class="primary" id="unsavedYes">Save and upload</button></div>
+</dialog>
+<dialog id="noCountDlg" aria-labelledby="noCountTitle">
+  <h2 id="noCountTitle">Your visits aren't counted</h2>
+  <p id="noCountText">Glance leaves this browser out of the visit statistics from now on. Open the same link once in every other browser or phone you test with.</p>
+  <div class="row"><button type="button" id="noCountOff">Count me again</button><button type="button" class="primary" id="noCountOk">OK</button></div>
 </dialog>
 <div id="tourRing"></div>
 <dialog id="tourDlg" aria-labelledby="tourTitle">
@@ -3499,6 +3506,21 @@ document.querySelectorAll('[data-proxy]').forEach(b => b.addEventListener('click
 const showSaved = () => { const d = document.querySelector('details[data-sec=saved]'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 $('#saveMenuBtn').addEventListener('click', () => { showSaved(); $('#saveBtn').click(); });
 $('#openSavedBtn').addEventListener('click', showSaved);
+
+/* ---------- /?nocount: keep the site owner's own visits out of the statistics ---------- */
+// the script at the top of the page has already saved the choice; this confirms it and can undo it
+if (new URLSearchParams(location.search).has('nocount')) {
+  const u = new URL(location.href); u.searchParams.delete('nocount');
+  try { history.replaceState(null, '', u); } catch (e) { /* some viewers block this */ }
+  if (!store.get('glance:nocount')) {
+    $('#noCountTitle').textContent = 'Your visits are still counted';
+    $('#noCountText').textContent = "This browser didn't let Glance save your choice. Allow site data for Glance, then open the link again.";
+    $('#noCountOff').hidden = true;
+  }
+  $('#noCountOk').addEventListener('click', () => $('#noCountDlg').close());
+  $('#noCountOff').addEventListener('click', () => { store.set('glance:nocount', null); $('#noCountDlg').close(); });
+  $('#noCountDlg').showModal(); $('#noCountOk').focus();
+}
 
 /* ---------- ask before unsaved work is replaced ---------- */
 let afterAsk = null, pendingSave = null;
