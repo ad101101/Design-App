@@ -106,6 +106,8 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images never leave your device
+- **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
 - **Add to picture**: put text, buttons, boxes and circles right on top of your design. Drag them around, resize them, type the words, and pick colors (including colors taken from your own design). Each thing you add gets a box in your list, so the score updates as you go. **Save picture** downloads the clean design, without boxes or heatmap
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
@@ -126,10 +128,9 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 - **My brand**: save your name, logo and up to 6 colors in your browser. Your colors show up first in **Add to picture**, **+ Logo** puts your logo on the design, the improved page uses your brand color when the button needs a new one and it stands out enough, and your logo goes on the PDF report
 - **Layout map**: purple boxes show where your header, title, text, button and picture should go, with arrows from where they are now and a list of what to move. It uses your order and common page layouts, for computer or phone screens
 - **PDF report**: a clean report with your own name or studio on it, your page score and every problem found, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
-- **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one
 - **All views**: your design, heatmap, gaze path, squint, grayscale, color blindness views and layout map together in one picture
 
-Pro buttons are gold. They show a 🔒 until you turn Pro on.
+Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn Pro on.
 
 **To turn it on:** tap **⭐ Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
 
@@ -158,7 +159,7 @@ Glance is a single web page with no account. Your designs are never sent anywher
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
 - **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
-- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and Pro's saved designs are kept there too (IndexedDB). Your designs aren't sent anywhere
+- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save are kept there too (IndexedDB). Your designs aren't sent anywhere
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model
 - **Sizes** are worked out from the picture's width, so they are estimates. Passing the contrast check doesn't mean a page meets every accessibility rule
