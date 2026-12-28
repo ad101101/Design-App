@@ -18,16 +18,40 @@
 
 ## What is Glance?
 
-**Glance** is a free website that tells you if your design reads the way you meant it to. All you need is a screenshot: no account, no plugin, nothing to install.
+**People visit your page but don't sign up or buy, and you don't know why.** Glance is a free website that helps you find out. All you need is a screenshot: no account, no plugin, nothing to install.
 
-Every designer decides what people should notice first, second and third. Glance checks whether that's what actually happens. It does two things:
+1. **Pick the goal**: sign up, buy, contact me or book.
+2. **See what's likely stopping people**: a page score from 0 to 100 and a list of problems, worst first, each with a clear fix.
+3. **See an improved page**: your page next to a copy with fixes drawn in, both scored by the same check.
+4. **Fix it and check again**: add the new screenshot and watch the score change.
 
-1. **Compares what you want people to see with what they'll actually see.** Box the important parts of your design and put them in the order you *want* people to notice them. Glance predicts the order the design *really* pulls the eye and gives you a **hierarchy match score** from 0 to 100.
-2. **Tells you how to fix it.** For every element that's out of place, Glance says why, like "it's 21× smaller than the hero image" or "it's nearly colorless", and what to change.
+It's made for small business owners, freelancers and students who can't pay for a designer or user testing.
 
 ## Features
 
-### Hierarchy check
+### What's stopping people
+Glance finds your main button and text by itself, then looks for these problems:
+
+| Problem | What Glance checks |
+|---|---|
+| No clear button | Nothing on the page looks like a button |
+| Button is easy to miss | It blends into the page, or eyes will likely skip it |
+| People have to scroll to find the button | It sits below the first screen |
+| Words on the button are hard to read | Contrast is under 4.5:1 (3:1 for large text) |
+| Button is small | It's under 40 pixels tall. Glance suggests at least 44 |
+| Several buttons compete | Other buttons nearby look just as important |
+| Something else steals the attention | A colorful picture or badge pulls harder than the button |
+| No headline that stands out | No text is clearly larger than the rest |
+| Faint or tiny text | Low contrast, or text under about 12 pixels |
+| Too much to read | The first screen is crowded with text |
+
+- **Colors that work**: for hard-to-read text, Glance gives you the closest color that passes, with a before and after sample
+- **Tap a problem** to see where it is on your page, or tap a marked spot to read about it
+- **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. It lists what it changed and what is still up to you, like writing a headline
+- **Wrong button? Choose it**: tap the right button or draw a box around it
+- **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
+
+### Go deeper: hierarchy check
 - **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. It also guesses what each one is (Headline, Button, Image, Text, Logo, Nav link or Badge) and names it for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
 - **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
 - **Set your order**: the list order is the order you want people to notice things. Drag a row by its **⠿** handle to move it, or use the **↑** and **↓** buttons
@@ -44,12 +68,12 @@ Every designer decides what people should notice first, second and third. Glance
 
 ### Versions
 - **Check your fix**: changed your design? Load the new screenshot and Glance keeps your boxes, so you don't have to draw them again
-- **Score history**: every version is listed with its score and how much it went up or down, like *v1 · 0* then *v2 · 100 (+100)*
+- **Score history**: every version is listed with its page score and how much it went up or down, like *v1 · 40* then *v2 · 89 (+49)*. If you boxed elements, the order score is next to it
 - **Compare versions**: tap **Compare versions** to see this version and the one before it side by side, each with its own boxes and score. It works with every view, so you can watch the gaze path change from the old design to the new one
 - **Flip between versions**: tap any version to see it again with its own boxes
 - Untick **Keep my boxes when I load a new version** to start fresh with a different design
 
-### Fixes
+### Fixes for the order
 - **Why it's out of place**: for each element that reads too late, Glance compares it with the element stealing its attention and points to the biggest gaps:
 
   | Problem | What Glance tells you |
@@ -71,14 +95,14 @@ Every designer decides what people should notice first, second and third. Glance
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: pick from the **Color blindness…** menu to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
-- **Copy report**: copies the score, both orders and every fix as plain text, ready to paste into Slack, an email or a design review
+- **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Easy to use
-- **Fold-away sections**: click any heading on the right side (Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
+- **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
-- **Demo included**: tap **Try the demo** to load a sample travel website whose sign-up button gets lost (score 0). Then tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 100
+- **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images never leave your device
 - **Add to picture**: put text, buttons, boxes and circles right on top of your design. Drag them around, resize them, type the words, and pick colors (including colors taken from your own design). Each thing you add gets a box in your list, so the score updates as you go. **Save picture** downloads the clean design, without boxes or heatmap
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
@@ -93,7 +117,7 @@ Every designer decides what people should notice first, second and third. Glance
 Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscription) that adds:
 
 - **Layout map**: purple boxes show where your header, title, text, button and picture should go, with arrows from where they are now and a list of what to move. It uses your order and common page layouts, for computer or phone screens
-- **PDF report**: a clean report with your own name or studio on it, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
+- **PDF report**: a clean report with your own name or studio on it, your page score and every problem found, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
 - **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one
 - **All views**: your design, heatmap, gaze path, squint, grayscale, color blindness views and layout map together in one picture
 
@@ -104,12 +128,13 @@ Pro buttons are gold. They show a 🔒 until you turn Pro on.
 ## How to use it
 
 1. Open **[Glance](https://glance-design.pages.dev/)**, or download `index.html` and open it in your browser.
-2. Take a screenshot of your design and paste it in, or tap **Upload**.
-3. Tap **✨ Auto-find elements**, or drag a box around each element yourself, and name them.
-4. Put them in the order you want people to notice them, using **↑** and **↓**.
-5. Read your **match score** and the **Fixes** list.
-6. Change your design, paste the new screenshot, and watch the score in **Versions**.
-7. Tap **Copy report** to share the results with your team.
+2. Pick what people should do on your page.
+3. Take a screenshot of your page and paste it in, or tap **Upload**.
+4. Read **What's stopping people** and start with number 1.
+5. Tap **Show me an improved page** to see what the fixes could look like.
+6. Change your page, paste the new screenshot, and watch the score in **Versions**.
+7. To go deeper, tap **✨ Auto-find elements** or box the important parts yourself, put them in the order you want people to notice them, and read the **match score**.
+8. Tap **Copy report** to share the results.
 
 > **Tip:** Box between 3 and 6 elements. Fewer than 2 can't be compared, and too many makes the order hard to read.
 
@@ -117,6 +142,8 @@ Pro buttons are gold. They show a 🔒 until you turn Pro on.
 
 Glance is a single web page with no account. Your designs are never sent anywhere. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
 
+- **Reading the page**: Glance traces edges in the full-size picture, joins them into letters and lines, and measures each line's color, background and size. A shape with straight sides around a line is treated as a button. Text on top of photos and gradients usually can't be measured, so check that by eye
+- **Page score**: starts at 100 and loses points for each problem, more for the ones most likely to stop people. The points are a judgment, not a statistic, and the score can't promise more sign-ups or sales
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
@@ -126,6 +153,7 @@ Glance is a single web page with no account. Your designs are never sent anywher
 - **Saving**: your latest design and boxes are saved in your own browser (localStorage), and Pro's saved designs are kept there too (IndexedDB). Your designs aren't sent anywhere
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model
+- **Sizes** are worked out from the picture's width, so they are estimates. Passing the contrast check doesn't mean a page meets every accessibility rule
 - **It's a prediction, not eye tracking**: it's fast and usually right about the big picture, but test important designs with real people too
 
 ## Built with
