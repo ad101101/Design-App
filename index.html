@@ -218,7 +218,6 @@
   #tourDlg { position: fixed; margin: 0; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; }
   #tourDlg::backdrop { background: transparent; }
   #tourDlg h2 { font-size: 17px; } #tourDlg p { margin: 0; }
-  .tools button { width: 100%; margin-top: 8px; } .tools p { margin: 4px 0 6px; }
   dialog.wide { width: min(940px, calc(100vw - 24px)); }
   dialog.wide .btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
   .page { display: grid; grid-template-columns: 28px 64px minmax(0, 1fr) 44px auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); margin-top: 8px; }
@@ -321,11 +320,11 @@
       </div>
       <div class="menu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro ▾</button>
         <div class="mlist" role="menu" aria-label="Pro">
-          <button data-proxy="#rivalBtn" class="gold" role="menuitem">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-          <button data-proxy="#manyBtn" class="gold" role="menuitem">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-          <button data-proxy="#testBtn" class="gold" role="menuitem">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-          <button data-proxy="#promoBtn" class="gold" role="menuitem">Social pictures<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-          <button data-proxy="#brandBtn" class="gold" role="menuitem">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="rivalBtn" class="gold" role="menuitem" title="Your page next to theirs: both scores, and what they do better.">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="manyBtn" class="gold" role="menuitem" title="Up to 12 screenshots at once, sorted by what to fix first.">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="testBtn" class="gold" role="menuitem" title="Tries different colors on your real button and ranks which one people notice most.">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="promoBtn" class="gold" role="menuitem" title="Turns your page into 6 ready-to-post pictures, sized for each app.">Social pictures<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="brandBtn" class="gold" role="menuitem" title="Your logo and colors, ready to use in Add to picture, the improved page and PDF reports.">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button data-view="layout" class="gold" role="menuitem" title="Where the header, title and other parts should go">Layout map<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button id="reportBtn" class="gold" role="menuitem" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button id="sheetBtn" class="gold" role="menuitem" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
@@ -415,19 +414,6 @@
     <div class="seg goalseg" role="group" aria-labelledby="goalQ2"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
     <div class="pickrow"><button id="pickBtn" hidden>Choose the button</button><button id="unpickBtn" title="Glance finds the button by itself again" hidden>✕ Remove my box</button></div>
     <div id="why"></div>
-    </details>
-
-    <details class="sec tools" data-sec="tools" open><summary><span>⭐ Pro tools</span></summary>
-    <button id="rivalBtn" class="gold">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-    <p class="hint">Your page next to theirs: both scores, and what they do better.</p>
-    <button id="manyBtn" class="gold">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-    <p class="hint">Up to 12 screenshots at once, sorted by what to fix first.</p>
-    <button id="testBtn" class="gold">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-    <p class="hint">Tries different colors on your real button and ranks which one people notice most.</p>
-    <button id="promoBtn" class="gold">Social pictures<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-    <p class="hint">Turns your page into 6 ready-to-post pictures, sized for each app.</p>
-    <button id="brandBtn" class="gold">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-    <p class="hint">Your logo and colors, ready to use in Add to picture, the improved page and PDF reports.</p>
     </details>
 
     <h3 class="deeper">Go deeper: the order people notice things</h3>
@@ -3502,7 +3488,6 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu') &
 addEventListener('resize', closeMenus);
 // the menus are pinned under their buttons, so close them if the toolbar scrolls away (scrolling the side panel is fine)
 addEventListener('scroll', e => { const t = e.target; if (t === document || (t.closest && !t.closest('aside') && t.contains($('#toolbar')))) closeMenus(); }, true);
-document.querySelectorAll('[data-proxy]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.proxy); if (t) { openSecOf(t); t.click(); } }));
 const showSaved = () => { const d = document.querySelector('details[data-sec=saved]'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 $('#saveMenuBtn').addEventListener('click', () => { showSaved(); $('#saveBtn').click(); });
 $('#openSavedBtn').addEventListener('click', showSaved);
