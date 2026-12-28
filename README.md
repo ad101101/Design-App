@@ -118,6 +118,9 @@ Glance finds your main button and text by itself, then looks for these problems:
 
 Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscription) that adds:
 
+- **Compare with a competitor**: add a screenshot of their page and see both pages side by side with their scores, a check-by-check table, what they do better and how to catch up. Save it as a picture, or get it in the PDF report
+- **Check many pages**: check up to 12 screenshots at once. The page that needs the most work comes first, and you see which problems show up on more than one page. Copy the list as text
+- **My brand**: save your name, logo and up to 6 colors in your browser. Your colors show up first in **Add to picture**, **+ Logo** puts your logo on the design, the improved page uses your brand color when the button needs a new one and it stands out enough, and your logo goes on the PDF report
 - **Layout map**: purple boxes show where your header, title, text, button and picture should go, with arrows from where they are now and a list of what to move. It uses your order and common page layouts, for computer or phone screens
 - **PDF report**: a clean report with your own name or studio on it, your page score and every problem found, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
 - **Saved designs**: keep as many designs as your browser has room for, with their boxes, and open any of them again. Free remembers your latest one

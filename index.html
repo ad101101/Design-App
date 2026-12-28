@@ -122,6 +122,7 @@
   .fix.why p { margin: 4px 0 0; } .fix.why.sel { outline: 2px solid var(--intent); }
   .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
   .wbtn .n { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #a86400; color: #fff; font-size: 12px; display: grid; place-items: center; } .fix.bad .wbtn .n { background: #d42c3c; }
+  #rivalPick[hidden] { display: none !important; }
   .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
   .tryit { display: grid; gap: 8px; } .tryit button { text-align: left; padding: 8px 12px; font-size: 15px; line-height: 1.35; } .tryit span { display: block; font-size: 13px; color: var(--muted); }
@@ -192,6 +193,22 @@
   #tourDlg { position: fixed; margin: 0; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; }
   #tourDlg::backdrop { background: transparent; }
   #tourDlg h2 { font-size: 17px; } #tourDlg p { margin: 0; }
+  .tools button { width: 100%; margin-top: 8px; } .tools p { margin: 4px 0 6px; }
+  dialog.wide { width: min(940px, calc(100vw - 24px)); }
+  dialog.wide .btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
+  .page { display: grid; grid-template-columns: 28px 64px minmax(0, 1fr) 44px auto; gap: 10px; align-items: center; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); margin-top: 8px; }
+  .page img { width: 64px; height: 48px; object-fit: cover; object-position: top; border-radius: 5px; }
+  .page .nm { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .page .sc { font-size: 24px; font-weight: 800; text-align: center; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px; }
+  .duo .pic { max-height: 300px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; } .duo canvas { display: block; width: 100%; }
+  .duo .cap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; } .duo .cap b { font-size: 26px; }
+  table.vs { width: 100%; border-collapse: collapse; margin-top: 12px; } .vs td, .vs th { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; } .vs td + td, .vs th + th { text-align: center; width: 64px; }
+  .yes { color: var(--good); font-weight: 700; } .no { color: var(--bad); font-weight: 700; }
+  #brandLogo { max-width: 160px; max-height: 64px; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/16px 16px; border-radius: 6px; }
+  #brandCols { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } #brandCols span { display: inline-flex; align-items: center; gap: 2px; }
+  #brandCols input { width: 46px; height: 40px; padding: 2px; margin: 0; cursor: pointer; } #brandCols button { min-height: 38px; padding: 0 9px; }
+  @media (max-width: 600px) { .page { grid-template-columns: 24px minmax(0, 1fr) 40px auto; } .page img { display: none; } dialog.wide { padding: 16px 14px; } }
   #report { display: none; }
   @page { margin: 14mm; }
   @media print {
@@ -208,6 +225,7 @@
     #report .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
     #report .item { break-inside: avoid; border-left: 3px solid #b77900; padding: 2px 0 2px 10px; margin: 8px 0; } #report .item.bad { border-color: #d42c3c; }
     #report .item ul { margin: 3px 0 0; padding-left: 18px; color: #39404f; }
+    #report .yes { color: #138a55; } #report .no { color: #d42c3c; } #report .vs td, #report .vs th { border-color: #d9dde5; padding: 4px 6px; }
     #report footer { margin-top: 18px; color: #5d6577; font-size: 10px; }
   }
   @media (max-width: 900px) {
@@ -285,6 +303,7 @@
         <button data-add="button" title="Add a button">+ Button</button>
         <button data-add="rect" title="Add a rectangle">+ Box</button>
         <button data-add="ellipse" title="Add a circle">+ Circle</button>
+        <button id="edLogo" class="gold" title="Add your logo from My brand">+ Logo<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
       </div>
       <span class="sep"></span>
       <input id="edText" type="text" maxlength="80" placeholder="Pick text or a button to type" aria-label="Text" disabled>
@@ -331,6 +350,15 @@
     <div id="why"></div>
     </details>
 
+    <details class="sec tools" data-sec="tools" open><summary><span>⭐ Pro tools</span></summary>
+    <button id="rivalBtn" class="gold">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <p class="hint">Your page next to theirs: both scores, and what they do better.</p>
+    <button id="manyBtn" class="gold">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <p class="hint">Up to 12 screenshots at once, sorted by what to fix first.</p>
+    <button id="brandBtn" class="gold">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <p class="hint">Your logo and colors, ready to use in Add to picture, the improved page and PDF reports.</p>
+    </details>
+
     <h3 class="deeper">Go deeper: the order people notice things</h3>
     <details class="sec" data-sec="mark"><summary><span>1 · Mark what matters</span><span class="sum" id="sumMark"></span></summary>
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
@@ -372,6 +400,9 @@
   <div id="proBuy">
     <div><b>$5, one time.</b> No subscription. Everything that's free now stays free.</div>
     <ul>
+      <li><b>Compare with a competitor</b>: both pages scored side by side, and what they do better</li>
+      <li><b>Check many pages</b>: up to 12 at once, sorted by what to fix first</li>
+      <li><b>My brand</b>: your logo and colors in your edits, improved pages and reports</li>
       <li><b>Layout map</b>: see where your header, title, button and picture should go</li>
       <li><b>PDF report</b> with your name on it, ready to send to a client</li>
       <li><b>Saved designs</b>: keep your designs and boxes, and open them again later</li>
@@ -404,6 +435,34 @@
   <h2 id="tourTitle"></h2>
   <p id="tourText" aria-live="polite"></p>
   <div class="row"><button type="button" data-close id="tourSkip">Skip</button><button type="button" id="tourBack">Back</button><button type="button" class="primary" id="tourNext">Next</button></div>
+</dialog>
+<dialog id="rivalDlg" class="wide" aria-labelledby="rivalTitle">
+  <h2 id="rivalTitle">Compare with a competitor</h2>
+  <p class="hint">Add a screenshot of their page. Use the same kind of screen as yours, computer or phone, so the scores are fair. It stays on your device.</p>
+  <div class="seg goalseg" role="group" aria-label="What should people do on these pages?"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
+  <label class="btn primary" for="rivalFile" id="rivalPick" style="display:block;text-align:center;margin-top:10px">Add their screenshot</label><input type="file" id="rivalFile" accept="image/*">
+  <p class="hint" id="rivalMsg" role="status" style="margin:8px 0 0">You can also paste it here.</p>
+  <div id="rivalOut"></div>
+  <div class="row"><button type="button" id="rivalSave" hidden>Save as picture</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="manyDlg" class="wide" aria-labelledby="manyTitle">
+  <h2 id="manyTitle">Check many pages</h2>
+  <p class="hint">Add up to 12 screenshots. Glance checks each one and puts the page that needs the most work first. They stay on your device.</p>
+  <div class="seg goalseg" role="group" aria-label="What should people do on these pages?"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
+  <label class="btn primary" for="manyFile" style="display:block;text-align:center;margin-top:10px">Add screenshots</label><input type="file" id="manyFile" accept="image/*" multiple>
+  <p class="hint" id="manyMsg" role="status" style="margin:8px 0 0"></p>
+  <div id="manyOut"></div>
+  <div class="row"><button type="button" id="manyCopy" hidden>Copy the list</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="brandDlg" aria-labelledby="brandTitle">
+  <h2 id="brandTitle">My brand</h2>
+  <form id="brandForm">
+    <label class="field">Your name or studio <input id="brandName" maxlength="60" placeholder="Shown on PDF reports"></label>
+    <div class="field">Logo<div style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><img id="brandLogo" alt="Your logo" hidden><label class="btn" for="brandFile">Choose a picture</label><button type="button" id="brandNoLogo" hidden>Remove</button></div><input type="file" id="brandFile" accept="image/*"></div>
+    <div class="field">Colors<div id="brandCols"></div><button type="button" id="brandAdd">+ Color</button> <button type="button" id="brandGrab">Take colors from my page</button></div>
+    <p class="hint" id="brandMsg" role="status" style="margin:0">Put your main button color first. The improved page uses it when it stands out enough.</p>
+    <div class="row"><button type="button" data-close>Cancel</button><button class="primary">Save</button></div>
+  </form>
 </dialog>
 <dialog id="reportDlg" aria-labelledby="reportTitle">
   <h2 id="reportTitle">PDF report</h2>
@@ -1332,7 +1391,7 @@ function improvePage(s, D) {
   if (p && ['quiet', 'label', 'small', 'rivals', 'loud'].some(has)) {
     const t = p.line, pw = p.x1 - p.x0 + 1, ph = p.y1 - p.y0 + 1, vivid = spread(p.fill) >= 60 && ratio(p.fill, p.out) >= 2;
     // keep a brand color that already stands out, otherwise pick the one least used on this page
-    let fill = p.fill, fg = t.fg;
+    let fill = p.fill, fg = t.fg, mine = false;
     if (!vivid) {
       const hues = new Float32Array(360), D2 = s.d; for (let i = 0; i < D2.length; i += 4 * 37) { const q = [D2[i], D2[i + 1], D2[i + 2]]; if (spread(q) > 60) hues[Math.floor(toHsl(q)[0]) % 360]++; }
       const cands = [[29, 78, 216], [194, 65, 12], [4, 120, 87], [126, 34, 206]].map(q => {
@@ -1340,6 +1399,7 @@ function improvePage(s, D) {
         return { q, used, r: ratio(q, p.out) };
       }).sort((a, b) => (b.r >= 3) - (a.r >= 3) || a.used - b.used);
       fill = cands[0].q; if (cands[0].r < 3) fill = lumOf(p.out) < 0.2 ? [250, 204, 21] : fill;
+      const own = brandColors().find(q => spread(q) >= 60 && ratio(q, p.out) >= 3); if (own) { fill = own; mine = true; }
       fg = ratio([255, 255, 255], fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39];
     } else if (t.ratio < 5) fg = passing(t.fg, p.fill, 5.2) || (ratio([255, 255, 255], p.fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39]);
     // grow it only into empty space
@@ -1356,7 +1416,7 @@ function improvePage(s, D) {
     if (!r) { k = 1; r = { x: p.x0, y: p.y0, w: pw, h: ph }; }
     restyle(p, r, fill, fg, k);
     box = { x: r.x / s.w, y: r.y / s.h, w: r.w / s.w, h: r.h / s.h };
-    if (hex(fill) !== hex(p.fill)) did.push({ t: `Gave the button a color that stands out (${hex(fill)})`, boxes: [box] }); else if (hex(fg) !== hex(t.fg)) did.push({ t: 'Made the words on the button easier to read', boxes: [box] });
+    if (hex(fill) !== hex(p.fill)) did.push({ t: mine ? `Gave the button your brand color (${hex(fill)})` : `Gave the button a color that stands out (${hex(fill)})`, boxes: [box] }); else if (hex(fg) !== hex(t.fg)) did.push({ t: 'Made the words on the button easier to read', boxes: [box] });
     if (k > 1.02) did.push({ t: 'Made the button bigger', boxes: [box] });
   }
   return { canvas: c, box, did };
@@ -1572,6 +1632,7 @@ function renderWhy() {
   box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
+    ${b ? '' : `<button class="gold" id="whyRival" style="width:100%${n ? '' : ';margin-top:10px'}">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
       <p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(sw).join('')}</div>`).join('')}
@@ -1588,6 +1649,7 @@ $('#why').addEventListener('click', e => {
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  if (e.target.closest('#whyRival')) { $('#rivalBtn').click(); return; }
   if (e.target.closest('#backBtn')) { setView('why'); show(); return; }
   const b = e.target.closest('[data-issue]'); if (!b) return;
   const v = curV(), i = +b.dataset.issue; v.issue = v.issue === i ? -1 : i;
@@ -1986,7 +2048,7 @@ function foldFor(img) {
 }
 function loadImage(img, preset, opts = {}) {
   const keep = !preset && $('#keepBoxes').checked && state.els.length > 0;
-  if (!keep && !opts.keepHistory) state.versions = [];
+  if (!keep && !opts.keepHistory) { state.versions = []; state.rival = null; }
   state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img); state.lum = buildLum(img);
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
@@ -2034,7 +2096,8 @@ drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
 drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); loadFile(e.dataTransfer.files[0]); });
 document.addEventListener('paste', e => {
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
-  if (item) loadFile(item.getAsFile());
+  if (!item) return;
+  if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) loadFile(item.getAsFile());
 });
 const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
@@ -2156,7 +2219,7 @@ function viewCanvas(view, overlay = true) {
 /* ---------- add to picture: text, buttons and shapes over the design ---------- */
 state.edit = false; state.lsel = -1; state.lundo = []; let layerId = 1;
 const curV = () => state.versions[state.cur];
-const LAYER_NAMES = { text: 'Text', button: 'Button', rect: 'Box', ellipse: 'Circle' };
+const LAYER_NAMES = { text: 'Text', button: 'Button', rect: 'Box', ellipse: 'Circle', logo: 'Logo' };
 function layerFont(l, H) {
   const fs = l.h * H * (l.type === 'text' ? 0.74 : 0.42);
   return { fs, font: `${l.bold ? 700 : 500} ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif` };
@@ -2173,7 +2236,8 @@ function fitText(l) {
 function drawLayer(g, l, W, H) {
   const x = l.x * W, y = l.y * H, w = l.w * W, h = l.h * H;
   g.save();
-  if (l.type === 'rect') { g.fillStyle = l.fill; g.fillRect(x, y, w, h); }
+  if (l.type === 'logo') { const pic = logoPics.get(l.pic); if (pic) { g.imageSmoothingQuality = 'high'; g.drawImage(pic, x, y, w, h); } }
+  else if (l.type === 'rect') { g.fillStyle = l.fill; g.fillRect(x, y, w, h); }
   else if (l.type === 'ellipse') { g.fillStyle = l.fill; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); }
   else if (l.type === 'button') {
     const r = Math.min(h / 2, h * 0.32); g.fillStyle = l.fill; g.beginPath();
@@ -2240,16 +2304,19 @@ function enterEdit() {
   if (!v.base) { v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); }
   state.edit = true; $('#editBar').hidden = false; $('#editBtn').classList.add('on');
   if (state.view !== 'original' && state.view !== 'heat') setView('original');
-  const cols = [...new Set([...designPalette(v.base), ...VIVID])];
-  $('#edSw').innerHTML = cols.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+  swatches();
   edBar(); render();
+}
+function swatches() {
+  const cols = [...new Set([...brandColors().map(hex), ...designPalette(curV().base), ...VIVID])].slice(0, 12);
+  $('#edSw').innerHTML = cols.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
 }
 function exitEdit() { state.edit = false; state.lsel = -1; $('#editBar').hidden = true; $('#editBtn').classList.remove('on'); render(); }
 function selLayer() { const v = curV(); return v && v.layers ? v.layers[state.lsel] : null; }
 function edBar() {
-  const l = state.edit ? selLayer() : null, hasText = l && (l.type === 'text' || l.type === 'button'), hasFill = l && l.type !== 'text';
+  const l = state.edit ? selLayer() : null, hasText = l && (l.type === 'text' || l.type === 'button'), hasFill = l && l.type !== 'text' && l.type !== 'logo';
   const t = $('#edText'); t.disabled = !hasText; t.value = hasText ? l.text : '';
-  t.placeholder = l ? (hasText ? 'Type your text' : 'Shapes have no text') : 'Add or pick something to edit it';
+  t.placeholder = l ? (hasText ? 'Type your text' : l.type === 'logo' ? 'Drag the corner to resize' : 'Shapes have no text') : 'Add or pick something to edit it';
   $('#edBold').disabled = !hasText; $('#edBold').classList.toggle('on', !!(l && l.bold));
   $('#edFill').disabled = !hasFill; if (hasFill) $('#edFill').value = l.fill;
   $('#edInk').disabled = !hasText; if (hasText) $('#edInk').value = l.ink;
@@ -2263,6 +2330,7 @@ function addLayer(type) {
   if (type === 'text') Object.assign(l, { h: 0.06, text: 'Your text here', ink: '#1b1b1f', bold: true });
   if (type === 'button') Object.assign(l, { h: Math.min(0.09, 0.07 * ar), text: 'Get started', bold: true });
   if (type === 'rect') Object.assign(l, { w: 0.24, h: 0.24 * ar * 0.6, fill: '#2f6bff' });
+  if (type === 'logo') { const pic = logoPics.get(brand.logo); Object.assign(l, { pic: brand.logo.length + ':' + brand.logo.slice(-40), x: 0.05, y: 0.03, w: 0.16, h: 0.16 * ar * pic.height / pic.width }); logoPics.set(l.pic, pic); }
   if (type === 'ellipse') Object.assign(l, { w: 0.12, h: 0.12 * ar, fill: '#ffc83d' });
   if (l.y + l.h > 1) l.y = Math.max(0, 1 - l.h);
   fitText(l); v.layers.push(l); state.lsel = v.layers.length - 1;
@@ -2298,6 +2366,7 @@ function editMove(p, ev) {
   else {
     l.h = Math.max(0.015, Math.min(1 - l.y, p.y - l.y));
     if (l.type === 'text' || l.type === 'button') fitText(l);
+    else if (l.type === 'logo') { l.w = Math.min(1 - l.x, l.h * d.ar); l.h = l.w / d.ar; } // never stretch a logo
     else if (ev.shiftKey) l.w = Math.min(1 - l.x, l.h * d.ar);
     else l.w = Math.max(0.01, Math.min(1 - l.x, p.x - l.x));
     if (l.type === 'button') l.w = Math.max(l.w, Math.min(1 - l.x, p.x - l.x));
@@ -2382,6 +2451,9 @@ function setPro(v) {
   $('#proBtn').textContent = pro ? '⭐ Pro' : '⭐ Go Pro';
   $('#proBuy').hidden = !!pro; $('#proOn').hidden = !pro;
   if (!pro && state.view === 'layout') setView('why');
+  for (const v of state.versions) v.better = null; // the improved page uses brand colors only with Pro
+  if (state.view === 'better') { render(); renderWhy(); }
+  if (state.edit) swatches();
 }
 async function checkKey(key) {
   // { ok: true }, { ok: false, reason }, or null when the check itself failed
@@ -2398,7 +2470,7 @@ function offerTour() {
   const seen = !!store.get('glance:toured'); store.set('glance:toured', true);
   const done = !!store.get('glance:tutorialDone');
   $('#tourOffer').hidden = seen; $('#tourBtn').classList.toggle('primary', !seen);
-  $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your 4 Pro features are.' : '<b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.';
+  $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your Pro features are.' : '<b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.';
   $('#tourBtn').textContent = done ? 'Show me the Pro features' : seen ? 'Replay the tour' : 'Show me how it works';
 }
 function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
@@ -2442,9 +2514,12 @@ const FREE_TOUR = [
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
-  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, your brand, a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
+  ['#rivalBtn', 'Pro: compare with a competitor', 'Add a screenshot of their page. You see both scores, and what each page does better.'],
+  ['#manyBtn', 'Pro: check many pages', 'Add up to 12 screenshots at once. The page that needs the most work comes first.'],
+  ['#brandBtn', 'Pro: my brand', 'Save your logo and colors once. Then use them in Add to picture, the improved page and PDF reports.'],
   ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
   ['#saveBtn', 'Pro: saved designs', 'Keeps this design and its boxes in your browser. Open it again any time from the list that appears here.'],
@@ -2503,12 +2578,13 @@ function reportHtml(by, name) {
   const names = idx => idx.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('');
   const fixes = scored ? reportFixes() : [];
   return `<header><div><h1>${esc(name || 'Design review')}</h1><div>Page check and visual hierarchy report</div></div>
-      <div style="text-align:right"><b>${esc(by)}</b><div>${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}</div></div></header>
+      <div style="text-align:right">${brand.logo ? `<img src="${brand.logo}" alt="" style="max-height:48px;max-width:180px;border:none"><br>` : ''}<b>${esc(by)}</b><div>${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}</div></div></header>
     ${scored ? `<div class="top"><div class="num">${A.score}</div><div><b>Hierarchy match, out of 100</b><div>How closely the order people will likely notice things matches the order you intended.</div></div></div>
     <div class="orders"><div><b>Intended order</b><ol>${names(state.els.map((_, i) => i))}</ol></div><div><b>What people will likely see</b><ol>${names(A.order)}</ol></div></div>` : ''}
     ${W ? `<h2>What may stop people from ${GOALS[state.goal].wait}</h2><div class="top"><div class="num">${W.score}</div><div><b>Page score, out of 100</b><div>${grade(W.score)[1]}</div></div></div>
     <figure><img src="${pic('why')}" alt=""><figcaption>Numbers match the list below. The dashed blue box is the main button.</figcaption></figure>
     ${W.issues.map((o, i) => `<div class="item ${o.cost >= 12 ? 'bad' : ''}"><b>${i + 1}. ${o.title}</b><div>${o.why}</div><div>Fix: ${o.fix.join(' ')}</div></div>`).join('') || '<p>No problems found.</p>'}` : ''}
+    ${state.rival && W ? rivalReport(state.rival) : ''}
     <h2>The design</h2>
     <figure><img src="${pic('original')}" alt=""><figcaption>Blue numbers: intended order. Orange numbers: predicted order.</figcaption></figure>
     <div class="pair"><figure><img src="${pic('heat')}" alt=""><figcaption>Attention heatmap: red and yellow draw the eye first.</figcaption></figure>
@@ -2526,6 +2602,193 @@ $('#reportForm').addEventListener('submit', async e => {
   document.body.classList.add('reporting'); document.title = `${name || 'Design'} report`; // browsers use the title as the file name
   addEventListener('afterprint', () => { document.body.classList.remove('reporting'); document.title = title; rep.innerHTML = ''; }, { once: true });
   window.print();
+});
+
+/* checks one picture on its own, without touching the page that's open */
+function openPicture(file) {
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); res(img); }; img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('not a picture')); };
+    img.src = url;
+  });
+}
+function checkPicture(img) {
+  const keep = state.lum, sal = computeSaliency(img), lum = buildLum(img);
+  state.lum = state.lumFor = lum;
+  try { const s = scanPage(img); if (!isPage(s)) throw new Error('not a web page'); return { why: diagnose(s, sal, gazePath(sal), state.goal, null, whyFold(s, { img })), phone: s.phone }; }
+  finally { state.lum = keep; state.lumFor = null; }
+}
+const breathe = () => new Promise(r => setTimeout(r, 30)); // lets the progress text show
+const fileName = f => (f.name || 'Pasted picture').replace(/\.[a-z0-9]+$/i, '').slice(0, 40);
+function shrink(src, w, maxH = 1e4) {
+  const k = Math.min(1, w / src.width), c = document.createElement('canvas'); c.width = Math.round(src.width * k); c.height = Math.max(1, Math.min(maxH, Math.round(src.height * k)));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, src.height * k); return c;
+}
+function dropOn(dlg, fn) {
+  dlg.addEventListener('dragover', e => e.preventDefault());
+  dlg.addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files].filter(x => x.type.startsWith('image/')); if (f.length) fn(f); });
+}
+
+/* compare with a competitor */
+const CHECKS = [['none', 'Has a clear main button'], ['fold', 'Button is on the first screen'], ['quiet', 'Button stands out'], ['loud', 'Nothing steals attention from the button'], ['label', 'Words on the button are easy to read'],
+  ['small', 'Button is big enough'], ['rivals', 'No other buttons compete'], ['head', 'Headline stands out'], ['faint', 'Text has enough contrast'], ['tiny', 'No tiny text'], ['much', 'Not too much to read at first']];
+const ABOUT_BUTTON = ['fold', 'quiet', 'loud', 'label', 'small', 'rivals'];
+const passes = (W, id) => (ABOUT_BUTTON.includes(id) && W.issues.some(i => i.id === 'none') ? null : !W.issues.some(i => i.id === id)); // null: can't tell without a button
+function rivalSides(R) {
+  const mine = curV().why, theirs = R.why, id = i => i.id;
+  return { mine, theirs, rows: CHECKS.map(([k, t]) => [t, passes(mine, k), passes(theirs, k)]),
+    learn: mine.issues.filter(i => passes(theirs, id(i)) === true), ahead: CHECKS.filter(([k]) => passes(mine, k) === true && passes(theirs, k) === false).map(c => c[1]) };
+}
+const mark = v => v === null ? '<span class="muted" title="Can\'t tell without a button">–</span>' : v ? '<span class="yes">✓</span>' : '<span class="no">✕</span>';
+const verdictOf = (a, b) => a === b ? 'Both pages get the same score.' : a > b ? `Your page scores ${a - b} points higher.` : `Their page scores ${b - a} points higher.`;
+function marked(src, why) {
+  const c = shrink(src, 900); drawWhy(c.getContext('2d'), { x: 0, y: 0, w: c.width, h: c.height, dpr: Math.max(1, c.width / 500) }, { why, issue: -1 }); return c;
+}
+function rivalPics(R) { return [marked(state.views.original, curV().why), marked(R.pic, R.why)]; }
+const rivalTable = q => `<table class="vs"><tr><th>Check</th><th>You</th><th>Them</th></tr>${q.rows.map(([t, a, b]) => `<tr><td>${t}</td><td>${mark(a)}</td><td>${mark(b)}</td></tr>`).join('')}</table>`;
+const rivalLists = (q, box = 'fix') => `${q.learn.length ? `<h4>What they do better, and how to catch up</h4>${q.learn.map(i => `<div class="${box} ${i.cost >= 12 ? 'bad' : ''}"><b>${i.title}</b><div>${i.fix.join(' ')}</div></div>`).join('')}` : '<h4>They don\'t beat you on any of these checks</h4>'}
+  ${q.ahead.length ? `<h4>Where you're ahead</h4><ul>${q.ahead.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}`;
+function renderRival() {
+  const R = curV() && !curV().why?.notPage && state.rival; $('#rivalSave').hidden = !R; $('#rivalPick').textContent = R ? 'Use a different screenshot' : 'Add their screenshot';
+  if (!R) { $('#rivalOut').innerHTML = ''; return; }
+  const q = rivalSides(R), cap = (n, w) => `<div class="cap"><b style="color:${grade(w.score)[0]}">${w.score}</b><span>${esc(n)}</span></div>`;
+  $('#rivalOut').innerHTML = `<h4>${verdictOf(q.mine.score, q.theirs.score)}</h4><div class="duo"><div>${cap('Your page', q.mine)}<div class="pic"></div></div><div>${cap(R.name, q.theirs)}<div class="pic"></div></div></div>${rivalTable(q)}${rivalLists(q)}
+    <p class="hint">This compares the two pictures only. It can't show which page really gets more ${{ signup: 'sign-ups', buy: 'sales', contact: 'messages', book: 'bookings' }[state.goal]}.</p>`;
+  const slots = $('#rivalOut').querySelectorAll('.pic'); rivalPics(R).forEach((c, i) => slots[i].append(c));
+}
+function rivalReport(R) {
+  const q = rivalSides(R), [a, b] = rivalPics(R).map(c => c.toDataURL('image/jpeg', 0.88));
+  return `<h2>Compared with ${esc(R.name)}</h2><p>${verdictOf(q.mine.score, q.theirs.score)}</p><div class="pair"><figure><img src="${a}" alt=""><figcaption>Your page: ${q.mine.score}</figcaption></figure><figure><img src="${b}" alt=""><figcaption>${esc(R.name)}: ${q.theirs.score}</figcaption></figure></div>${rivalTable(q)}${rivalLists(q, 'item')}`;
+}
+const sameScreen = R => (R.phone === curV().scan?.phone ? '' : 'One of these looks like a phone screen and the other like a computer screen, so the scores are harder to compare.');
+async function runRival(file) {
+  const v = curV(); if (!file || !v || v.why?.notPage) return; $('#rivalMsg').textContent = 'Checking their page…'; await breathe();
+  try {
+    const img = await openPicture(file); if (!v.scan) runWhy(v);
+    state.rival = { ...checkPicture(img), name: file.name ? fileName(file) : 'Their page', pic: shrink(img, 1600), img };
+    $('#rivalMsg').textContent = sameScreen(state.rival); renderRival();
+  } catch (e) { $('#rivalMsg').textContent = e.message === 'not a web page' ? "That picture doesn't look like a web page. Add a screenshot of their page." : "Couldn't open that picture. Try a PNG or JPG screenshot."; }
+}
+$('#rivalBtn').addEventListener('click', () => {
+  if (needPro('Comparing with a competitor')) return;
+  const v = curV(); if (v && !v.scan) runWhy(v);
+  const odd = !!v?.why?.notPage; $('#rivalPick').hidden = !v || odd;
+  $('#rivalMsg').textContent = odd ? "Your picture doesn't look like a web page, so there's nothing to compare. Add a screenshot of your page first." : v ? (state.rival ? sameScreen(state.rival) : 'You can also paste it here.') : 'Add your own page first: close this and tap Upload.';
+  renderRival(); $('#rivalDlg').showModal();
+});
+$('#rivalFile').addEventListener('change', e => { runRival(e.target.files[0]); e.target.value = ''; });
+dropOn($('#rivalDlg'), f => runRival(f[0]));
+$('#rivalSave').addEventListener('click', () => {
+  const R = state.rival, [a, b] = rivalPics(R), w = 800, gap = 30, top = 80, H = Math.max(...[a, b].map(c => c.height * w / c.width));
+  const c = document.createElement('canvas'); c.width = 2 * w + 3 * gap; c.height = Math.min(8000, Math.round(H + top + gap));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
+  [[a, 'Your page', curV().why.score], [b, R.name, R.why.score]].forEach(([p, n, score], i) => {
+    const x = gap + i * (w + gap); g.font = '700 32px system-ui, sans-serif'; g.fillStyle = '#161a22'; g.fillText(`${n} · ${score}`, x, 52, w);
+    g.drawImage(p, x, top, w, p.height * w / p.width); g.strokeStyle = '#d9dde5'; g.strokeRect(x, top, w, p.height * w / p.width);
+  });
+  download(c, 'glance-comparison.png');
+});
+
+/* check many pages */
+let pages = [], manyRun = 0;
+async function checkPages(list) {
+  const run = ++manyRun; let bad = 0, odd = 0;
+  for (const [i, p] of list.entries()) {
+    $('#manyMsg').textContent = `Checking ${i + 1} of ${list.length}…`; await breathe(); if (run !== manyRun) return;
+    try { const img = await openPicture(p.file); Object.assign(p, { why: checkPicture(img).why, goal: state.goal }); if (!p.thumb) p.thumb = shrink(img, 160, 120).toDataURL('image/jpeg', 0.8); }
+    catch (e) { p.bad = true; if (e.message === 'not a web page') odd++; else bad++; }
+    if (run !== manyRun) return;
+  }
+  pages = pages.filter(p => !p.bad); $('#manyMsg').textContent = bad ? `${bad} ${bad === 1 ? "file couldn't" : "files couldn't"} be opened. ` : ''; if (odd) $('#manyMsg').textContent += `${odd} ${odd === 1 ? "picture doesn't" : "pictures don't"} look like a web page, so ${odd === 1 ? 'it was' : 'they were'} left out.`; renderMany();
+}
+function runMany(files) {
+  const room = 12 - pages.length, add = files.slice(0, Math.max(0, room)).map(file => ({ file, name: fileName(file) }));
+  pages.push(...add);
+  const extra = files.length - add.length;
+  checkPages(pages.filter(p => !p.why)).then(() => { if (extra > 0) $('#manyMsg').textContent += ` Only 12 pages fit at once, so ${extra} ${extra === 1 ? 'was' : 'were'} left out.`; });
+}
+const worstFirst = () => pages.filter(p => p.why).sort((a, b) => a.why.score - b.why.score);
+function shared() {
+  // problems found on more than one page: fixing these once in the template helps everywhere
+  const L = worstFirst(); return CHECKS.map(([id, t]) => [t, L.filter(p => p.why.issues.some(i => i.id === id)).length, id]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]);
+}
+const FAILS = { none: 'No clear button', fold: 'Button is below the first screen', quiet: 'Button is easy to miss', loud: 'Something else steals the attention', label: 'Words on the button are hard to read', small: 'Button is small', rivals: 'Several buttons compete', head: 'No headline that stands out', faint: 'Faint text', tiny: 'Very small text', much: 'Too much to read' };
+function renderMany() {
+  const L = worstFirst(), S = shared(); $('#manyCopy').hidden = !L.length;
+  $('#manyOut').innerHTML = L.map((p, i) => `<div class="page"><b class="muted">${i + 1}</b><img src="${p.thumb}" alt=""><div style="min-width:0"><div class="nm">${esc(p.name)}</div>
+      <div class="hint" style="margin:0">${p.why.issues.length ? `${p.why.issues[0].title}${p.why.issues.length > 1 ? `, and ${p.why.issues.length - 1} more` : ''}` : 'No problems found'}</div></div>
+      <div class="sc" style="color:${grade(p.why.score)[0]}">${p.why.score}</div><button type="button" data-page="${pages.indexOf(p)}" aria-label="Open ${esc(p.name)}">Open</button></div>`).join('')
+    + (S.length ? `<h4>Problems on more than one page</h4><p class="hint">Pages often share a design, so fixing one of these once may help all of them.</p><ul>${S.map(([, n, id]) => `<li>${FAILS[id]}: ${n} of ${L.length} pages</li>`).join('')}</ul>` : '');
+}
+$('#manyBtn').addEventListener('click', () => { if (needPro('Checking many pages')) return; if (pages.some(p => p.goal && p.goal !== state.goal)) recheckPages(); $('#manyDlg').showModal(); });
+$('#manyFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) runMany(f); });
+dropOn($('#manyDlg'), runMany);
+$('#manyOut').addEventListener('click', async e => {
+  const b = e.target.closest('[data-page]'); if (!b) return;
+  const p = pages[+b.dataset.page], img = await openPicture(p.file);
+  $('#manyDlg').close(); state.els = []; loadImage(img, [], { name: p.name }); setView('why');
+});
+$('#manyCopy').addEventListener('click', async () => {
+  const L = worstFirst(), b = $('#manyCopy');
+  const text = [`Glance page check (goal: ${GOALS[state.goal].tab.toLowerCase()})`, '', ...L.flatMap((p, i) => [`${i + 1}. ${p.name}: ${p.why.score}/100`, ...p.why.issues.map(o => `   - ${o.title}`)]), ...(shared().length ? ['', 'On more than one page:', ...shared().map(([, n, id]) => `   - ${FAILS[id]}: ${n} of ${L.length} pages`)] : [])].join('\n');
+  let ok = true; try { await navigator.clipboard.writeText(text); } catch (err) { ok = false; }
+  b.textContent = ok ? 'Copied!' : "Couldn't copy"; setTimeout(() => { b.textContent = 'Copy the list'; }, 1600);
+});
+function recheckPages() { for (const p of pages) p.why = null; if (pages.length) checkPages(pages); }
+// the goal changes what the checks say, so run them again
+document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
+  if ($('#manyDlg').open) recheckPages(); // otherwise it happens when that window opens
+  if (state.rival) Object.assign(state.rival, checkPicture(state.rival.img));
+  if ($('#rivalDlg').open) renderRival();
+}));
+
+/* my brand: logo and colors, kept in this browser */
+let brand = { logo: '', colors: [], ...store.get('glance:brand') }, draft = null;
+const logoPics = new Map(); // a loaded picture for each logo, so layers only need to remember a short name
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const brandColors = () => (pro ? brand.colors.map(rgb) : []);
+function loadLogo() { if (!brand.logo) return; const src = brand.logo, i = new Image(); i.onload = () => logoPics.set(src, i); i.src = src; }
+loadLogo();
+function renderBrand() {
+  const l = $('#brandLogo'); l.hidden = $('#brandNoLogo').hidden = !draft.logo; if (draft.logo) l.src = draft.logo; else l.removeAttribute('src');
+  $('#brandCols').innerHTML = draft.colors.map((c, i) => `<span><input type="color" value="${c}" data-i="${i}" aria-label="Brand color ${i + 1}"><button type="button" data-i="${i}" aria-label="Remove color ${i + 1}">✕</button></span>`).join('');
+  $('#brandAdd').disabled = draft.colors.length >= 6; $('#brandGrab').disabled = !state.img;
+}
+function openBrand(msg) {
+  draft = JSON.parse(JSON.stringify(brand)); $('#brandName').value = store.get('glance:by') || '';
+  $('#brandMsg').textContent = msg || 'Put your main button color first. The improved page uses it when it stands out enough.'; renderBrand(); $('#brandDlg').showModal();
+}
+$('#brandBtn').addEventListener('click', () => { if (!needPro('My brand')) openBrand(); });
+$('#brandFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const img = await openPicture(f), k = Math.min(1, 480 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    if (!img.width || !img.height) throw new Error('no size');
+    c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, c.width, c.height); draft.logo = c.toDataURL('image/png'); renderBrand();
+  } catch (err) { $('#brandMsg').textContent = "Couldn't open that picture. Try a PNG or JPG."; }
+});
+$('#brandNoLogo').addEventListener('click', () => { draft.logo = ''; renderBrand(); });
+$('#brandAdd').addEventListener('click', () => { draft.colors.push('#2f6bff'); renderBrand(); });
+$('#brandGrab').addEventListener('click', () => {
+  // the vivid colors on the page, most used first
+  const v = state.views.original, t = shrink(v, 200), d = t.getContext('2d').getImageData(0, 0, t.width, t.height).data, bins = new Map();
+  for (let i = 0; i < d.length; i += 4) { const q = [d[i], d[i + 1], d[i + 2]]; if (spread(q) < 70) continue; const k = q.map(x => x >> 5).join(); const b = bins.get(k) || [0, 0, 0, 0]; b[0]++; q.forEach((x, j) => { b[j + 1] += x; }); bins.set(k, b); }
+  const found = []; for (const b of [...bins.values()].sort((x, y) => y[0] - x[0])) { const q = b.slice(1).map(x => x / b[0]); if (found.length < 4 && !found.some(o => cdist(o, q) < 60)) found.push(q); }
+  if (!found.length) { $('#brandMsg').textContent = "I couldn't find any strong colors on this page."; return; }
+  draft.colors = [...new Set([...draft.colors, ...found.map(hex)])].slice(0, 6); renderBrand();
+});
+$('#brandCols').addEventListener('input', e => { draft.colors[+e.target.dataset.i] = e.target.value; });
+$('#brandCols').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { draft.colors.splice(+b.dataset.i, 1); renderBrand(); } });
+$('#brandForm').addEventListener('submit', e => {
+  e.preventDefault(); brand = draft; store.set('glance:brand', brand); store.set('glance:by', $('#brandName').value.trim()); loadLogo(); $('#brandDlg').close();
+  for (const v of state.versions) v.better = null;
+  if (state.edit) swatches(); render(); renderWhy();
+});
+$('#edLogo').addEventListener('click', () => {
+  if (needPro('Adding your logo')) return;
+  if (!logoPics.has(brand.logo)) { openBrand('Choose your logo here first, then tap + Logo again.'); return; }
+  addLayer('logo');
 });
 
 /* every view in one picture */
