@@ -17,10 +17,12 @@ const WAKE = `(async () => {
       const p = getComputedStyle(e).position; if (p !== 'fixed' && p !== 'sticky') continue;
       const t = e.innerText || '', r = e.getBoundingClientRect();
       if (p === 'fixed' && t.length < 1500 && /cookie|consent/i.test(t) && e.querySelector('button, a, input')) set('display', 'none');
+      else if (p === 'fixed' && !t.trim() && r.width >= innerWidth * 0.95 && r.height >= innerHeight * 0.95 && /^rgba\\(.*, 0?\\.\\d+\\)$/.test(getComputedStyle(e).backgroundColor)) set('display', 'none'); // the dark layer behind a pop-up
       else if (p === 'fixed' && (r.left >= innerWidth - 2 || r.right <= 2 || r.top >= innerHeight - 2 || r.bottom <= 2)) set('display', 'none'); // a closed drawer waiting off screen
       else if (p === 'sticky') { set('position', 'relative'); set('top', 'auto'); set('bottom', 'auto'); }
       else set('position', 'absolute');
     }
+    for (const e of [document.documentElement, document.body]) if (getComputedStyle(e).overflowY === 'hidden') { e.style.setProperty('overflow-y', 'visible', 'important'); e.style.setProperty('height', 'auto', 'important'); } // pop-ups lock scrolling
   }
 })()`;
 
