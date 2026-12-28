@@ -1,0 +1,8 @@
+# Settings for the website on Cloudflare Pages. This file replaces the ones in the dashboard.
+name = "glance-design"
+pages_build_output_dir = "site"
+compatibility_date = "2026-12-18"
+
+# opens web pages for "Paste a link" (functions/api/shot.js). The free plan allows 10 minutes a day.
+[browser]
+binding = "BROWSER"

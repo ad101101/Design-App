@@ -1,6 +1,7 @@
 name: Deploy site to Cloudflare Pages
 
 # Publishes the website to https://glance-design.pages.dev on every push to main.
+# Run it by hand on another branch to get a separate preview address instead.
 # Needs two repo secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
 # (the same ones Fairway Access uses).
 on:
@@ -45,11 +46,11 @@ jobs:
           addr="https://$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/glance-design" | jq -r .result.subdomain)"
           echo "PAGES_ADDRESS $addr"
           echo "## Glance is live at $addr" >> "$GITHUB_STEP_SUMMARY"
-      # wrangler also picks up functions/ (the Pro license check) from the repo root
+      # wrangler also picks up functions/ and wrangler.toml from the repo root
       - name: Publish
         uses: cloudflare/wrangler-action@v4
         with:
           wranglerVersion: '4'
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy site --project-name glance-design --branch main --commit-dirty=true
+          command: pages deploy site --project-name glance-design --branch "${{ github.ref_name }}" --commit-dirty=true

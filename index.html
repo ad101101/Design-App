@@ -6,14 +6,14 @@
 <!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
 <script>try { if (new URLSearchParams(location.search).has('nocount')) localStorage.setItem('glance:nocount', 'true'); if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Glance: find out why visitors don't sign up or buy</title>
-<meta name="description" content="Add a screenshot of your page. Glance shows what is likely stopping people from signing up, buying or getting in touch, how to fix it, and a preview of an improved page. Free, runs in your browser.">
+<meta name="description" content="Paste a link to your page or add a screenshot. Glance shows what is likely stopping people from signing up, buying or getting in touch, how to fix it, and a preview of an improved page. Free, runs in your browser.">
 <meta name="theme-color" content="#0f1115">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Cpath d='M8 32c6-11 14-17 24-17s18 6 24 17c-6 11-14 17-24 17S14 43 8 32z' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%230f1115'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://glance-design.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://glance-design.pages.dev/">
 <meta property="og:title" content="Glance: find out why visitors don't sign up or buy">
-<meta property="og:description" content="Add a screenshot of your page and see what is likely stopping people, how to fix it, and a preview of an improved version.">
+<meta property="og:description" content="Paste a link to your page and see what is likely stopping people, how to fix it, and a preview of an improved version.">
 <meta property="og:image" content="https://glance-design.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -141,6 +141,8 @@
   .seg.goalseg { display: flex; } .goalseg button { flex: 1; padding: 6px 4px; font-size: 14px; }
   .pickrow { display: flex; gap: 8px; margin-top: 8px; } .pickrow button { flex: 1; font-size: 14px; min-height: 40px; padding: 6px; }
   .goals { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); font-weight: 600; } .goals button { font-size: 15px; padding: 8px 14px; }
+  .linkform { display: flex; gap: 8px; width: min(440px, 100%); } .linkform input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px; }
+  .linkmsg { font-size: 14px; min-height: 1.4em; margin: 0; max-width: 440px; } .linkmsg.bad { color: var(--bad); }
   #drop .lead { max-width: 520px; font-size: 16px; padding: 0 12px; }
   .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
   #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
@@ -293,6 +295,7 @@
       <input type="file" id="recheckFile" accept="image/*">
       <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
         <div class="mlist" role="menu" aria-label="File">
+          <button id="linkBtn" role="menuitem">Check a link</button>
           <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
           <button id="demoBtn" role="menuitem">Load demo</button>
           <button id="saveMenuBtn" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
@@ -384,14 +387,16 @@
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <h2>People visit your page but don't sign up or buy?</h2>
-        <div class="lead">Add a screenshot. Glance shows what's likely stopping them, how to fix it, and what a better version could look like.</div>
+        <div class="lead">Paste a link to your page. Glance shows what's likely stopping them, how to fix it, and what a better version could look like.</div>
         <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
-        <div style="display:flex; gap:8px"><label class="btn primary" for="file">Upload my page</label><button id="demoBtn2">Try an example</button></div>
-        <div style="font-size:13px">You can also drop it here or paste it (Ctrl/⌘+V). It never leaves your device.</div>
+        <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
+        <p class="linkmsg" id="linkMsg" role="status" hidden></p>
+        <div style="display:flex; gap:8px"><label class="btn" for="file">Upload a screenshot</label><button id="demoBtn2">Try an example</button></div>
+        <div style="font-size:13px">You can also drop or paste (Ctrl/⌘+V) a screenshot here. Screenshots never leave your device.</div>
         <ol class="steps">
           <li><span><b>See</b> the problems on your page, worst first</span></li>
           <li><span><b>Compare</b> it with an improved copy, both scored</span></li>
-          <li><span><b>Fix</b> your page, add the new screenshot, and watch the score</span></li>
+          <li><span><b>Fix</b> your page, check it again, and watch the score</span></li>
         </ol>
       </div>
     </div>
@@ -514,6 +519,13 @@
   <p id="tourText" aria-live="polite"></p>
   <div class="row"><button type="button" data-close id="tourSkip">Skip</button><button type="button" id="tourBack">Back</button><button type="button" class="primary" id="tourNext">Next</button></div>
 </dialog>
+<dialog id="linkDlg" aria-labelledby="linkTitle">
+  <h2 id="linkTitle">Check a link</h2>
+  <p class="hint">Glance opens the page and takes the picture for you. It has to be a page anyone can see without signing in.</p>
+  <form class="linkform" id="linkForm2" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check it</button></form>
+  <p class="linkmsg" id="linkMsg2" role="status" style="margin-top:8px"></p>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
 <dialog id="rivalDlg" class="wide" aria-labelledby="rivalTitle">
   <h2 id="rivalTitle">Compare with a competitor</h2>
   <p class="hint">Add a screenshot of their page. Use the same kind of screen as yours, computer or phone, so the scores are fair. It stays on your device.</p>
@@ -607,10 +619,10 @@
     </table>
     <h3>How to use Glance</h3>
     <ol style="padding-left:20px;margin:0">
-      <li>Paste, drop or upload a screenshot of your page, and pick what people should do there.</li>
+      <li>Type your website address, or add a screenshot of your page, and pick what people should do there.</li>
       <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
       <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
-      <li>Tick <b>Fixed</b> next to each problem as you fix it on your page. Then tap <b>Upload my new screenshot</b> to see your new score and which problems are gone.</li>
+      <li>Tick <b>Fixed</b> next to each problem as you fix it on your page. Then tap <b>Check my link again</b> or <b>Upload my new screenshot</b> to see your new score and which problems are gone.</li>
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
     </ol>
@@ -1254,7 +1266,20 @@ function scanPage(src) {
   // 4. shapes with straight sides around a line: buttons, fields, labels
   const pills = [];
   for (const t of lines) { const p = shapeAround(t, at, w, h); if (p && !pills.some(q => Math.abs(q.x0 - p.x0) < 4 && Math.abs(q.y0 - p.y0) < 4)) { t.pill = p; pills.push(p); } }
+  joinWords(lines, pills);
+  // a space between words in a menu isn't a button: its sides are other words, and the same background goes on behind them
+  const beside = p => lines.some(t => t !== p.line && t.y0 < p.y1 && t.y1 > p.y0 && (Math.abs(t.x0 - p.x1) < 5 || Math.abs(t.x1 - p.x0) < 5) && cdist(at((t.x0 + t.x1) >> 1, p.y0 + 4), p.fill) < 24);
+  for (const p of pills.filter(beside)) { p.line.pill = null; pills.splice(pills.indexOf(p), 1); }
   return { w, h, px, phone, cv, d, at, lines, pills };
+}
+// widely spaced letters split a button's label into words, each with its own shape that ends at the next word: join them again
+function joinWords(lines, pills) {
+  for (let k = 0; k < pills.length; k++) {
+    const p = pills[k], a = p.line, q = pills.find(q => q !== p && q.x0 > p.x0 && q.x0 <= p.x1 && q.x1 > p.x1 && Math.abs(q.y0 - p.y0) < 4 && Math.abs(q.y1 - p.y1) < 4 && cdist(p.fill, q.fill) < 8 && cdist(a.fg, q.line.fg) < 40 && q.line.x0 - a.x1 < (a.y1 - a.y0) * 3);
+    if (!q) continue;
+    const b = q.line; p.x1 = q.x1; a.x1 = b.x1; a.y0 = Math.min(a.y0, b.y0); a.y1 = Math.max(a.y1, b.y1); a.n += b.n;
+    pills.splice(pills.indexOf(q), 1); lines.splice(lines.indexOf(b), 1); k = -1;
+  }
 }
 function splitRows(l, edge, w) {
   // tails and tall letters can touch and join two rows of text: cut at the thin part between two thick bands
@@ -1353,6 +1378,13 @@ function findButton(s, sal) {
   for (const p of best ? s.pills : []) if (p.x0 < best.x0 && Math.abs(p.y0 - best.y0) < 6 * s.px && Math.abs(p.y1 - best.y1) < 6 * s.px && pull(p) > pull(best) * 0.8) best = p;
   return best;
 }
+// Small print inside a picture of an app isn't text people have to read on the page. It gives itself away: several
+// unreadably small lines close together, on a page that also has normal text
+function inPictures(s) {
+  const specks = s.lines.filter(t => t.size < 8.5), near = 160 * s.px, mid = t => [(t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2];
+  const hits = new Set(s.lines.filter(t => { const [x, y] = mid(t); return t.size < 20 && specks.filter(q => { const [u, v] = mid(q); return q !== t && Math.abs(u - x) < near && Math.abs(v - y) < near; }).length >= 4; }));
+  return s.lines.filter(t => !hits.has(t) && t.size >= 12).length >= 5 ? hits : new Set();
+}
 // What each problem says. Built only from the goal, whole numbers and color swaps, so a shared link can carry those instead of the words.
 const SAY = {
   none: G => ({ title: `I can't find a clear ${G.noun}`, why: `Nothing on the page looks like a button. If I can't spot it, visitors may not either.`,
@@ -1390,7 +1422,8 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   if (button) box = boxOf(s, button);
   const inBtn = t => box && within(tb.get(t), box);
   const label = button ? button.line : s.lines.filter(inBtn).sort((a, b) => b.size - a.size)[0];
-  const above = s.lines.filter(t => !fold || tb.get(t).y < fold), body = above.filter(t => !inBtn(t));
+  const pics = inPictures(s), read = s.lines.filter(t => !pics.has(t));
+  const above = read.filter(t => !fold || tb.get(t).y < fold), body = above.filter(t => !inBtn(t));
   const head = body.filter(t => t.size < 160 && t.n > 2).sort((a, b) => b.size - a.size)[0], hb = head && tb.get(head);
   // a headline is large, and clearly larger than the ordinary text around it
   const rest = head ? body.map(t => t.size).filter(v => v < head.size * 0.72).sort((a, b) => a - b) : [];
@@ -1425,8 +1458,9 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   if (!headOk) add('head', 14, [head ? Math.round(head.size) : 0, +!!s.phone], hb ? [hb] : []);
   // faint text, one entry per color pair
   const groups = [];
-  for (const t of s.lines) {
+  for (const t of read) {
     const need = t.size >= 24 ? 3 : 4.5; if (t === label || t.ratio >= need - 0.05) continue;
+    if (t.ratio < 3 && t.x1 - t.x0 < t.size * s.px * 2.5) continue; // a short faint speck is more likely part of a photo than a word
     const q = groups.find(q => q.need === need && cdist(q.t.fg, t.fg) < 16 && cdist(q.t.bg, t.bg) < 8);
     if (!q) groups.push({ t, need, ls: [t] }); else { q.ls.push(t); if (t.ratio > q.t.ratio) q.t = t; }
   }
@@ -1436,7 +1470,7 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
     const n = groups.reduce((v, q) => v + q.ls.length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3);
     add('faint', Math.min(12, (low < 3 ? 7 : 4) + groups.length), [n, Math.round(low * 10), top.length], groups.flatMap(q => q.ls.map(t => tb.get(t))), top.map(q => swapFor(q.t, q.need)).filter(Boolean));
   }
-  const tiny = s.lines.filter(t => t.size < 11.5);
+  const tiny = read.filter(t => t.size < 11.5);
   if (tiny.length > 1) add('tiny', tiny.length > 5 ? 8 : 5, [tiny.length, Math.round(Math.min(...tiny.map(t => t.size)))], tiny.map(t => tb.get(t)));
   const many = s.phone ? 22 : 38;
   if (above.length > many) add('much', 8, [above.length], []);
@@ -1767,10 +1801,10 @@ function recheckCard(v) {
 }
 function fixBar(v) {
   const L = v.why.issues, n = L.length, k = L.filter(i => isDone(v, i.id)).length; if (!n) return '';
-  const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Demo: original';
+  const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Demo: original', link = !isDemo && linkOf.get(v.img), next = link ? 'check the link again' : 'add a new screenshot';
   return `<div class="fixbar"><b>${k} of ${n} fixed</b><div class="meter" aria-hidden="true"><i style="width:${k / n * 100}%"></i></div>
-    <p class="hint">${k === n ? 'All ticked off. Add a new screenshot to see your new score.' : k ? 'Your score updates when you add a new screenshot.' : 'Tick each problem as you fix it on your page, then add a new screenshot to see your new score.'}</p>
-    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed version of the demo</button>` : `<label class="btn ${k ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
+    <p class="hint">${k === n ? `All ticked off. ${next[0].toUpperCase() + next.slice(1)} to see your new score.` : k ? `Your score updates when you ${next}.` : `Tick each problem as you fix it on your page, then ${next} to see your new score.`}</p>
+    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed version of the demo</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
 }
 function showRecheck() { state.rechecked = false; openSecOf($('#why')); const c = $('.recheck') || $('#why'); c.scrollIntoView({ block: 'center' }); }
 $('#why').addEventListener('change', e => {
@@ -1822,6 +1856,7 @@ $('#why').addEventListener('click', e => {
     if (innerWidth <= 900 && go !== 'force') $('#stage').scrollIntoView({ block: 'start' });
     return;
   }
+  const rl = e.target.closest('#recheckLink'); if (rl) { checkLink(linkOf.get(state.img), '#linkMsg3', rl); return; }
   if (e.target.closest('#recheckDemo')) { recheck(() => demo(true)); return; }
   if (e.target.closest('#otherPage')) { const v = curV(); v.prev = v.before = null; state.versions = [v]; state.cur = 0; state.undo = state.undo.filter(u => u[0] === '['); state.compare = false; update(); renderWhy(); return; }
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
@@ -2008,7 +2043,7 @@ function saveNow() {
   try {
     if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
       savedImg = state.img; }
-    localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null, ...ticks(curV()) }));
+    localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null, link: linkOf.get(state.img), ...ticks(curV()) }));
   } catch (e) { /* storage full or unavailable: skip */ }
 }
 addEventListener('pagehide', () => { if (saveT) saveNow(); }); // don't lose a tick made just before leaving
@@ -2020,6 +2055,7 @@ function restore() {
   const img = new Image();
   img.onload = () => {
     if (GOALS[data.goal]) state.goal = data.goal;
+    const link = readLink(String(data.link || '')); if (link) linkOf.set(img, link);
     loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick, done: data.done, before: data.before }); state.dirty = true;
     const r = $('#restored'); r.textContent = 'Restored your last session'; r.style.display = 'inline';
     setTimeout(() => { r.style.display = 'none'; }, 4000);
@@ -2265,16 +2301,77 @@ function renderVersions() {
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
 function recheck(load) { state.rechecked = true; if (state.edit) exitEdit(); setView('why'); load(); } // show the result once the new version is checked
-function loadFile(file, again) {
+function loadFile(file, again, link) {
   if (!file || !file.type.startsWith('image/')) return;
   const url = URL.createObjectURL(file), img = new Image();
-  // their own page after the demo is a new design, not the demo's next version
-  if (curV()?.name.startsWith('Demo:')) { state.els = []; state.versions = []; state.cur = -1; }
-  const load = () => { loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
+  // their own page after the demo is a new design, not the demo's next version. The same goes for a link to a different page
+  const last = state.img && linkOf.get(state.img);
+  if (curV()?.name.startsWith('Demo:') || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
+  const load = () => { if (link) linkOf.set(img, link); loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (link ? shortLink(link) : (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '')).slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
   img.onload = () => (again ? recheck(load) : load());
   img.src = url;
 }
 $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
+
+/* check a link: the website's own server opens the page and sends back a picture */
+const SHOT_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/shot', TALLEST = 2400, linkOf = new WeakMap(); // picture → the page it shows
+const shortLink = u => { const { hostname, pathname } = new URL(u); return (hostname.replace(/^www\./, '') + pathname).replace(/\/$/, ''); };
+const LINK_ERR = {
+  address: "That doesn't look like a website address. Try something like yourwebsite.com.",
+  unreachable: "Couldn't open that page. Check the address, or upload a screenshot instead.",
+  missing: "That page wasn't found. Check the address and try again.",
+  blocked: "That website doesn't let Glance take its picture. Take a screenshot yourself and upload it.",
+  busy: 'Lots of people are checking pages right now. Try again in a minute, or upload a screenshot.',
+  limit: "Glance has used up today's link checks. They start again tomorrow. Uploading a screenshot still works.",
+  unavailable: "Checking links isn't working right now. Upload a screenshot instead.",
+};
+function readLink(text) {
+  text = text.trim(); if (!text) return null;
+  try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : 'https://' + text); return /^https?:$/.test(u.protocol) && /[^.]\.[^.]/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
+}
+async function pageShot(url, say, signal) {
+  const no = code => Object.assign(new Error(code), { code });
+  for (let tries = 0; ; tries++) {
+    let res, d;
+    try { res = await fetch(SHOT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), signal }); d = await res.json(); }
+    catch (e) { if (signal.reason === 'closed') throw e; throw no(signal.aborted ? 'unreachable' : 'unavailable'); }
+    if (d.error === 'busy' && tries < 3) { say('Waiting for another page to finish…'); await new Promise(r => setTimeout(r, (d.wait || 10) * 1000 + Math.random() * 1500)); signal.throwIfAborted(); say('Opening your page…'); continue; }
+    if (!res.ok || !d.result?.screenshot) throw no(LINK_ERR[d.error] ? d.error : 'unavailable');
+    const { status = 200, title = '' } = d.meta || {};
+    if (status === 404 || status === 410) throw no('missing');
+    if ([401, 403, 429, 503].includes(status) || /^(just a moment|attention required|access denied|are you a robot|robot or human|pardon our interruption|security check)/i.test(title.trim())) throw no('blocked');
+    if (status >= 400 || (!d.meta?.finalUrl && !d.result.links?.length)) throw no('unreachable'); // the second is the browser's own error page
+    return fetch('data:image/jpeg;base64,' + d.result.screenshot).then(r => r.blob());
+  }
+}
+// parts hanging off the side are cut, and long pages are cut to their first three screens: the checks are about what people see first, and a taller picture gets too small to read
+async function trimShot(blob) {
+  const img = await openPicture(blob); if (img.height <= TALLEST && img.width <= 1280) return blob;
+  const c = document.createElement('canvas'); c.width = Math.min(1280, img.width); c.height = Math.min(TALLEST, img.height); c.getContext('2d').drawImage(img, 0, 0);
+  return new Promise(r => c.toBlob(r)); // PNG: squeezing it twice as JPEG hides button edges from the check
+}
+let linkJob = null;
+async function checkLink(text, where, btn) {
+  if (linkJob) return;
+  const say = (t, bad) => { const msg = $(where); if (!msg) return; msg.textContent = t; msg.hidden = !t; msg.classList.toggle('bad', !!bad); };
+  const url = readLink(text); if (!url) { say(LINK_ERR.address, true); return; }
+  const stop = linkJob = new AbortController(), before = state.img, limit = setTimeout(() => stop.abort('slow'), 90000);
+  btn.disabled = true; say('Opening your page… this can take up to 20 seconds.');
+  try {
+    const pic = await trimShot(await pageShot(url, say, stop.signal)); if (pendingSave) await pendingSave;
+    // they opened another picture while waiting: keep that one
+    if (!stop.signal.aborted && state.img === before) { say(''); $('#linkDlg').close(); loadFile(pic, !!before && linkOf.get(before) === url, url); }
+    else say('');
+  } catch (e) { say(stop.signal.reason === 'closed' ? '' : LINK_ERR[e.code] || LINK_ERR.unavailable, true); }
+  finally { clearTimeout(limit); btn.disabled = false; linkJob = null; }
+}
+$('#linkForm').addEventListener('submit', e => { e.preventDefault(); checkLink($('#linkForm input').value, '#linkMsg', $('#linkForm button')); });
+$('#linkForm2').addEventListener('submit', e => { e.preventDefault(); checkLink($('#linkForm2 input').value, '#linkMsg2', $('#linkForm2 button')); });
+$('#linkDlg').addEventListener('close', () => linkJob?.abort('closed'));
+$('#linkBtn').addEventListener('click', () => askSave(() => {
+  const old = state.img && linkOf.get(state.img); if (old) $('#linkForm2 input').value = old;
+  $('#linkMsg2').textContent = ''; $('#linkDlg').showModal(); $('#linkForm2 input').select();
+}, 'continue'));
 const drop = $('#stage');
 drop.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
 drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
@@ -2765,11 +2862,12 @@ for (const d of document.querySelectorAll('dialog')) {
 
 /* guided tour, offered when Pro is turned on */
 const FREE_TOUR = [
+  ['#linkBtn', 'Check a link', 'Type your website address and Glance opens the page and takes the picture for you. The page has to be open to everyone, without signing in.'],
   ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
-  ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then add a new screenshot to see your new score and which problems are gone.'],
+  ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
   ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
