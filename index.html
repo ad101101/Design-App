@@ -122,10 +122,13 @@
   .fix.why p { margin: 4px 0 0; } .fix.why.sel { outline: 2px solid var(--intent); }
   .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
   .wbtn .n { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #a86400; color: #fff; font-size: 12px; display: grid; place-items: center; } .fix.bad .wbtn .n { background: #d42c3c; }
+  .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
+  .tryit { display: grid; gap: 8px; } .tryit button { text-align: left; padding: 8px 12px; font-size: 15px; line-height: 1.35; } .tryit span { display: block; font-size: 13px; color: var(--muted); }
   .swap { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .swap span { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); font-weight: 600; } .swap i { font-style: normal; } .swap small { color: var(--muted); }
   .ask { margin: 0 0 10px; padding-left: 18px; } .ask li { margin: 5px 0; }
   .seg.goalseg { display: flex; } .goalseg button { flex: 1; padding: 6px 4px; font-size: 14px; }
-  #pickBtn { width: 100%; margin-top: 8px; font-size: 14px; min-height: 40px; padding: 6px; }
+  .pickrow { display: flex; gap: 8px; margin-top: 8px; } .pickrow button { flex: 1; font-size: 14px; min-height: 40px; padding: 6px; }
   .goals { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); font-weight: 600; } .goals button { font-size: 15px; padding: 8px 14px; }
   #drop .lead { max-width: 520px; font-size: 16px; padding: 0 12px; }
   .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
@@ -324,7 +327,7 @@
     <details class="sec" data-sec="why" open><summary><span>What's stopping people</span><span class="sum" id="sumWhy"></span></summary>
     <p class="hint" id="goalQ2">What should people do on this page?</p>
     <div class="seg goalseg" role="group" aria-labelledby="goalQ2"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
-    <button id="pickBtn" hidden>Choose the button</button>
+    <div class="pickrow"><button id="pickBtn" hidden>Choose the button</button><button id="unpickBtn" title="Glance finds the button by itself again" hidden>✕ Remove my box</button></div>
     <div id="why"></div>
     </details>
 
@@ -1291,14 +1294,14 @@ function improvePage(s, D) {
       const bg = calm(...t.bg), was = calm(...t.fg), to = ratio(was, bg) >= 4.6 ? was : ratio([31, 41, 55], bg) >= 4.6 ? [31, 41, 55] : [255, 255, 255];
       calmed.add(t); words(t, t.bg, bg, to);
     }
-    did.push('Calmed the part that stole attention');
+    did.push({ t: 'Calmed the part that stole attention', boxes: [b] });
   }
-  let dark = 0;
+  let dark = 0; const spots = [];
   for (const q of D.groups) {
     const to = passing(q.t.fg, q.t.bg, q.need + 0.4); if (!to) continue;
-    for (const t of q.ls) if (!calmed.has(t)) { words(t, t.bg, t.bg, to); dark++; }
+    for (const t of q.ls) if (!calmed.has(t)) { words(t, t.bg, t.bg, to); dark++; spots.push(boxOf(s, t)); }
   }
-  if (dark) did.push(dark === 1 ? 'Made faint text easier to read' : `Made ${dark} faint lines of text easier to read`);
+  if (dark) did.push({ t: dark === 1 ? 'Made faint text easier to read' : `Made ${dark} faint lines of text easier to read`, boxes: spots });
   const restyle = (p, r, fill, fg, k, line) => {
     // redraw a button at `r`: new color, same words, `line` for an outline
     const t = p.line, ph = p.y1 - p.y0 + 1;
@@ -1321,9 +1324,9 @@ function improvePage(s, D) {
   };
   const riv = D.issues.find(i => i.id === 'rivals');
   if (riv) {
-    let n = 0;
-    for (const p of riv.pills) { const c = passing(p.fill, p.out, 4.6); if (!c) continue; restyle(p, { x: p.x0, y: p.y0, w: p.x1 - p.x0 + 1, h: p.y1 - p.y0 + 1 }, p.out, c, 1, c); n++; }
-    if (n) did.push(n === 1 ? 'Turned the other button into an outline' : `Turned ${n} other buttons into outlines`);
+    let n = 0; const outs = [];
+    for (const p of riv.pills) { const c = passing(p.fill, p.out, 4.6); if (!c) continue; restyle(p, { x: p.x0, y: p.y0, w: p.x1 - p.x0 + 1, h: p.y1 - p.y0 + 1 }, p.out, c, 1, c); n++; outs.push(boxOf(s, p)); }
+    if (n) did.push({ t: n === 1 ? 'Turned the other button into an outline' : `Turned ${n} other buttons into outlines`, boxes: outs });
   }
   const p = D.button;
   if (p && ['quiet', 'label', 'small', 'rivals', 'loud'].some(has)) {
@@ -1352,9 +1355,9 @@ function improvePage(s, D) {
     }
     if (!r) { k = 1; r = { x: p.x0, y: p.y0, w: pw, h: ph }; }
     restyle(p, r, fill, fg, k);
-    if (hex(fill) !== hex(p.fill)) did.push(`Gave the button a color that stands out (${hex(fill)})`); else if (hex(fg) !== hex(t.fg)) did.push('Made the words on the button easier to read');
-    if (k > 1.02) did.push('Made the button bigger');
     box = { x: r.x / s.w, y: r.y / s.h, w: r.w / s.w, h: r.h / s.h };
+    if (hex(fill) !== hex(p.fill)) did.push({ t: `Gave the button a color that stands out (${hex(fill)})`, boxes: [box] }); else if (hex(fg) !== hex(t.fg)) did.push({ t: 'Made the words on the button easier to read', boxes: [box] });
+    if (k > 1.02) did.push({ t: 'Made the button bigger', boxes: [box] });
   }
   return { canvas: c, box, did };
 }
@@ -1509,18 +1512,30 @@ const ASK = {
   contact: ['Does the page say what you do, where, and for whom?', 'Do people know how fast you reply?', 'Can they choose how to reach you: phone, email or a short form?', 'Is there proof of your work, like photos or reviews?'],
   book: ['Can people see the price and free times before they start?', 'Is it clear how to cancel or change a booking?', 'Can they finish in a few taps, without an account?', 'Are there reviews or photos near the button?'],
 };
-function whyBox(v) { return v.pick || (v.els || []).find(e => roleOf(e.label || '') === 'button') || null; }
+function whyBox(v) {
+  // the button the person chose, or a box named as a button if there are words in it
+  return v.pick || (v.els || []).find(e => roleOf(e.label || '') === 'button' && v.scan.lines.some(t => within(boxOf(v.scan, t), e))) || null;
+}
+function setPick(b) {
+  const v = curV(); state.undo.push(JSON.stringify({ cur: state.cur, pick: v.pick || null })); if (state.undo.length > 60) state.undo.shift();
+  v.pick = b; state.picking = false; $('#undoBtn').disabled = false; queueWhy(); save();
+}
 function whyFold(s, v) { const ar = s.h / s.w; return s.phone ? (ar >= 2.4 ? 1.8 / ar : null) : (v === state.versions[state.cur] ? state.fold : foldFor(v.img)); }
+// web pages have words on them: a few lines, or at least a button with a label
+const isPage = s => s.lines.length >= 3 || s.pills.length > 0;
 function runWhy(v) {
   // reads the page once per picture, then works out the problems for the chosen goal
   if (!v.scan) v.scan = scanPage(v.img);
-  const s = v.scan; state.lumFor = v.lum;
+  const s = v.scan; v.better = null; v.issue = -1;
+  if (!v.force && !isPage(s)) { v.why = { notPage: true, issues: [], score: null, box: null }; return; }
+  state.lumFor = v.lum;
   v.why = diagnose(s, v.sal, v.gaze, state.goal, whyBox(v), whyFold(s, v));
-  state.lumFor = null; v.better = null; v.issue = -1;
+  state.lumFor = null;
 }
 function improved(v) {
   if (!v.scan) runWhy(v); // the picture was just edited
   if (v.better) return v.better;
+  if (v.why.notPage) return v.better = { canvas: v.scan.cv, did: [], score: null, left: [] };
   const b = improvePage(v.scan, v.why), c = b.canvas;
   if (!b.did.length) return v.better = { ...b, score: v.why.score, left: v.why.issues };
   // the "after" score comes from running the same check again on the new picture
@@ -1541,12 +1556,21 @@ function renderWhy() {
   const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why');
   document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
   $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
+  $('#unpickBtn').hidden = !v || !v.pick || !!W?.notPage;
   if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
   if (!W) { box.innerHTML = '<p class="hint" role="status">Checking your page…</p>'; return; }
+  if (W.notPage) {
+    $('#pickBtn').hidden = true;
+    box.innerHTML = `<div class="fix" style="margin-top:10px"><b>This doesn't look like a web page</b>I couldn't find text or buttons in this picture, so there's nothing to check for sign-ups or sales, and no improved version to show.</div>
+      <h4>What works on any picture</h4><div class="tryit"><button data-go="heat"><b>Heatmap</b><span>What pulls the eye</span></button><button data-go="gaze"><b>Gaze path</b><span>Where people look first, second and third</span></button>
+      <button data-go="auto"><b>Auto-find elements</b><span>Box the main parts and rank them</span></button><button data-go="edit"><b>Add to picture</b><span>Put text, buttons and shapes on it</span></button></div>
+      <p class="hint" style="margin-top:12px">Want the page check? Add a screenshot of a website or app.</p><button data-go="force" style="width:100%">It is a web page, check it anyway</button>`;
+    return;
+  }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
   const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
   box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
-    ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'Changed in the preview' : 'Nothing to change automatically'}</b>${b.did.length ? `<ul>${b.did.map(t => `<li>${t}</li>`).join('')}</ul>` : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
+    ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
@@ -1555,6 +1579,13 @@ function renderWhy() {
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
 }
 $('#why').addEventListener('click', e => {
+  const go = e.target.closest('[data-go]')?.dataset.go;
+  if (go) {
+    if (go === 'auto') { openSecOf($('#elList')); runAutoFind(); } else if (go === 'edit') enterEdit(); else if (go === 'force') { curV().force = true; queueWhy(); } else setView(go);
+    if (innerWidth <= 900 && go !== 'force') $('#stage').scrollIntoView({ block: 'start' });
+    return;
+  }
+  if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
   if (e.target.closest('#backBtn')) { setView('why'); show(); return; }
@@ -1568,14 +1599,23 @@ document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click'
   state.goal = b.dataset.goal; for (const v of state.versions) if (v.scan) runWhy(v);
   render(); renderWhy(); renderVersions(); save(); secSummaries();
 }));
+$('#unpickBtn').addEventListener('click', () => setPick(null));
 $('#closeBetter').addEventListener('click', () => setView('why'));
 $('#pickBtn').addEventListener('click', () => { state.picking = !state.picking; if (state.view !== 'why') setView('why'); renderWhy(); if (state.picking && innerWidth <= 900) $('#stage').scrollIntoView({ block: 'center' }); });
 function drawWhy(c, L, v) {
   if (!v || !v.why) return;
   const { dpr } = L, W = v.why, pin = [];
+  if (c === ctx && v === curV()) state.unpickAt = null;
+  if (W.notPage) return;
   if (W.box) {
     const b = W.box; c.setLineDash([6 * dpr, 4 * dpr]); c.lineWidth = 2 * dpr; c.strokeStyle = '#4f8cff';
     c.strokeRect(L.x + b.x * L.w - 5 * dpr, L.y + b.y * L.h - 5 * dpr, b.w * L.w + 10 * dpr, b.h * L.h + 10 * dpr); c.setLineDash([]);
+    // the box they chose has a tag with a ✕ that removes it
+    const mine = !!v.pick, t = mine ? 'Your button   ✕' : 'Main button', th = (mine ? 24 : 17) * dpr;
+    c.font = `700 ${(mine ? 13 : 11) * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+    const tw = c.measureText(t).width + 12 * dpr, x = Math.min(L.x + b.x * L.w - 5 * dpr, L.x + L.w - tw), y = Math.min(L.y + (b.y + b.h) * L.h + 6 * dpr, L.y + L.h - th);
+    c.fillStyle = '#1d4ed8'; c.fillRect(x, y, tw, th); c.fillStyle = '#fff'; c.fillText(t, x + 6 * dpr, y + th / 2 + 0.5 * dpr);
+    if (mine && c === ctx && v === curV()) state.unpickAt = { x: x + tw - 26 * dpr, y, w: 26 * dpr, h: th };
   }
   W.issues.forEach((o, i) => {
     const on = v.issue === i; if (v.issue >= 0 && !on) return;
@@ -1585,26 +1625,43 @@ function drawWhy(c, L, v) {
       c.fillStyle = col + '1c'; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); if (!k) pin.push([x, y, String(i + 1), col]);
     });
   });
+  drawPins(c, L, pin);
+}
+function drawPins(c, L, pin) {
   // numbers last; step sideways when two problems sit on the same spot
-  const used = [];
+  const { dpr } = L, used = [];
   for (const [x0, y0, t, col] of pin) {
     let x = Math.max(L.x, x0 - 11 * dpr); const y = Math.max(L.y, y0 - 15 * dpr);
     while (used.some(u => Math.abs(u[0] - x) < 23 * dpr && Math.abs(u[1] - y) < 20 * dpr)) x += 24 * dpr;
     used.push([x, y]); badge(c, x, y, t, col, dpr);
   }
 }
+function drawDid(c, L, did) {
+  // the same numbers as the "What changed" list
+  const { dpr } = L, pin = []; c.setLineDash([]); c.lineWidth = 2 * dpr; c.strokeStyle = '#0b7a4b';
+  did.forEach((d, i) => d.boxes.forEach((b, k) => {
+    const x = L.x + b.x * L.w - 3 * dpr, y = L.y + b.y * L.h - 3 * dpr;
+    c.strokeRect(x, y, b.w * L.w + 6 * dpr, b.h * L.h + 6 * dpr); if (!k) pin.push([x, y, String(i + 1), '#0b7a4b']);
+  }));
+  drawPins(c, L, pin);
+}
 function drawBetter() {
   // the page and its improved copy, next to each other when there's room
   const v = curV(); if (!v || !v.why) return false;
   const b = improved(v), dpr = window.devicePixelRatio || 1, wide = canvas.width / dpr > 620, half = canvas.width / 2, top = 34 * dpr, ink = getComputedStyle(document.body).color;
+  if (!b.did.length) {
+    // two identical pictures would only confuse, so show one and say why
+    const O = fit(b.canvas, 0, canvas.width, top, dpr); ctx.drawImage(b.canvas, O.x, O.y, O.w, O.h);
+    caption(v.why.notPage ? 'Not a web page' : 'Nothing was changed', 0, canvas.width, dpr, ink); return true;
+  }
   const R = fit(b.canvas, wide ? half : 0, wide ? half : canvas.width, top, dpr);
-  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); }
-  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); caption(`Improved preview · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
+  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); if (!state.noMarks) drawDid(ctx, A, b.did); }
+  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); if (!state.noMarks) drawDid(ctx, R, b.did); caption(`Improved preview · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
   if (wide) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
   return true;
 }
 function whyText() {
-  const v = curV(), W = v && v.why; if (!W) return '';
+  const v = curV(), W = v && v.why; if (!W || W.notPage) return '';
   return [`Glance page check: ${W.score}/100 (goal: ${GOALS[state.goal].tab.toLowerCase()})`, '', ...W.issues.flatMap((o, i) => [`${i + 1}. ${o.title}`, `   ${o.why}`, `   Fix: ${o.fix.join(' ')}`]), ...(W.issues.length ? [] : ['No problems found.'])].join('\n').replace(/[“”]/g, '"');
 }
 
@@ -1677,7 +1734,7 @@ function renderResults() {
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
 function secSummaries() {
-  const W = curV()?.why; $('#sumWhy').textContent = W ? `Score ${W.score}` : '';
+  const W = curV()?.why; $('#sumWhy').textContent = W ? (W.notPage ? 'Not a web page' : `Score ${W.score}`) : '';
   const n = state.els.length, A = state.analysis;
   $('#sumMark').textContent = n ? `${n} element${n > 1 ? 's' : ''}` : '';
   $('#sumReads').textContent = A && A.score !== null ? `Score ${A.score}` : '';
@@ -1727,7 +1784,11 @@ function restore() {
   img.src = data.img;
 }
 function snap() { state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
-function undo() { if (state.edit && state.lundo.length) { const v = curV(); v.layers = JSON.parse(state.lundo.pop()); state.lsel = -1; syncLayerEls(); refreshLayers(true); edBar(); return; } if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
+function undo() { if (state.edit && state.lundo.length) { const v = curV(); v.layers = JSON.parse(state.lundo.pop()); state.lsel = -1; syncLayerEls(); refreshLayers(true); edBar(); return; } if (!state.undo.length) return;
+  const u = JSON.parse(state.undo.pop());
+  if (Array.isArray(u)) { state.els = u; state.sel = -1; update(); return; }
+  const v = state.versions[u.cur]; if (v) v.pick = u.pick; update(); if (v && v === curV()) queueWhy(); // a chosen button
+}
 $('#undoBtn').addEventListener('click', undo);
 $('#compareBtn').addEventListener('click', () => { state.compare = !state.compare; render(); });
 
@@ -1812,6 +1873,11 @@ function handleAt(p, ev) {
     if (Math.abs(p.x - hx) <= tx && Math.abs(p.y - hy) <= ty) return k;
   return null;
 }
+function overUnpick(ev) {
+  const u = state.unpickAt; if (!u || state.view !== 'why') return false;
+  const q = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1, m = (ev.pointerType === 'touch' ? 12 : 3) * d, x = (ev.clientX - q.left) * d, y = (ev.clientY - q.top) * d;
+  return x >= u.x - m && x <= u.x + u.w + m && y >= u.y - m && y <= u.y + u.h + m;
+}
 canvas.addEventListener('pointerdown', ev => {
   if (!state.img) return;
   canvas.setPointerCapture(ev.pointerId);
@@ -1819,7 +1885,8 @@ canvas.addEventListener('pointerdown', ev => {
   if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
   if (state.view === 'better') return;
   const p = toNorm(ev);
-  if (state.view === 'why') { state.drag = { mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) }; return; }
+  if (state.view === 'why' && overUnpick(ev)) { setPick(null); return; }
+  if (state.view === 'why') { state.drag = { off: p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1, mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) }; return; }
   const hnd = handleAt(p, ev), i = hit(p);
   if (!hnd && nearFold(p, ev)) { state.drag = { mode: 'fold' }; return; }
   if (hnd) {
@@ -1839,7 +1906,7 @@ canvas.addEventListener('pointermove', ev => {
   if (d && d.mode === 'pan') { state.pan = { x: d.pan.x + ev.clientX - d.sx, y: d.pan.y + ev.clientY - d.sy }; render(); return; }
   if (state.edit && (!d || d.mode[0] === 'l')) { editMove(p, ev); return; }
   if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); queueWhy(200); return; }
-  if (!d && (state.view === 'why' || state.view === 'better')) { canvas.style.cursor = state.view === 'why' ? 'crosshair' : 'default'; return; }
+  if (!d && (state.view === 'why' || state.view === 'better')) { canvas.style.cursor = overUnpick(ev) ? 'pointer' : state.view === 'why' ? 'crosshair' : 'default'; return; }
   if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
     const e = state.els[d.i], x = clamp01(p.x), y = clamp01(p.y), min = 0.01;
@@ -1864,10 +1931,11 @@ canvas.addEventListener('pointerup', () => {
       if (state.picking) {
         // a box, or a tap on something that looks like a button
         const tap = v.scan && v.scan.pills.map(q => boxOf(v.scan, q)).find(at), b = w > 0.01 && h > 0.004 ? { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h } : tap;
-        if (b) { v.pick = b; state.picking = false; queueWhy(); save(); }
+        if (b) setPick(b);
         render(); renderWhy(); return;
       }
       if (!big) {
+        if (d.off && v.pick) { setPick(null); return; } // a click on the empty space around the picture
         // tap a marked spot to read about it
         const i = v.why ? v.why.issues.findIndex(o => o.boxes.some(at)) : -1;
         v.issue = i === v.issue ? -1 : i; render(); renderWhy();
@@ -1905,6 +1973,7 @@ document.addEventListener('keydown', ev => {
   if (ev.target.tagName === 'INPUT') return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); return; }
   if (state.edit && (ev.key === 'Delete' || ev.key === 'Backspace') && state.lsel >= 0) { delLayer(); return; }
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.view === 'why' && !state.edit && curV()?.pick) { setPick(null); return; }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { snap(); state.els.splice(state.sel, 1); state.sel = -1; update(); }
 });
 
@@ -1958,7 +2027,7 @@ function loadFile(file) {
   img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); URL.revokeObjectURL(url); };
   img.src = url;
 }
-$('#file').addEventListener('change', e => loadFile(e.target.files[0]));
+$('#file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; }); // cleared, so the same picture can be picked again
 const drop = $('#stage');
 drop.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
 drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
@@ -2429,7 +2498,7 @@ $('#reportBtn').addEventListener('click', () => {
   $('#reportDlg').showModal();
 });
 function reportHtml(by, name) {
-  const A = state.analysis, scored = A && A.score !== null, W = curV().why;
+  const A = state.analysis, scored = A && A.score !== null, W = curV().why?.notPage ? null : curV().why;
   const pic = view => viewCanvas(view).toDataURL('image/jpeg', 0.88);
   const names = idx => idx.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('');
   const fixes = scored ? reportFixes() : [];
