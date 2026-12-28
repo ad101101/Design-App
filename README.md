@@ -118,8 +118,12 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Change the page itself**: move, remove or blur a part of your screenshot. The gap is filled with the color around it, so it works best on plain backgrounds
 - **Move things like in a design app**: drag, resize, turn and flip. Things snap to the middle, the edges and each other. Pick several at once to line them up, space them evenly or group them
 - **Layers**: see everything you added, change what's in front, and hide or lock things
+- **Tools for designers**: pick any color from the page, check contrast and get the closest color that passes, build matching palettes, show a column or square grid that things snap to, measure in pixels, crop, plan text sizes that go together, and copy colors and sizes as CSS
+- **QR codes** made on your device, and **Remove a plain background** for your pictures
+- **Blank pages**: **File → New blank page** starts from an empty web page, post, story, slide, poster or your own size
+- **Frames and downloads**: put the design in a browser, phone or tablet frame, or download it as PNG, JPG or WebP at up to 3x size, with or without the page behind
 - **Copy style**, duplicate, copy and paste, undo and redo
-- **Shortcuts**: **P** pen, **H** highlighter, **E** eraser, **R** box, **C** circle, **L** line, **A** arrow, **S** star, **Y** triangle, **T** text, **B** button, **M** move a part of the page, **V** stop. The full list is under **Help → Shortcuts**
+- **Shortcuts**: **P** pen, **H** highlighter, **E** eraser, **R** box, **C** circle, **L** line, **A** arrow, **S** star, **Y** triangle, **T** text, **B** button, **M** move a part of the page, **I** pick a color, **K** measure, **G** grid, **X** crop, **V** stop. The full list is under **Help → Shortcuts**
 - **Still editable later**: what you added comes back when you reload or open a saved design. If a design is too big for your browser's storage, it comes back as one flat picture. **Save this design** has more room
 - **Save picture** downloads the clean design, without boxes or heatmap
 
