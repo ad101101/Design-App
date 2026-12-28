@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- "Don't count my visits" (Help menu). Cloudflare adds its visit counter to the page by itself, so in browsers where the switch is on this only lets the site's own scripts run. A script from any other site must be added to the list here too. -->
+<script>try { if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Privacy Policy · Glance</title>
 <meta name="description" content="What Glance collects, what stays on your device, and who else is involved.">
 <meta name="color-scheme" content="dark light">
@@ -54,7 +56,7 @@
   <h2>Your choices and rights</h2>
   <ul>
     <li>Delete what Glance saved in your browser at any time. The <a href="/cookies">Cookie Policy</a> shows how.</li>
-    <li>Block <code>static.cloudflareinsights.com</code> with a content blocker to opt out of visit statistics. Glance still works.</li>
+    <li>To opt out of visit statistics, open Glance's <b>Help</b> menu and turn on <b>Don't count my visits</b>. It works in that browser from the next page you open. You can also block <code>static.cloudflareinsights.com</code> with a content blocker. Glance still works either way.</li>
     <li>Depending on where you live, you may have the right to see, correct, delete or get a copy of your personal information, to object to how it is used, and to complain to your local privacy authority. Email <a href="mailto:apikeys434@gmail.com">apikeys434@gmail.com</a> to use these rights.</li>
   </ul>
 
