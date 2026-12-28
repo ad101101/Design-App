@@ -37,7 +37,7 @@ export async function onRequestPost({ request, env }) {
       url,
       formats: ['screenshot', 'links'], // it wants at least two, and links are the smallest
       viewport: { width: 1280, height: 800 },
-      screenshotOptions: { type: 'jpeg', quality: 85, fullPage: true },
+      screenshotOptions: { type: 'jpeg', quality: 92, fullPage: true },
       gotoOptions: { waitUntil: 'load', timeout: 15000 },
       bestAttempt: true, // a slow page still gives a picture
       scrollPage: true, // loads pictures further down

@@ -1334,6 +1334,13 @@ function findButton(s, sal) {
   for (const p of best ? s.pills : []) if (p.x0 < best.x0 && Math.abs(p.y0 - best.y0) < 6 * s.px && Math.abs(p.y1 - best.y1) < 6 * s.px && pull(p) > pull(best) * 0.8) best = p;
   return best;
 }
+// Small print inside a picture of an app isn't text people have to read on the page. It gives itself away: several
+// unreadably small lines close together, on a page that also has normal text
+function inPictures(s) {
+  const specks = s.lines.filter(t => t.size < 8.5), near = 160 * s.px, mid = t => [(t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2];
+  const hits = new Set(s.lines.filter(t => { const [x, y] = mid(t); return t.size < 20 && specks.filter(q => { const [u, v] = mid(q); return q !== t && Math.abs(u - x) < near && Math.abs(v - y) < near; }).length >= 4; }));
+  return s.lines.filter(t => !hits.has(t) && t.size >= 12).length >= 5 ? hits : new Set();
+}
 function diagnose(s, sal, gaze, goal, picked, fold) {
   // → { issues: [{ id, cost, title, why, fix, boxes, swaps }], score, button, box }
   const G = GOALS[goal], out = [], add = o => out.push(o), css = v => Math.round(v / s.px);
@@ -1344,7 +1351,8 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   if (button) box = boxOf(s, button);
   const inBtn = t => box && within(tb.get(t), box);
   const label = button ? button.line : s.lines.filter(inBtn).sort((a, b) => b.size - a.size)[0];
-  const above = s.lines.filter(t => !fold || tb.get(t).y < fold), body = above.filter(t => !inBtn(t));
+  const pics = inPictures(s), read = s.lines.filter(t => !pics.has(t));
+  const above = read.filter(t => !fold || tb.get(t).y < fold), body = above.filter(t => !inBtn(t));
   const head = body.filter(t => t.size < 160 && t.n > 2).sort((a, b) => b.size - a.size)[0], hb = head && tb.get(head);
   // a headline is large, and clearly larger than the ordinary text around it
   const rest = head ? body.map(t => t.size).filter(v => v < head.size * 0.72).sort((a, b) => a - b) : [];
@@ -1387,7 +1395,7 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
     fix: [`Add one short headline that says what people get. Make it ${s.phone ? '28 to 36' : '40 to 60'} pixels tall.`], boxes: hb ? [hb] : [] });
   // faint text, one entry per color pair
   const groups = [];
-  for (const t of s.lines) {
+  for (const t of read) {
     const need = t.size >= 24 ? 3 : 4.5; if (t === label || t.ratio >= need - 0.05) continue;
     const q = groups.find(q => q.need === need && cdist(q.t.fg, t.fg) < 16 && cdist(q.t.bg, t.bg) < 8);
     if (!q) groups.push({ t, need, ls: [t] }); else { q.ls.push(t); if (t.ratio > q.t.ratio) q.t = t; }
@@ -1401,7 +1409,7 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
       fix: top.length === 1 ? top[0].fix : ['Use clearer colors: ' + top.map(q => q.swap ? (q.swap.fg0 !== q.swap.fg1 ? `${q.swap.fg0} to ${q.swap.fg1}` : `${q.swap.bg0} to ${q.swap.bg1} behind the text`) : null).filter(Boolean).join(', ') + '.'],
       swaps: top.map(q => q.swap).filter(Boolean), boxes: groups.flatMap(q => q.ls.map(t => tb.get(t))) });
   }
-  const tiny = s.lines.filter(t => t.size < 11.5);
+  const tiny = read.filter(t => t.size < 11.5);
   if (tiny.length > 1) add({ id: 'tiny', cost: tiny.length > 5 ? 8 : 5, title: `Some text is very small`, why: `${tiny.length} lines are about ${Math.round(Math.min(...tiny.map(t => t.size)))} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`], boxes: tiny.map(t => tb.get(t)) });
   const many = s.phone ? 22 : 38;
   if (above.length > many) add({ id: 'much', cost: 8, title: `There's a lot to read before people can act`, why: `The first screen has about ${above.length} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`], boxes: [] });
@@ -2220,7 +2228,7 @@ async function pageShot(url, say, signal) {
     const { status = 200, title = '' } = d.meta || {};
     if (status === 404 || status === 410) throw no('missing');
     if ([401, 403, 429, 503].includes(status) || /^(just a moment|attention required|access denied|are you a robot|robot or human|pardon our interruption|security check)/i.test(title.trim())) throw no('blocked');
-    if (status >= 400) throw no('unreachable');
+    if (status >= 400 || (!d.meta?.finalUrl && !d.result.links?.length)) throw no('unreachable'); // the second is the browser's own error page
     return fetch('data:image/jpeg;base64,' + d.result.screenshot).then(r => r.blob());
   }
 }
@@ -2228,7 +2236,7 @@ async function pageShot(url, say, signal) {
 async function trimShot(blob) {
   const img = await openPicture(blob); if (img.height <= TALLEST) return blob;
   const c = document.createElement('canvas'); c.width = img.width; c.height = TALLEST; c.getContext('2d').drawImage(img, 0, 0);
-  return new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+  return new Promise(r => c.toBlob(r)); // PNG: squeezing it twice as JPEG hides button edges from the check
 }
 let linkJob = null;
 async function checkLink(form, msg) {
