@@ -48,15 +48,43 @@
   .textsize span { min-width: 3.2em; text-align: center; }
   #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; }
-  .editbar { background: color-mix(in srgb, var(--accent, #7c5cff) 7%, transparent); }
-  .editbar[hidden] { display: none; }
-  .editbar input[type=text] { width: 190px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
-  .editbar .clr { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
-  .editbar input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
-  .editbar input:disabled, .editbar button:disabled { opacity: .45; cursor: default; }
-  .editbar .sw { display: inline-flex; gap: 3px; }
-  .editbar .sw button { width: 22px; height: 22px; min-width: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(128,128,128,.5); }
+  /* always one row, so the page doesn't jump when something is picked */
+  .editbar { flex-wrap: nowrap; height: 58px; padding: 8px 10px; gap: 5px; overflow-x: auto; scrollbar-width: thin; background: color-mix(in srgb, var(--accent, #7c5cff) 7%, transparent); }
+  .editbar[hidden], #edSide[hidden] { display: none; }
+  .editbar > * { flex: none; }
+  .editbar button { padding: 6px 10px; min-height: 40px; font-size: 14px; }
+  .editbar select { min-height: 40px; font-size: 14px; width: 104px; }
+  .editbar input[type=number] { width: 58px; height: 40px; padding: 4px; text-align: center; border: 1px solid var(--line); background: var(--panel2); color: inherit; font: inherit; border-radius: 0; margin-left: -1px; }
+  .editbar .hint { margin: 0; }
+  #edMain { display: flex; gap: 6px; margin-left: auto; } #edMain[hidden] { display: none; } #edMain button { padding: 9px 12px; font-size: 15px; white-space: nowrap; }
+  #edMain svg, .editbar svg { width: 19px; height: 19px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .editbar .dot { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6); vertical-align: -3px; }
   #editBtn.on { outline: 2px solid var(--accent, #7c5cff); }
+  #work { flex: 1; display: flex; min-height: 0; min-width: 0; }
+  #edSide { flex: none; display: flex; width: 318px; border-right: 1px solid var(--line); background: var(--panel); min-height: 0; }
+  #edRail { flex: none; width: 78px; padding: 6px; overflow-y: auto; border-right: 1px solid var(--line); }
+  #edRail button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 56px; margin-bottom: 4px; padding: 5px 2px; border-color: transparent; background: transparent; font-size: 12px; line-height: 1.2; }
+  #edRail button:hover { background: var(--panel2); } #edRail button.on { background: var(--on); border-color: var(--intent); }
+  #edRail button.gold { background: linear-gradient(180deg, #ffe27a, #f5b921); } #edRail .lock { width: 18px; height: 18px; margin: 0; font-size: 10px; }
+  #edRail svg, .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #edPanel { flex: 1; min-width: 0; overflow-y: auto; padding: 12px; }
+  #edPanel h3 { margin: 16px 0 8px; font-size: 14px; } #edPanel h3:first-child { margin-top: 0; }
+  #edPanel button, #edPanel .btn { min-height: 40px; padding: 7px 10px; font-size: 14px; }
+  #edPanel .full { display: block; width: 100%; margin-bottom: 6px; text-align: center; }
+  #edPanel .gapped { margin-top: 6px; }
+  #edPanel .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } #edPanel .tiles.two { grid-template-columns: 1fr 1fr; } #edPanel .tiles.three { grid-template-columns: repeat(3, 1fr); }
+  #edPanel .tiles button { padding: 4px; min-width: 0; min-height: 44px; } #edPanel .tiles canvas { display: block; width: 100%; border-radius: 6px; }
+  #edPanel .tiles button { position: relative; } #edPanel .tiles button > kbd { position: absolute; right: 4px; top: 2px; margin: 0; }
+  #edPanel .tiles.words canvas { background: #fff; }
+  #edPanel .cols8 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  #edPanel .cols8 button { width: 100%; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(128,128,128,.55); } #edPanel .cols8 button.on { outline: 3px solid var(--intent); outline-offset: 1px; }
+  #edPanel label.rng { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 10px 0; font-size: 13px; } #edPanel label.rng input { grid-column: 1 / -1; width: 100%; margin: 0; height: 24px; accent-color: var(--intent); } #edPanel label.rng output { color: var(--muted); }
+  #edPanel input[type=color] { width: 100%; height: 40px; padding: 2px; border: 1px solid var(--line); border-radius: 8px; background: none; cursor: pointer; }
+  #edPanel .lay { display: flex; align-items: center; gap: 4px; padding: 3px; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); } #edPanel .lay.on { border-color: var(--intent); background: var(--on); }
+  #edPanel .lay { gap: 0; } #edPanel .lay button { padding: 0; min-width: 25px; min-height: 36px; border-color: transparent; background: transparent; } #edPanel .lay .nm { flex: 1; min-width: 0; padding: 0 6px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #edPanel .lay.off .nm { opacity: .5; } #edPanel .lay svg { width: 18px; height: 18px; display: block; margin: auto; }
+  #edRail kbd, #edPanel kbd { font: 600 11px system-ui, sans-serif; opacity: .65; margin-left: 6px; }
+  #edType { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: #7c5cff; resize: none; overflow: hidden; transform-origin: center; }
+  #edType::selection { background: rgba(124,92,255,.35); color: transparent; }
   .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
   button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
     padding: 10px 16px; min-height: 46px; font: inherit; font-size: 16px; line-height: 1.5; cursor: pointer; }
@@ -264,6 +292,9 @@
     main { grid-template-columns: minmax(0, 1fr); flex: none; }
     main > *, #stageWrap > * { min-width: 0; }
     #stageWrap { height: auto; }
+    #work { flex-direction: column; flex: none; } #edSide { order: 2; width: auto; flex-direction: column; border-right: none; border-top: 1px solid var(--line); }
+    #edRail { width: auto; display: flex; overflow-x: auto; scrollbar-width: none; border-right: none; border-bottom: 1px solid var(--line); } #edRail button { flex: none; width: 74px; margin: 0 4px 0 0; }
+    #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 40px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; margin: 12px; padding: 24px 8px; } #stage:not(.has-img) #canvas { display: none; }
     .goals button { padding: 8px 9px; }
@@ -308,7 +339,7 @@
       <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit ▾</button>
         <div class="mlist" role="menu" aria-label="Edit">
           <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
-          <button id="editBtn" role="menuitem" title="Add text, buttons and shapes on top of your design">✏️ Add to picture</button>
+          <button id="editBtn" role="menuitem" title="Edit your design: text, shapes, icons, pictures, paint, and moving parts of the page">✏️ Add to picture</button>
           <button id="autoBtn" role="menuitem" title="Find the main elements for you">Auto-find elements</button>
         </div>
       </div>
@@ -336,6 +367,11 @@
           <button id="helpBtn" role="menuitem" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts<small>?</small></button>
         </div>
       </div>
+      <div id="edMain" hidden>
+        <div class="seg" role="group" aria-label="Undo and redo"><button id="edUndo" title="Undo (Ctrl/⌘+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button><button id="edRedo" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4"/></svg></button></div>
+        <button id="edSave" class="primary" title="Download your design with your changes, without boxes or heatmap">Save picture</button>
+        <button id="edDone">Done</button>
+      </div>
     </div>
     <div class="toolbar viewbar">
       <div class="seg" role="group" aria-label="View">
@@ -360,26 +396,12 @@
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
       </div>
     </div>
-    <div class="toolbar editbar" id="editBar" hidden>
-      <div class="seg" role="group" aria-label="Add">
-        <button data-add="text" title="Add a line of text">+ Text</button>
-        <button data-add="button" title="Add a button">+ Button</button>
-        <button data-add="rect" title="Add a rectangle">+ Box</button>
-        <button data-add="ellipse" title="Add a circle">+ Circle</button>
-        <button id="edLogo" class="gold" title="Add your logo from My brand">+ Logo<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-        <button id="edBlocks" class="gold" title="Add a ready-made block, like a review or a price box">+ Blocks<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-      </div>
-      <span class="sep"></span>
-      <input id="edText" type="text" maxlength="80" placeholder="Pick text or a button to type" aria-label="Text" disabled>
-      <button id="edBold" title="Bold" aria-label="Bold" disabled><b>B</b></button>
-      <label class="clr" title="Fill color">Fill <input type="color" id="edFill" disabled></label>
-      <label class="clr" title="Text color">Text <input type="color" id="edInk" disabled></label>
-      <span id="edSw" class="sw" aria-label="Colors from your design"></span>
-      <button id="edUp" title="Bring to front" disabled>Front</button>
-      <button id="edDel" title="Delete (Delete key)" disabled>Delete</button>
-      <span class="sep"></span>
-      <button id="edSave" class="primary" title="Download your design with the things you added, without boxes or heatmap">Save picture</button>
-      <button id="edDone">Done</button>
+    <div class="toolbar editbar" id="editBar" role="group" aria-label="Tools for what you picked" hidden></div>
+    <div id="work">
+    <div id="edSide" hidden>
+      <div id="edRail" role="group" aria-label="Things to add"></div>
+      <div id="edPanel"></div>
+      <input type="file" id="edFile" accept="image/*" multiple>
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
@@ -398,6 +420,7 @@
           <li><span><b>Fix</b> your page, check it again, and watch the score</span></li>
         </ol>
       </div>
+    </div>
     </div>
   </section>
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
@@ -597,6 +620,20 @@
       <tr><td><kbd>Delete</kbd></td><td>Remove the selected box</td></tr>
       <tr><td><kbd>Shift</kbd> + drag</td><td>Draw a new box on top of another one</td></tr>
       <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Boxes, Heatmap, Gaze path, Squint…)</td></tr>
+      <tr><td colspan="2" style="padding-top:12px"><b>While editing (Add to picture)</b></td></tr>
+      <tr><td><kbd>P</kbd> <kbd>H</kbd> <kbd>E</kbd></td><td>Paint: pen, highlighter, eraser</td></tr>
+      <tr><td><kbd>[</kbd> <kbd>]</kbd></td><td>Thinner or thicker brush. With something picked: move it backward or forward</td></tr>
+      <tr><td><kbd>R</kbd> <kbd>C</kbd> <kbd>L</kbd></td><td>Add a box, circle or line</td></tr>
+      <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>Y</kbd></td><td>Add an arrow, star or triangle</td></tr>
+      <tr><td><kbd>T</kbd> <kbd>B</kbd></td><td>Add text or a button</td></tr>
+      <tr><td><kbd>M</kbd></td><td>Move a part of your page</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Stop the tool and go back to picking things</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> <kbd>V</kbd> <kbd>D</kbd></td><td>Copy, paste, duplicate (<kbd>⌘</kbd> on Mac)</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd></td><td>Group. Add <kbd>Shift</kbd> to ungroup</td></tr>
+      <tr><td><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd></td><td>Redo</td></tr>
+      <tr><td>Arrow keys</td><td>Nudge. Hold <kbd>Shift</kbd> for bigger steps</td></tr>
+      <tr><td><kbd>Shift</kbd> + tap</td><td>Pick more than one thing</td></tr>
+      <tr><td colspan="2" style="padding-top:12px"><b>Looking around</b></td></tr>
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
@@ -610,7 +647,7 @@
       <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
       <li>Tick <b>Fixed</b> next to each problem as you fix it on your page. Then tap <b>Check my link again</b> or <b>Upload my new screenshot</b> to see your new score and which problems are gone.</li>
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
-      <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
+      <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to edit it: add text, shapes, icons, pictures and drawings, or move parts of the page itself. Watch the score change, then <b>Save picture</b>.</li>
     </ol>
     <p class="hint" style="margin-top:12px">Your images never leave your device.</p>
     <button class="primary" id="helpClose" style="width:100%;margin-top:6px">Got it</button>
@@ -1682,7 +1719,7 @@ function drawDesign(views, L, v = curV()) {
     ctx.globalAlpha = 0.4; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawLayoutMap(ctx, L); return;
   } else ctx.drawImage(views[state.view], L.x, L.y, L.w, L.h);
-  drawOverlay(ctx, L);
+  if (!state.edit) drawOverlay(ctx, L); // the order boxes would sit on top of the things being edited
   if (state.edit && views === state.views) drawEditUI(L);
 }
 function caption(text, x, w, dpr, color) {
@@ -1816,7 +1853,7 @@ function renderWhy() {
     $('#pickBtn').hidden = true;
     box.innerHTML = `<div class="fix" style="margin-top:10px"><b>This doesn't look like a web page</b>I couldn't find text or buttons in this picture, so there's nothing to check for sign-ups or sales, and no improved version to show.</div>
       <h4>What works on any picture</h4><div class="tryit"><button data-go="heat"><b>Heatmap</b><span>What pulls the eye</span></button><button data-go="gaze"><b>Gaze path</b><span>Where people look first, second and third</span></button>
-      <button data-go="auto"><b>Auto-find elements</b><span>Box the main parts and rank them</span></button><button data-go="edit"><b>Add to picture</b><span>Put text, buttons and shapes on it</span></button></div>
+      <button data-go="auto"><b>Auto-find elements</b><span>Box the main parts and rank them</span></button><button data-go="edit"><b>Add to picture</b><span>Edit it with text, shapes, pictures and paint</span></button></div>
       <p class="hint" style="margin-top:12px">Want the page check? Add a screenshot of a website or app.</p><button data-go="force" style="width:100%">It is a web page, check it anyway</button>`;
     return;
   }
@@ -2005,7 +2042,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2029,7 +2066,8 @@ function saveNow() {
   try {
     if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
       savedImg = state.img; }
-    localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null, link: linkOf.get(state.img), ...ticks(curV()) }));
+    const d = { img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null, link: linkOf.get(state.img), ...ticks(curV()) }, edit = packEdit(curV());
+    try { localStorage.setItem(KEY, JSON.stringify({ ...d, edit })); } catch (e) { localStorage.setItem(KEY, JSON.stringify(d)); } // no room for the separate layers: keep the finished picture
   } catch (e) { /* storage full or unavailable: skip */ }
 }
 addEventListener('pagehide', () => { if (saveT) saveNow(); }); // don't lose a tick made just before leaving
@@ -2039,17 +2077,18 @@ function restore() {
   try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { data = null; }
   if (!data || !data.img) return;
   const img = new Image();
-  img.onload = () => {
+  img.onload = async () => {
+    const edit = await unpackEdit(data.edit); if (state.img) return; // something else was opened meanwhile
     if (GOALS[data.goal]) state.goal = data.goal;
     const link = readLink(String(data.link || '')); if (link) linkOf.set(img, link);
-    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick, done: data.done, before: data.before }); state.dirty = true;
+    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick, done: data.done, before: data.before, edit }); state.dirty = true;
     const r = $('#restored'); r.textContent = 'Restored your last session'; r.style.display = 'inline';
     setTimeout(() => { r.style.display = 'none'; }, 4000);
   };
   img.src = data.img;
 }
 function snap() { state.dirty = true; state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
-function undo() { if (state.edit && state.lundo.length) { const v = curV(); v.layers = JSON.parse(state.lundo.pop()); state.lsel = -1; syncLayerEls(); refreshLayers(true); edBar(); return; } if (!state.undo.length) return;
+function undo() { if (state.edit && state.lundo.length) { stepLayers(state.lundo, state.lredo); return; } if (!state.undo.length) return;
   const u = JSON.parse(state.undo.pop());
   if (Array.isArray(u)) { state.els = u; state.sel = -1; update(); return; }
   const v = state.versions[u.cur]; if (v) v.pick = u.pick; update(); if (v && v === curV()) queueWhy(); // a chosen button
@@ -2187,7 +2226,7 @@ canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
   if (d.mode === 'pan') return;
-  if (d.mode[0] === 'l') { if (d.moved) refreshLayers(true); return; }
+  if (d.mode[0] === 'l') { editUp(d); return; }
   if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
     const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0), big = w > 0.01 && h > 0.01;
@@ -2220,13 +2259,15 @@ canvas.addEventListener('pointerup', () => {
   }
   update();
 });
+canvas.addEventListener('pointercancel', () => { const d = state.drag; state.drag = null; if (d && d.mode[0] === 'l' && d.mode !== 'ltap') editUp(d); });
 const help = $('#help');
-function showHelp(on) { help.style.display = on ? 'flex' : 'none'; if (on) $('#helpClose').focus(); }
+function showHelp(on) { help.style.display = on ? 'flex' : 'none'; if (on) { $('#helpClose').focus({ preventScroll: true }); $('#help .card').scrollTop = 0; } }
 $('#helpBtn').addEventListener('click', () => showHelp(true));
 $('#helpClose').addEventListener('click', () => showHelp(false));
 help.addEventListener('click', e => { if (e.target === help) showHelp(false); });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.view === 'better') setView('why'); else if (state.edit && state.lsel >= 0) { state.lsel = -1; edBar(); render(); } else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
+  if (state.edit && help.style.display !== 'flex' && editKey(ev)) { ev.preventDefault(); return; }
+  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.view === 'better') setView('why'); else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
   if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) { /* fall through to shortcuts below */ }
   else if (ev.key === '?') { showHelp(true); return; }
   else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
@@ -2237,9 +2278,8 @@ document.addEventListener('keydown', ev => {
   }
   if (ev.target.tagName === 'INPUT') return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); return; }
-  if (state.edit && (ev.key === 'Delete' || ev.key === 'Backspace') && state.lsel >= 0) { delLayer(); return; }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.view === 'why' && !state.edit && curV()?.pick) { setPick(null); return; }
-  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { snap(); state.els.splice(state.sel, 1); state.sel = -1; update(); }
+  if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0 && !state.edit) { snap(); state.els.splice(state.sel, 1); state.sel = -1; update(); }
 });
 
 /* ---------- loading ---------- */
@@ -2250,6 +2290,7 @@ function foldFor(img) {
   return ar > 0.75 ? 0.625 / ar : null;
 }
 function loadImage(img, preset, opts = {}) {
+  stopType();
   const keep = !preset && $('#keepBoxes').checked && state.els.length > 0;
   if (!keep && !opts.keepHistory) { state.versions = []; state.rival = null; }
   state.img = img; state.views = buildViews(img); state.sal = computeSaliency(img); state.lum = buildLum(img);
@@ -2259,16 +2300,16 @@ function loadImage(img, preset, opts = {}) {
   state.fold = foldFor(img); state.phone = null;
   const prev = state.versions[state.versions.length - 1] || null;
   state.versions.push({ prev, done: Array.isArray(opts.done) ? opts.done : [], before: validBefore(opts.before), img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}`, pick: opts.pick || null, issue: -1 });
-  state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = []; state.picking = false;
-  state.dirty = false;
+  state.cur = state.versions.length - 1; state.lids = []; state.lundo = []; state.lredo = []; state.picking = false;
+  state.dirty = false; if (opts.edit) bringBack(opts.edit); else if (state.edit) startLayers();
   update(); queueWhy(); if (state.edit) { enterEdit(); }
 }
 function switchVersion(k) {
-  const v = state.versions[k]; if (!v || k === state.cur) return;
+  const v = state.versions[k]; if (!v || k === state.cur) return; stopType();
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
   state.fold = foldFor(v.img); state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
-  state.sel = -1; state.lsel = -1; state.lundo = []; update(); edBar(); queueWhy();
+  state.sel = -1; state.lids = []; state.lundo = []; state.lredo = []; if (state.edit) startLayers(); update(); edBar(); queueWhy();
 }
 function renderVersions() {
   const box = $('#versions'), V = state.versions;
@@ -2361,8 +2402,9 @@ $('#linkBtn').addEventListener('click', () => askSave(() => {
 const drop = $('#stage');
 drop.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
 drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
-drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); const f = e.dataTransfer.files[0]; askSave(() => loadFile(f), 'continue'); });
+drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); if (state.edit) { addPics([...e.dataTransfer.files]); return; } const f = e.dataTransfer.files[0]; askSave(() => loadFile(f), 'continue'); });
 document.addEventListener('paste', e => {
+  if (editPaste(e)) { e.preventDefault(); return; }
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (!item) return;
   if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
@@ -2484,40 +2526,164 @@ function viewCanvas(view, overlay = true) {
   return c;
 }
 
-/* ---------- add to picture: text, buttons and shapes over the design ---------- */
-state.edit = false; state.lsel = -1; state.lundo = []; let layerId = 1;
+/* ---------- add to picture: an editor for text, shapes, icons, pictures and drawings over the design ----------
+   Everything added is a layer in curV().layers. x, y, w, h are fractions of the page, rot is in degrees, and
+   sizes like outlines and shadows are in units of 1/1000 of the page width. */
+state.edit = false; state.lids = []; state.lundo = []; state.lredo = []; let layerId = 1;
+const ed = { tab: 'text', page: '', tgt: '', tool: '', pen: { c: '#e11d48', w: 5, kind: 'pen' }, style: null, typing: 0, clip: [], tap: { t: 0, id: 0 } };
 const curV = () => state.versions[state.cur];
-const LAYER_NAMES = { text: 'Text', button: 'Button', rect: 'Box', ellipse: 'Circle', logo: 'Logo' };
+const LAYER_NAMES = { text: 'Text', button: 'Button', rect: 'Box', ellipse: 'Circle', logo: 'Logo', pic: 'Picture', draw: 'Drawing', icon: 'Icon', shape: 'Shape' };
+const layerName = l => (l.type === 'text' || l.type === 'button' ? l.text.replace(/\s+/g, ' ') : l.name) || LAYER_NAMES[l.type];
+// fonts that are already on people's devices, so nothing is downloaded
+const FONTS = {
+  '': ['Clean', 'system-ui, -apple-system, "Segoe UI", sans-serif'], arial: ['Plain', 'Arial, Helvetica, sans-serif'], round: ['Friendly', 'ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", Verdana, sans-serif'],
+  wide: ['Wide', 'Verdana, "DejaVu Sans", Geneva, sans-serif'], serif: ['Classic', 'Georgia, "Times New Roman", serif'], book: ['Elegant', '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif'],
+  poster: ['Poster', 'Impact, Haettenschweiler, "Arial Narrow Bold", "Arial Black", sans-serif'], mono: ['Typewriter', '"Courier New", Courier, monospace'], hand: ['Handwritten', '"Segoe Print", "Bradley Hand", "Comic Sans MS", cursive'], script: ['Script', '"Brush Script MT", "Snell Roundhand", "Segoe Script", cursive'],
+};
+/* shapes: each one adds its outline to the path, inside a w by h box */
+const poly = pts => (g, w, h) => { pts.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * w, y * h)); g.closePath(); };
+const around0 = (n, inner = 1, turn = -90) => Array.from({ length: inner === 1 ? n : n * 2 }, (_, i) => { const a = (turn + i * 360 / (inner === 1 ? n : n * 2)) * Math.PI / 180, r = i % 2 && inner !== 1 ? inner / 2 : 0.5; return [0.5 + r * Math.cos(a), 0.5 + r * Math.sin(a)]; });
+const SHAPES = {
+  rect: ['Box', (g, w, h, l) => g.roundRect(0, 0, w, h, (l.round || 0) * Math.min(w, h))],
+  ellipse: ['Circle', (g, w, h) => { g.ellipse(w / 2, h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.closePath(); }],
+  triangle: ['Triangle', poly([[0.5, 0], [1, 1], [0, 1]])], diamond: ['Diamond', poly([[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5]])],
+  pentagon: ['Pentagon', poly(around0(5))], hexagon: ['Hexagon', poly(around0(6, 1, 0))], star: ['Star', poly(around0(5, 0.42))], burst: ['Burst', poly(around0(14, 0.8))],
+  heart: ['Heart', (g, w, h) => { g.moveTo(w / 2, h); g.bezierCurveTo(-w * 0.32, h * 0.46, w * 0.12, -h * 0.26, w / 2, h * 0.2); g.bezierCurveTo(w * 0.88, -h * 0.26, w * 1.32, h * 0.46, w / 2, h); g.closePath(); }],
+  bubble: ['Speech bubble', (g, w, h) => { const r = Math.min(w, h) * 0.18, b = h * 0.78; g.moveTo(r, 0); g.arcTo(w, 0, w, b, r); g.arcTo(w, b, 0, b, r); g.lineTo(w * 0.42, b); g.lineTo(w * 0.2, h); g.lineTo(w * 0.22, b); g.arcTo(0, b, 0, 0, r); g.arcTo(0, 0, w, 0, r); g.closePath(); }],
+  arrow: ['Arrow', (g, w, h) => { const n = Math.min(w * 0.5, h * 0.9), t = h * 0.3; poly([[0, t / h], [1 - n / w, t / h], [1 - n / w, 0], [1, 0.5], [1 - n / w, 1], [1 - n / w, 1 - t / h], [0, 1 - t / h]])(g, w, h); }],
+  chevron: ['Chevron', poly([[0, 0], [0.65, 0], [1, 0.5], [0.65, 1], [0, 1], [0.35, 0.5]])], ribbon: ['Ribbon', poly([[0, 0], [1, 0], [0.92, 0.5], [1, 1], [0, 1], [0.08, 0.5]])],
+  cross: ['Plus', poly([[0.33, 0], [0.67, 0], [0.67, 0.33], [1, 0.33], [1, 0.67], [0.67, 0.67], [0.67, 1], [0.33, 1], [0.33, 0.67], [0, 0.67], [0, 0.33], [0.33, 0.33]])],
+  octagon: ['Octagon', poly([[0.29, 0], [0.71, 0], [1, 0.29], [1, 0.71], [0.71, 1], [0.29, 1], [0, 0.71], [0, 0.29]])], slant: ['Slanted box', poly([[0.22, 0], [1, 0], [0.78, 1], [0, 1]])], double: ['Two-way arrow', poly([[0, 0.5], [0.25, 0], [0.25, 0.3], [0.75, 0.3], [0.75, 0], [1, 0.5], [0.75, 1], [0.75, 0.7], [0.25, 0.7], [0.25, 1]])],
+  half: ['Half circle', (g, w, h) => { g.ellipse(w / 2, h, w / 2, h, 0, Math.PI, Math.PI * 2); g.closePath(); }], drop: ['Drop', (g, w, h) => { g.moveTo(w / 2, 0); g.bezierCurveTo(w * 0.7, h * 0.3, w, h * 0.45, w, h * 0.66); g.bezierCurveTo(w, h * 1.11, 0, h * 1.11, 0, h * 0.66); g.bezierCurveTo(0, h * 0.45, w * 0.3, h * 0.3, w / 2, 0); g.closePath(); }],
+  cloud: ['Cloud', (g, w, h) => { g.moveTo(w * 0.2, h); g.bezierCurveTo(-w * 0.07, h, -w * 0.06, h * 0.5, w * 0.17, h * 0.5); g.bezierCurveTo(w * 0.13, h * 0.12, w * 0.4, -h * 0.02, w * 0.52, h * 0.24); g.bezierCurveTo(w * 0.7, h * 0.03, w * 0.92, h * 0.22, w * 0.84, h * 0.5); g.bezierCurveTo(w * 1.06, h * 0.52, w * 1.05, h, w * 0.8, h); g.closePath(); }],
+  corner: ['Corner', poly([[0, 0], [1, 0], [0, 1]])], line: ['Line', (g, w, h) => g.roundRect(0, 0, w, h, h / 2)],
+};
+/* icons, drawn as lines on a 24 by 24 grid */
+const ICONS = {
+  check: ['Check', 'M4 13l5 5L20 6'], cross: ['Cross', 'M5 5l14 14M19 5L5 19'], plus: ['Plus', 'M12 4v16M4 12h16'], right: ['Arrow right', 'M4 12h16M13 5l7 7-7 7'], down: ['Arrow down', 'M12 4v16M5 13l7 7 7-7'],
+  cart: ['Cart', 'M2 4h3l3 11h10l3-8H6M9 20h.01M17 20h.01'], bag: ['Shopping bag', 'M5 8h14l1 13H4zM9 11V6a3 3 0 0 1 6 0v5'], tag: ['Price tag', 'M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01'], gift: ['Gift', 'M4 11h16v10H4zM2 7h20v4H2zM12 7v14M12 7C9 7 6 6 7 4s4-1 5 3c1-4 4-5 5-3s-2 3-5 3'], card: ['Card', 'M2 5h20v14H2zM2 10h20M6 15h4'],
+  truck: ['Delivery', 'M1 6h13v11H1zM14 10h5l4 4v3h-9M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4'], phone: ['Phone', 'M7 2h10v20H7zM11 18h2'], mail: ['Email', 'M2 5h20v14H2zM2 6l10 8 10-8'], chat: ['Chat', 'M3 4h18v13H10l-5 4v-4H3zM8 9h8M8 12.5h5'], pin: ['Location', 'M12 22c5-6 7-9 7-12a7 7 0 0 0-14 0c0 3 2 6 7 12M12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4'],
+  clock: ['Clock', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 7v5l3 3'], date: ['Calendar', 'M3 5h18v16H3zM3 10h18M8 2v5M16 2v5'], lock: ['Lock', 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2'], shield: ['Shield', 'M12 2l8 3v6c0 5-3 9-8 11-5-2-8-6-8-11V5zM8.5 12l2.5 2.5 4.5-5'], eye: ['Eye', 'M2 12c5-8 15-8 20 0-5 8-15 8-20 0M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],
+  user: ['Person', 'M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9M3 21c1-9 17-9 18 0'], home: ['Home', 'M2 12l10-9 10 9M5 10v11h14V10M10 21v-6h4v6'], search: ['Search', 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14M15 15l6 6'], play: ['Play', 'M7 4l13 8-13 8z'], camera: ['Camera', 'M2 7h5l2-3h6l2 3h5v13H2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8'],
+  bolt: ['Fast', 'M13 2L4 14h7l-1 8 10-13h-7z'], chart: ['Chart', 'M3 21h18M6 17v-5M11 17V5M16 17V9'], bulb: ['Idea', 'M9 21h6M9 18h6c0-3 3-4 3-8a6 6 0 0 0-12 0c0 4 3 5 3 8'], globe: ['Website', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18'], heart: ['Heart', 'M12 21C5 15 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 7-10 13'], star: ['Star', 'M12 3l2.700 5.800 6.300.800-4.600 4.300 1.200 6.300L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.800z'], save: ['Download', 'M12 3v12M7 10l5 5 5-5M4 20h16'], up: ['Upload', 'M12 16V4M7 9l5-5 5 5M4 20h16'], link: ['Link', 'M10 14a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 10a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2'], book: ['Book', 'M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1zM12 6v14'], cup: ['Cup', 'M4 8h13v7a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h2a2 2 0 0 1 0 5h-2M8 2v3M12 2v3'], sun: ['Sun', 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19'], wifi: ['Signal', 'M2 9c6-6 14-6 20 0M5.500 13c4-4 9-4 13 0M9 16.500c2-2 4-2 6 0M12 20h.01'], menu: ['Menu', 'M4 6h16M4 12h16M4 18h16'], info: ['Info', 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M12 11v5M12 7.5h.01'],
+};
+const svgOf = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+/* ----- text ----- */
+const isWords = l => l.type === 'text' || l.type === 'button', lineGap = l => (l.type === 'text' ? l.lh || 1 / 0.74 : 1 / 0.42);
 function layerFont(l, H) {
-  const fs = l.h * H * (l.type === 'text' ? 0.74 : 0.42);
-  return { fs, font: `${l.bold ? 700 : 500} ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif` };
+  const fs = l.h * H / ((l.n || 1) * lineGap(l));
+  return { fs, font: `${l.italic ? 'italic ' : ''}${l.bold ? 700 : 500} ${fs}px ${(FONTS[l.font] || FONTS[''])[1]}` };
 }
+function useFont(g, l, H) { const { fs, font } = layerFont(l, H); g.font = font; if ('letterSpacing' in g) g.letterSpacing = (l.ls || 0) * fs + 'px'; return fs; }
 const measCtx = document.createElement('canvas').getContext('2d');
+function linesOf(l, W, H) {
+  // the lines a text shows: where the person pressed Enter, and where it is too long for its box
+  const fs = useFont(measCtx, l, H), rows = (l.caps ? l.text.toUpperCase() : l.text).split('\n'), wide = t => measCtx.measureText(t).width;
+  if (l.type === 'button') return { fs, lines: [rows.join(' ')], tw: wide(rows.join(' ') || ' ') };
+  if (!l.wrap) return { fs, lines: rows, tw: Math.max(...rows.map(r => wide(r || ' '))) };
+  const max = l.w * W - fs * 0.22, lines = [];
+  for (const row of rows) {
+    let at = '';
+    for (const word of row.split(' ')) { const t = at ? at + ' ' + word : word; if (at && wide(t) > max) { lines.push(at); at = word; } else at = t; }
+    lines.push(at);
+  }
+  return { fs, lines, tw: max };
+}
 function fitText(l, W = curV().base.width, H = curV().base.height) {
-  // text and buttons grow sideways to fit what is typed
-  if (l.type !== 'text' && l.type !== 'button') return;
-  const { fs, font } = layerFont(l, H);
-  measCtx.font = font; const tw = measCtx.measureText(l.text || ' ').width;
-  const w = (tw + fs * (l.type === 'button' ? 2.2 : 0.3)) / W;
-  const cx = l.x + l.w / 2;
-  l.w = Math.min(1, Math.max(l.type === 'button' ? w : 0.02, w)); if (l.mid) l.x = Math.max(0, cx - l.w / 2); if (l.x + l.w > 1) l.x = Math.max(0, 1 - l.w);
+  // text and buttons grow to fit what is typed; text with a width of its own grows down instead
+  if (!isWords(l)) return;
+  const { fs, lines, tw } = linesOf(l, W, H);
+  if (l.type === 'text' && lines.length !== (l.n || 1)) { l.h *= lines.length / (l.n || 1); l.n = lines.length; }
+  if (l.wrap) return;
+  const w = (tw + fs * (l.type === 'button' ? 2.2 : 0.3)) / W, old = l.w;
+  if (l.type === 'text' && w > 1) { l.wrap = true; l.x = Math.max(0, Math.min(l.x, 0.4)); l.w = 1 - l.x; fitText(l, W, H); return; }
+  l.w = Math.min(1, Math.max(0.02, l.minW || 0, w));
+  if (l.mid || l.rot || l.align === 'center') l.x += (old - l.w) / 2; else if (l.align === 'right') l.x += old - l.w;
+  if (!l.rot) l.x = Math.max(0, Math.min(l.x, 1 - l.w));
+}
+
+/* ----- pictures ----- */
+const LOOKS = { None: {}, Vivid: { s: 45, c: 12 }, 'Black & white': { s: -100 }, Warm: { t: 40, s: 10 }, Cool: { t: -40 }, Faded: { c: -30, b: 12, s: -25 }, Strong: { c: 45 }, Night: { b: -35, c: 15, t: -25 } };
+const tints = new Map(), picUrls = new Map(); // adjusted copies of pictures, and pictures as text for saving
+function picOf(l) {
+  const src = logoPics.get(l.pic), a = l.adj; if (!src || !a || !(a.b || a.c || a.s || a.t)) return src;
+  const key = [l.pic, a.b, a.c, a.s, a.t].join('|'); if (tints.has(key)) return tints.get(key);
+  const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0);
+  const im = g.getImageData(0, 0, c.width, c.height), d = im.data, k = 1 + (a.c || 0) / 100, add = (a.b || 0) * 1.27, s = 1 + (a.s || 0) / 100, t = (a.t || 0) * 0.5;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = (d[i] - 128) * k + 128 + add + t, q = (d[i + 1] - 128) * k + 128 + add, b = (d[i + 2] - 128) * k + 128 + add - t, y = 0.299 * r + 0.587 * q + 0.114 * b;
+    d[i] = y + (r - y) * s; d[i + 1] = y + (q - y) * s; d[i + 2] = y + (b - y) * s;
+  }
+  g.putImageData(im, 0, 0); if (tints.size > 10) tints.delete(tints.keys().next().value); tints.set(key, c); return c;
+}
+function keepPic(src, max = 1200) {
+  // a copy of a picture, small enough to work with and to save
+  const k = Math.min(1, max / Math.max(src.width, src.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(src.width * k)); c.height = Math.max(1, Math.round(src.height * k));
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+  const key = 'p' + Date.now().toString(36) + layerId++; logoPics.set(key, c); return { key, c };
+}
+function picUrl(key) {
+  if (picUrls.has(key)) return picUrls.get(key);
+  const p = logoPics.get(key); if (!p) return ''; const c = document.createElement('canvas'); c.width = p.width; c.height = p.height; const g = c.getContext('2d'); g.drawImage(p, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height).data; let clear = false; for (let i = 3; i < d.length && !clear; i += 4) clear = d[i] < 255;
+  const png = c.toDataURL(), url = clear || png.length < 2e5 ? png : c.toDataURL('image/jpeg', 0.9); picUrls.set(key, url); return url;
+}
+
+/* ----- drawing layers ----- */
+function fillOf(g, l, w, h) {
+  if (!l.fill2) return l.fill;
+  const a = (l.ga || 0) * Math.PI / 180, x = Math.cos(a) * w / 2, y = Math.sin(a) * h / 2, gr = g.createLinearGradient(w / 2 - x, h / 2 - y, w / 2 + x, h / 2 + y); gr.addColorStop(0, l.fill); gr.addColorStop(1, l.fill2); return gr;
+}
+function outline(g, l, u) { if (l.sw && l.stroke) { g.lineWidth = l.sw * u; g.strokeStyle = l.stroke; g.lineJoin = 'round'; if (l.dash) g.setLineDash([l.sw * u * 2.5, l.sw * u * 2]); g.stroke(); g.setLineDash([]); } }
+function paintLayer(g, l, w, h, H, u) {
+  // draws one layer in a w by h box that starts at 0, 0
+  if (l.type === 'logo' || l.type === 'pic') {
+    const pic = picOf(l); if (!pic) return; g.imageSmoothingQuality = 'high';
+    if (l.type === 'logo') { g.drawImage(pic, 0, 0, w, h); return; }
+    // the picture always fills its box; what doesn't fit is cropped
+    const k = Math.max(w / pic.width, h / pic.height) * (l.pz || 1), sw = w / k, sh = h / k; g.save();
+    if (l.mask || l.round) { g.beginPath(); (SHAPES[l.mask] || SHAPES.rect)[1](g, w, h, l); g.clip(); }
+    g.drawImage(pic, (pic.width - sw) * (l.px ?? 0.5), (pic.height - sh) * (l.py ?? 0.5), sw, sh, 0, 0, w, h); g.restore();
+    if (l.sw) { g.beginPath(); (SHAPES[l.mask] || SHAPES.rect)[1](g, w, h, l); outline(g, l, u); } return;
+  }
+  if (l.type === 'draw') {
+    g.strokeStyle = l.ink; g.lineWidth = l.sw * u; g.lineCap = g.lineJoin = 'round'; if (l.dash) g.setLineDash([l.sw * u * 2.5, l.sw * u * 2.5]); g.beginPath(); trace(g, l.pts.map(([x, y]) => [x * w, y * h])); g.stroke(); g.setLineDash([]); return;
+  }
+  if (l.type === 'icon') { g.save(); g.scale(w / 24, h / 24); g.lineCap = g.lineJoin = 'round'; g.lineWidth = l.iw || 2; g.strokeStyle = l.ink; g.stroke(new Path2D((ICONS[l.icon] || ICONS.check)[1])); g.restore(); return; }
+  if (l.type !== 'text') {
+    g.beginPath();
+    if (l.type === 'button') g.roundRect(0, 0, w, h, (l.round ?? 0.32) * Math.min(w, h)); else (SHAPES[l.type === 'shape' ? l.shape : l.type] || SHAPES.rect)[1](g, w, h, l);
+    if (l.fill !== 'none') { g.fillStyle = fillOf(g, l, w, h); g.fill(); } outline(g, l, u);
+    if (l.type !== 'button') return;
+  }
+  const { lines } = l.wrap ? linesOf(l, w / l.w, H) : { lines: l.type === 'button' ? [l.caps ? l.text.toUpperCase() : l.text] : (l.caps ? l.text.toUpperCase() : l.text).split('\n') };
+  const fs = useFont(g, l, H), row = h / lines.length, pad = fs * 0.108, al = l.type === 'button' ? 'center' : l.align || 'left', x = al === 'center' ? w / 2 : al === 'right' ? w - pad : pad;
+  g.textBaseline = 'middle'; g.textAlign = al; g.lineJoin = 'round';
+  const across = t => { const tw = g.measureText(t).width; return [al === 'center' ? x - tw / 2 : al === 'right' ? x - tw : x, tw]; };
+  if (l.mark && l.type === 'text') lines.forEach((t, i) => { if (!t) return; const [a, tw] = across(t); g.fillStyle = l.mark; g.beginPath(); g.roundRect(a - fs * 0.18, row * (i + 0.5) - fs * 0.62, tw + fs * 0.36, fs * 1.24, fs * 0.12); g.fill(); });
+  lines.forEach((t, i) => {
+    const y = row * (i + 0.53);
+    if (l.type === 'text' && l.sw) { g.lineWidth = l.sw * u * (l.hollow ? 1 : 2); g.strokeStyle = l.stroke || '#000000'; g.strokeText(t, x, y); }
+    g.fillStyle = l.ink; if (!l.hollow) g.fillText(t, x, y);
+    if (l.under && t) { const [a, tw] = across(t); g.fillRect(a, y + fs * 0.42, tw, Math.max(1, fs * 0.06)); }
+  });
+}
+function trace(g, p) {
+  // a smooth line through the points
+  g.moveTo(...p[0]); if (p.length < 3) { g.lineTo(...(p[1] || [p[0][0] + 0.1, p[0][1]])); return; }
+  for (let i = 1; i < p.length - 1; i++) g.quadraticCurveTo(...p[i], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); g.lineTo(...p[p.length - 1]);
 }
 function drawLayer(g, l, W, H) {
-  const x = l.x * W, y = l.y * H, w = l.w * W, h = l.h * H;
-  g.save();
-  if (l.type === 'logo') { const pic = logoPics.get(l.pic); if (pic) { g.imageSmoothingQuality = 'high'; g.drawImage(pic, x, y, w, h); } }
-  else if (l.type === 'rect') { g.fillStyle = l.fill; g.beginPath(); g.roundRect(x, y, w, h, (l.round || 0) * Math.min(w, h)); g.fill(); }
-  else if (l.type === 'ellipse') { g.fillStyle = l.fill; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); }
-  else if (l.type === 'button') {
-    const r = Math.min(h / 2, h * 0.32); g.fillStyle = l.fill; g.beginPath();
-    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
-  }
-  if (l.type === 'text' || l.type === 'button') {
-    const { font } = layerFont(l, H); g.font = font; g.fillStyle = l.ink; g.textBaseline = 'middle';
-    g.textAlign = l.type === 'button' ? 'center' : 'left';
-    g.fillText(l.text, l.type === 'button' ? x + w / 2 : x + h * 0.08, y + h * 0.53);
-  }
-  g.restore();
+  if (l.hide) return;
+  const w = l.w * W, h = l.h * H, u = W / 1000, op = l.op ?? 1; if (!(w > 0 && h > 0)) return;
+  g.save(); g.translate(l.x * W + w / 2, l.y * H + h / 2); if (l.rot) g.rotate(l.rot * Math.PI / 180); if (l.fx2 || l.fy2) g.scale(l.fx2 ? -1 : 1, l.fy2 ? -1 : 1);
+  if (!l.fx && op === 1) { g.translate(-w / 2, -h / 2); paintLayer(g, l, w, h, H, u); g.restore(); return; }
+  // see-through things and shadows are drawn on their own first, so their parts don't show through each other
+  const pad = Math.ceil((l.sw || 0) * u + h * 0.2 + 4), t = document.createElement('canvas'); t.width = Math.ceil(w + 2 * pad); t.height = Math.ceil(h + 2 * pad); const tg = t.getContext('2d'); tg.translate(pad, pad); paintLayer(tg, l, w, h, H, u);
+  g.globalAlpha = op; const fx = { soft: ['rgba(0,0,0,.38)', 14, 5, 0], lift: ['rgba(0,0,0,.42)', 38, 18, 0], hard: ['#111111', 0, 5, 5], glow: [l.type === 'text' || l.type === 'draw' || l.type === 'icon' ? l.ink : l.fill && l.fill !== 'none' ? l.fill : '#ffffff', 26, 0, 0] }[l.fx];
+  if (fx) { g.shadowColor = fx[0]; g.shadowBlur = fx[1] * u; g.shadowOffsetY = fx[2] * u; g.shadowOffsetX = fx[3] * u; }
+  g.drawImage(t, -w / 2 - pad, -h / 2 - pad); g.restore();
 }
 function composeLayers(v) {
   const c = document.createElement('canvas'); c.width = v.base.width; c.height = v.base.height;
@@ -2525,19 +2691,28 @@ function composeLayers(v) {
   for (const l of v.layers) drawLayer(g, l, c.width, c.height);
   return c;
 }
-const around = ls => { const x = Math.min(...ls.map(l => l.x)), y = Math.min(...ls.map(l => l.y)); return { x, y, w: Math.max(...ls.map(l => l.x + l.w)) - x, h: Math.max(...ls.map(l => l.y + l.h)) - y }; };
-const together = l => (l.group ? curV().layers.filter(o => o.group === l.group) : [l]); // everything that moves with it
+
+/* ----- where things are ----- */
+function boundsOf(l) {
+  // the upright box around a layer, also when it is turned
+  if (!l.rot) return { x: l.x, y: l.y, w: l.w, h: l.h };
+  const { width: W, height: H } = curV().base, a = l.rot * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), w = (l.w * W * c + l.h * H * s) / W, h = (l.w * W * s + l.h * H * c) / H;
+  return { x: l.x + (l.w - w) / 2, y: l.y + (l.h - h) / 2, w, h };
+}
+const around = ls => { const b = ls.map(boundsOf), x = Math.min(...b.map(l => l.x)), y = Math.min(...b.map(l => l.y)); return { x, y, w: Math.max(...b.map(l => l.x + l.w)) - x, h: Math.max(...b.map(l => l.y + l.h)) - y }; };
+const together = l => (l.group ? curV().layers.filter(o => o.group === l.group) : [l]); // everything in the same group
 function syncLayerEls() {
   // each added thing has a box in the list, so it gets a rank and a score
-  // (a ready-made block counts as one thing)
-  const v = curV(), groups = new Map(); for (const l of v.layers) { const k = l.group || l.id; groups.set(k, [...(groups.get(k) || []), l]); }
+  // (a group or a ready-made block counts as one thing; lines, drawings and cover-ups don't count)
+  const v = curV(), groups = new Map(); for (const l of v.layers) { if (l.hide || l.quiet) continue; const k = l.group || l.id; groups.set(k, [...(groups.get(k) || []), l]); }
   const ids = new Set(groups.keys());
-  state.els = state.els.filter(e => !e.layer || ids.has(e.layer));
+  state.els = state.els.filter(e => !e.layer || ids.has(e.layer)); if (state.sel >= state.els.length) state.sel = -1;
   for (const [k, ls] of groups) {
     const l = ls[0]; let e = state.els.find(e => e.layer === k);
     if (!e) { e = { label: '', layer: k }; state.els.push(e); }
-    Object.assign(e, around(ls));
-    if (!e.renamed) e.label = (l.block || l.text || LAYER_NAMES[l.type]).slice(0, 28);
+    const b = around(ls), x = Math.max(0, Math.min(0.99, b.x)), y = Math.max(0, Math.min(0.99, b.y)); // only the part that's on the page
+    Object.assign(e, { x, y, w: Math.max(0.005, Math.min(1, b.x + b.w) - x), h: Math.max(0.005, Math.min(1, b.y + b.h) - y) });
+    if (!e.renamed) e.label = (l.block || (ls.length > 1 && l.group ? 'Group' : layerName(l))).slice(0, 28);
   }
 }
 let liveT = 0, fullT = null;
@@ -2553,12 +2728,45 @@ function refreshLayers(full) {
     render(); clearTimeout(fullT); fullT = setTimeout(() => refreshLayers(true), 400); return;
   }
   clearTimeout(fullT);
+  // it's still the same saved design and the same web page
+  const id = savedIds.get(state.img), link = linkOf.get(state.img); if (id) savedIds.set(comp, id); if (link) linkOf.set(comp, link);
   state.img = comp; state.views = buildViews(comp); state.sal = computeSaliency(comp); state.lum = buildLum(comp);
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
   Object.assign(v, { img: comp, views: state.views, sal: state.sal, lum: state.lum, gaze: state.gaze, scan: null });
   update(); queueWhy(200);
 }
-function snapLayers() { state.dirty = true; state.lundo.push(JSON.stringify(curV().layers)); if (state.lundo.length > 60) state.lundo.shift(); }
+
+/* ----- undo ----- */
+function snapLayers(was = JSON.stringify(curV().layers)) { state.dirty = true; state.lredo = []; state.lundo.push(was); if (state.lundo.length > 80) state.lundo.shift(); }
+function stepLayers(from, to) {
+  if (!from.length) return; const v = curV(); stopType(); to.push(JSON.stringify(v.layers)); v.layers = JSON.parse(from.pop());
+  state.dirty = true; pick(state.lids.filter(id => v.layers.some(l => l.id === id))); refreshLayers(true); edBar();
+}
+
+/* ----- keeping edits editable: what is stored with a design ----- */
+function packEdit(v) {
+  if (!v || !v.base || !v.layers.length) return null;
+  if (!v.baseUrl) { v.baseUrl = v.base.toDataURL(); if (v.baseUrl.length > 1.8e6) v.baseUrl = v.base.toDataURL('image/jpeg', 0.9); }
+  const pics = {}; for (const l of v.layers) if (l.pic) pics[l.pic] = picUrl(l.pic);
+  return { base: v.baseUrl, layers: v.layers, pics };
+}
+const openUrl = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+async function unpackEdit(e) {
+  // null when there is nothing to edit, or part of it can't be read: the design then opens as a plain picture
+  try {
+    if (!e || !Array.isArray(e.layers)) return null;
+    const pics = Object.entries(e.pics || {}), [img, ...got] = await Promise.all([openUrl(e.base), ...pics.map(p => openUrl(p[1]))]);
+    const base = document.createElement('canvas'); base.width = img.width; base.height = img.height; base.getContext('2d').drawImage(img, 0, 0);
+    pics.forEach(([k, url], i) => { logoPics.set(k, got[i]); picUrls.set(k, url); });
+    return { base, layers: e.layers, baseUrl: e.base };
+  } catch (err) { return null; }
+}
+function bringBack(e) {
+  Object.assign(curV(), e);
+  for (const l of e.layers) layerId = Math.max(layerId, l.id + 1, +(String(l.group || '').slice(1)) + 1 || 0);
+}
+
+/* ----- opening and closing ----- */
 function designPalette(c) {
   const t = document.createElement('canvas'); t.width = 48; t.height = Math.max(8, Math.round(48 * c.height / c.width));
   const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height);
@@ -2568,119 +2776,466 @@ function designPalette(c) {
     const b = bins.get(k) || { n: 0, r: 0, g: 0, b: 0 }; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; bins.set(k, b);
   }
   const hex = b => '#' + [b.r, b.g, b.b].map(v => Math.round(v / b.n).toString(16).padStart(2, '0')).join('');
-  return [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 5).map(hex);
+  return [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 7).map(hex);
 }
-const VIVID = ['#ff5a36', '#2f6bff', '#12b76a', '#ffc83d', '#7c5cff', '#111111', '#ffffff'];
+const PALETTE = ['#ffffff', '#e5e7eb', '#9ca3af', '#4b5563', '#1f2937', '#111111', '#7c2d12', '#ff5a36', '#dc2626', '#e11d48', '#ec4899', '#a21caf', '#7c5cff', '#4338ca', '#2f6bff', '#0ea5e9', '#0d9488', '#12b76a', '#15803d', '#a3e635', '#ffc83d', '#fecaca', '#fed7aa', '#fef3c7', '#dcfce7', '#cffafe', '#dbeafe', '#ede9fe'];
+function startLayers() { const v = curV(); if (!v.base) { v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); } }
 function enterEdit() {
   if (!state.img) return;
-  const v = curV();
-  if (!v.base) { v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); }
-  state.edit = true; $('#editBar').hidden = false; $('#editBtn').classList.add('on');
+  startLayers();
+  state.edit = true; ed.tool = ''; $('#editBar').hidden = $('#edSide').hidden = $('#edMain').hidden = false; $('#editBtn').classList.add('on');
   if (state.view !== 'original' && state.view !== 'heat') setView('original');
-  swatches();
-  edBar(); render();
+  edRail(); edBar(); render();
 }
-function swatches() {
-  const cols = [...new Set([...brandColors().map(hex), ...designPalette(curV().base), ...VIVID])].slice(0, 12);
-  $('#edSw').innerHTML = cols.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
-}
-function exitEdit() { state.edit = false; state.lsel = -1; $('#editBar').hidden = true; $('#editBtn').classList.remove('on'); render(); }
-function selLayer() { const v = curV(); return v && v.layers ? v.layers[state.lsel] : null; }
+function exitEdit() { stopType(); state.edit = false; ed.tool = ''; pick([]); $('#editBar').hidden = $('#edSide').hidden = $('#edMain').hidden = true; $('#editBtn').classList.remove('on'); render(); }
+const picked = () => { const v = curV(); return v && v.layers ? state.lids.map(id => v.layers.find(l => l.id === id)).filter(Boolean) : []; };
+const selLayer = () => { const p = picked(); return p[p.length - 1] || null; };
+const isGroup = p => p.length > 1 && p[0].group && p.every(l => l.group === p[0].group);
+function pick(ids) { state.lids = [...new Set(ids)]; ed.page = state.lids.length ? ed.page : ''; }
+
+/* ----- the bar on top: tools for what is picked ----- */
+const TARGETS = [['ink', 'Text', l => isWords(l) && !l.hollow], ['ink', 'Color', l => l.type === 'icon' || l.type === 'draw'], ['fill', 'Fill', l => ['button', 'rect', 'ellipse', 'shape'].includes(l.type)], ['stroke', 'Outline', l => l.sw > 0 && l.type !== 'draw'], ['mark', 'Highlight', l => l.type === 'text' && l.mark]];
+const targetsOf = p => { const seen = new Set(); return TARGETS.filter(t => p.some(t[2]) && !seen.has(t[0]) && seen.add(t[0])); };
 function edBar() {
-  const l = state.edit ? selLayer() : null, hasText = l && (l.type === 'text' || l.type === 'button'), hasFill = l && l.type !== 'text' && l.type !== 'logo';
-  const t = $('#edText'); t.disabled = !hasText; t.value = hasText ? l.text : '';
-  t.placeholder = l ? (hasText ? 'Type your text' : l.type === 'logo' ? 'Drag the corner to resize' : 'Shapes have no text') : 'Add or pick something to edit it';
-  $('#edBold').disabled = !hasText; $('#edBold').classList.toggle('on', !!(l && l.bold));
-  $('#edFill').disabled = !hasFill; if (hasFill) $('#edFill').value = l.fill;
-  $('#edInk').disabled = !hasText; if (hasText) $('#edInk').value = l.ink;
-  $('#edDel').disabled = $('#edUp').disabled = !l;
+  const v = curV(), p = state.edit ? picked() : [], l = selLayer(), words = p.length && p.every(isWords); if (!state.edit) return;
+  $('#edUndo').disabled = !state.lundo.length; $('#edRedo').disabled = !state.lredo.length; $('#undoBtn').disabled = !state.lundo.length && !state.undo.length;
+  const btn = (k, label, title, on) => `<button data-do="${k}" title="${title}" aria-label="${title}"${on === undefined ? '' : ` class="${on ? 'on' : ''}" aria-pressed="${!!on}"`}>${label}</button>`, page = (k, label, title) => btn('page:' + k, label, title, ed.page === k);
+  $('#editBar').innerHTML = !l ? `<span class="hint">${{ pen: 'Draw on your page. Press V to stop.', erase: 'Drag over a drawing to erase it. Press V to stop.', blur: 'Drag around a part of your page to blur it, like a name or an email.', style: 'Now tap the thing that should look the same.', lift: 'Drag around a part of your page to pick it up, or tap a button on it.', cover: 'Drag around a part of your page to remove it.' }[ed.tool] || (v.layers.length ? 'Tap something you added to change it.' : 'Pick something from the panel to add it to your page.')}</span>`
+    : (words ? (p.length === 1 ? btn('type', svgOf('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'), 'Change the words (or tap them twice)') : '')
+        + `<select data-do="font" aria-label="Font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" style="font-family:${esc(f[1])}"${(l.font || '') === k ? ' selected' : ''}>${f[0]}</option>`).join('')}</select>
+        <div class="seg" role="group" aria-label="Text size">${btn('small', '−', 'Smaller text')}<input type="number" data-do="size" min="4" max="600" value="${Math.round(layerFont(l, v.base.height).fs)}" aria-label="Text size">${btn('big', '+', 'Bigger text')}</div>
+        <div class="seg" role="group" aria-label="Text look">${btn('bold', '<b>B</b>', 'Bold', l.bold)}${btn('italic', '<i>I</i>', 'Italic', l.italic)}${btn('under', '<u>U</u>', 'Underline', l.under)}${btn('caps', 'AA', 'All capitals', l.caps)}</div>`
+        + (p.some(x => x.type === 'text') ? `<div class="seg" role="group" aria-label="Line up text">${['left', 'center', 'right'].map(a => btn('align:' + a, svgOf({ left: 'M4 6h16M4 12h9M4 18h13', center: 'M4 6h16M8 12h8M6 18h12', right: 'M4 6h16M11 12h9M7 18h13' }[a]), 'Line up ' + a, (l.align || 'left') === a)).join('')}</div>` : '') : '')
+      + targetsOf(p).map(([k, name]) => `<button data-do="color:${k}" title="${name} color" class="${ed.page === 'color' && ed.tgt === k ? 'on' : ''}"><i class="dot" style="background:${esc((p.find(x => x[k]) || l)[k] || '#000')}"></i>${name}</button>`).join('')
+      + (p.some(x => x.type === 'pic') ? page('photo', 'Photo', 'Crop, shape and adjust the picture') : '') + page('style', 'Style', 'See-through, outline, shadow and spacing') + page('place', 'Arrange', 'Front and back, line up, turn, flip and group')
+      + btn('style-copy', svgOf('M4 3h14v6H4zM18 6h3v6h-9v3M10.500 15h3v6h-3z'), 'Make something else look like this') + btn('copy', svgOf('M8 8h13v13H8zM16 8V3H3v13h5'), 'Duplicate (Ctrl/⌘+D)') + btn('lock', svgOf(ICONS.lock[1]), l.lock ? 'Unlock' : 'Lock, so it stays in place', l.lock) + btn('del', svgOf('M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7'), 'Delete (Delete key)');
+  edPanel();
 }
-function addLayer(type) {
+const edSwatches = () => { const v = curV(); if (!v.pal) v.pal = designPalette(v.base); return { mine: [...new Set([...brandColors().map(hex), ...v.pal])], all: PALETTE }; };
+function swatches() { if (state.edit) edPanel(); } // the brand colors changed
+
+/* ----- the panel on the side ----- */
+const TABS = [['text', 'Text', 'M5 6V4h14v2M12 4v16M9 20h6'], ['shapes', 'Shapes', 'M3 11h9v9H3zM16 13a5 5 0 1 0 0-10 5 5 0 0 0-5 5'], ['icons', 'Icons', 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z'], ['pics', 'Pictures', 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M8 8.500h.01'], ['draw', 'Draw', 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'], ['page', 'My page', 'M4 3h16v18H4zM4 8h16M8 12h8v5H8z'], ['layers', 'Layers', 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5']];
+function edRail() {
+  $('#edRail').innerHTML = TABS.map(([k, name, d]) => `<button data-tab="${k}">${svgOf(d)}${name}</button>`).join('') + `<button id="edBlocks" class="gold" title="Add a ready-made block, like a review or a price box">${svgOf('M3 3h18v7H3zM3 14h8v7H3zM15 14h6v7h-6z')}Blocks<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`;
+}
+const WORDS = [['Heading', { s: 56, bold: true }], ['Subheading', { s: 34, bold: true }], ['Body text', { s: 22 }]];
+const WORD_STYLES = [
+  ['Marker', { s: 46, bold: true, mark: '#fde047', ink: '#111111' }], ['Pop', { s: 54, bold: true, font: 'poster', ink: '#ffc83d', stroke: '#111111', sw: 3, fx: 'hard' }], ['Hollow', { s: 56, bold: true, hollow: true, stroke: '#4338ca', sw: 2 }],
+  ['Neon', { s: 46, bold: true, ink: '#ec4899', fx: 'glow' }], ['Elegant', { s: 46, font: 'book', italic: true, ink: '#7c2d12' }], ['Label', { s: 24, bold: true, caps: true, ls: 0.18, ink: '#0d9488' }],
+  ['Note', { s: 40, font: 'hand', ink: '#2f6bff' }], ['Banner', { s: 34, bold: true, mark: '#111111', ink: '#ffffff', caps: true }],
+];
+const BUTTONS = [['Solid', {}], ['Pill', { round: 0.5, fill: '#2f6bff' }], ['Outline', { fill: 'none', stroke: '#2f6bff', sw: 2, ink: '#2f6bff' }], ['Raised', { fill: '#12b76a', ink: '#062b18', fx: 'soft' }], ['Blend', { fill: '#7c5cff', fill2: '#ec4899', round: 0.5 }], ['Square', { fill: '#111111', round: 0 }]];
+const BRUSHES = { pen: ['Pen', 1, {}, 'P'], mark: ['Highlighter', 4, { op: 0.4 }, 'H'], dash: ['Dashed', 1, { dash: true }, ''], neon: ['Neon', 1, { fx: 'glow' }, ''] };
+const MASKS = ['', 'ellipse', 'heart', 'star', 'hexagon', 'diamond', 'burst', 'bubble'];
+function thumb(l, w = 120, h = 90) {
+  // a small picture of a layer, drawn by the same code as the real one
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const u = w / 1000, m = { x: 0, y: 0, ...l };
+  if (isWords(m)) { const { fs, tw } = linesOf(m, w, h); m.w = (tw + fs * (m.type === 'button' ? 2.2 : 0.3)) / w; const k = Math.min(1, 0.84 / m.w, 0.7 / m.h); m.w *= k; m.h *= k; }
+  m.x = (1 - m.w) / 2; m.y = (1 - m.h) / 2; const t = m.sw && m.type !== 'draw' ? { ...m, sw: m.sw * 0.7 / u } : m; drawLayer(c.getContext('2d'), t, w, h); return c;
+}
+const wordLayer = (o, text, type = 'text') => ({ type, x: 0, y: 0, w: 0.5, h: type === 'text' ? 0.5 : 0.62, text, ink: type === 'text' ? '#1b1b1f' : '#ffffff', fill: '#ff5a36', bold: type === 'button', ...o });
+function tiles(at, list, draw, more) { const n = $('#edPanel').querySelector(at); n.innerHTML = list.map(([k, name]) => `<button data-do="${k}" title="${name}" aria-label="${name}">${more ? more(k) : ''}</button>`).join(''); n.querySelectorAll('button').forEach((b, i) => b.append(draw(list[i], i))); }
+const range = (k, label, min, max, val, unit = '', step = 1) => `<label class="rng">${label}<output>${Math.round(val)}${unit}</output><input type="range" data-do="${k}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+const colorGrid = (on, none) => { const s = edSwatches(), dot = c => `<button data-do="paint:${c}" class="${c === on ? 'on' : ''}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`; return `<h3>From your design</h3><div class="cols8">${s.mine.map(dot).join('')}</div><h3>All colors</h3><div class="cols8">${s.all.map(dot).join('')}</div><h3>Any color</h3><input type="color" data-do="paint" value="${/^#[0-9a-f]{6}$/i.test(on || '') ? on : '#2f6bff'}" aria-label="Any color">${none ? `<button class="full" style="margin-top:8px" data-do="paint:none">No fill</button>` : ''}`; };
+const key = k => (k ? `<kbd>${k}</kbd>` : '');
+const doBtn = (k, label, cls = '') => `<button data-do="${k}" class="${cls}">${label}</button>`;
+function edPanel() {
+  const box = $('#edPanel'), p = picked(), l = selLayer(), v = curV(), was = box.dataset.at, at = ed.page || ed.tab, top = box.scrollTop; if (!state.edit) return;
+  document.querySelectorAll('#edRail [data-tab]').forEach(b => b.classList.toggle('on', !ed.page && b.dataset.tab === ed.tab));
+  if (!l && ed.page) ed.page = '';
+  if (ed.page) {
+    let h = '';
+    if (ed.page === 'color') {
+      const T = targetsOf(p); if (!T.some(t => t[0] === ed.tgt)) ed.tgt = T[0]?.[0] || ''; const who = p.find(x => x[ed.tgt] !== undefined && TARGETS.some(t => t[0] === ed.tgt && t[2](x))) || l;
+      h = !ed.tgt ? '<p class="hint">This has no colors to change.</p>' : `<h3>${T.find(t => t[0] === ed.tgt)[1]} color</h3>` + colorGrid(who[ed.tgt], ed.tgt === 'fill');
+      if (ed.tgt === 'fill' && who.fill !== 'none') h += `<h3>Blend two colors</h3>` + (who.fill2 ? `<input type="color" data-do="fill2" value="${esc(who.fill2)}" aria-label="Second color">${range('ga', 'Direction', 0, 360, who.ga || 0, '°')}${doBtn('blend', 'Stop blending', 'full')}` : doBtn('blend', 'Add a second color', 'full'));
+    } else if (ed.page === 'style') {
+      const t = p.some(x => x.type === 'text'), round = p.some(x => ['rect', 'button', 'pic'].includes(x.type) && !x.mask), thick = p.some(x => x.type !== 'logo' && x.type !== 'icon');
+      h = `<h3>Style</h3>${range('op', 'See-through', 0, 95, (1 - (l.op ?? 1)) * 100, '%')}${round ? range('round', 'Round corners', 0, 50, (l.round ?? (l.type === 'button' ? 0.32 : 0)) * 100, '%') : ''}
+        ${thick ? range('sw', l.type === 'draw' ? 'Thickness' : 'Outline', l.type === 'draw' ? 1 : 0, 40, l.sw || 0) : ''}${p.some(x => x.type === 'icon') ? range('iw', 'Line thickness', 5, 40, (l.iw || 2) * 10) : ''}
+        ${l.sw && ['rect', 'ellipse', 'shape', 'button'].includes(l.type) ? doBtn('dash', l.dash ? 'Solid outline' : 'Dashed outline', 'full') : ''}
+        <h3>Shadow</h3><div class="tiles two">${[['', 'None'], ['soft', 'Soft'], ['lift', 'Lifted'], ['hard', 'Hard'], ['glow', 'Glow']].map(([k, n]) => doBtn('fx:' + k, n, (l.fx || '') === k ? 'on' : '')).join('')}</div>
+        ${t ? `<h3>Text</h3>${range('ls', 'Space between letters', -10, 60, (l.ls || 0) * 100)}${range('lh', 'Space between lines', 90, 250, (l.lh || 1 / 0.74) * 100, '%')}<div class="tiles two">${doBtn('mark', 'Highlight', l.mark ? 'on' : '')}${doBtn('hollow', 'Hollow', l.hollow ? 'on' : '')}</div>` : ''}`;
+    } else if (ed.page === 'place') {
+      const many = new Set(p.map(x => x.group || x.id)).size;
+      h = `<h3>Order</h3><div class="tiles two">${doBtn('front', 'To front')}${doBtn('back', 'To back')}${doBtn('up', 'Forward')}${doBtn('down', 'Backward')}</div>
+        <h3>${many > 1 ? 'Line up with each other' : 'Line up on the page'}</h3><div class="tiles three">${[['l', 'Left'], ['c', 'Center'], ['r', 'Right'], ['t', 'Top'], ['m', 'Middle'], ['b', 'Bottom']].map(([k, n]) => doBtn('to:' + k, n)).join('')}</div>
+        ${many > 2 ? `<h3>Even spacing</h3><div class="tiles two">${doBtn('even:x', 'Across')}${doBtn('even:y', 'Down')}</div>` : ''}
+        ${p.length === 1 ? `<h3>Turn and flip</h3>${range('rot', 'Turn', -180, 180, l.rot || 0, '°')}` : '<h3>Flip</h3>'}${p.some(x => !isWords(x) && x.type !== 'logo') ? `<div class="tiles two">${doBtn('flipx', 'Flip sideways')}${doBtn('flipy', 'Flip upside down')}</div>` : ''}
+        ${p.length > 1 || l.group ? `<h3>Group</h3>${isGroup(p) ? '' : p.length > 1 ? doBtn('group', 'Group these together', 'full') : ''}${l.group ? doBtn('ungroup', 'Ungroup', 'full') : ''}` : '<p class="hint" style="margin-top:14px">To pick more than one thing, hold Shift and tap, or drag around them.</p>'}`;
+    } else if (ed.page === 'photo') {
+      const q = p.find(x => x.type === 'pic'), a = q?.adj || {}; if (!q) { ed.page = ''; edPanel(); return; }
+      h = `<h3>Shape</h3><div class="tiles" data-g="mask"></div><h3>Filters</h3><div class="tiles two" data-g="look"></div>
+        <h3>Adjust</h3>${range('adj-b', 'Brightness', -100, 100, a.b || 0)}${range('adj-c', 'Contrast', -100, 100, a.c || 0)}${range('adj-s', 'Color', -100, 100, a.s || 0)}${range('adj-t', 'Warmth', -100, 100, a.t || 0)}
+        <h3>Crop</h3><p class="hint">Drag the handles on the sides of the picture to crop it.</p>${range('pz', 'Zoom', 100, 400, (q.pz || 1) * 100, '%')}${range('px', 'Left and right', 0, 100, (q.px ?? 0.5) * 100)}${range('py', 'Up and down', 0, 100, (q.py ?? 0.5) * 100)}`;
+      box.innerHTML = doBtn('page:', '← Back', 'full') + h;
+      tiles('[data-g=mask]', MASKS.map(m => ['mask:' + m, m ? SHAPES[m][0] : 'No shape']), (_, i) => thumb({ type: MASKS[i] ? 'shape' : 'rect', shape: MASKS[i], w: 0.62, h: 0.8, fill: '#7c5cff' }));
+      tiles('[data-g=look]', Object.keys(LOOKS).map(k => ['look:' + k, k]), ([, name]) => { const d = document.createElement('span'), pic = logoPics.get(q.pic), k = Math.max(110 / pic.width, 60 / pic.height), small = 'thumb' + q.pic; if (!logoPics.has(small)) { const c = document.createElement('canvas'); c.width = 110; c.height = 60; c.getContext('2d').drawImage(pic, (110 - pic.width * k) / 2, (60 - pic.height * k) / 2, pic.width * k, pic.height * k); logoPics.set(small, c); } const c = document.createElement('canvas'); c.width = 110; c.height = 60; c.getContext('2d').drawImage(picOf({ pic: small, adj: LOOKS[name] }), 0, 0); d.append(c, name); return d; });
+      h = null;
+    }
+    if (h !== null) box.innerHTML = doBtn('page:', '← Back', 'full') + h;
+  } else if (ed.tab === 'text') {
+    box.innerHTML = `${WORDS.map(([n, o], i) => `<button class="full" data-do="word:${i}" style="font-size:${[22, 17, 14][i]}px;font-weight:${o.bold ? 700 : 400}">Add ${i === 2 ? 'body text' : i ? 'a subheading' : 'a heading'}</button>`).join('')}<h3>Text styles</h3><div class="tiles two words" data-g="ws"></div><h3>Buttons</h3><div class="tiles two words" data-g="bt"></div>`;
+    tiles('[data-g=ws]', WORD_STYLES.map((s, i) => ['style:' + i, s[0]]), (_, i) => thumb(wordLayer(WORD_STYLES[i][1], WORD_STYLES[i][0]), 220, 100));
+    tiles('[data-g=bt]', BUTTONS.map((s, i) => ['button:' + i, s[0] + ' button']), (_, i) => thumb(wordLayer(BUTTONS[i][1], 'Get started', 'button'), 220, 100));
+  } else if (ed.tab === 'shapes') {
+    box.innerHTML = '<h3>Shapes and lines</h3><div class="tiles" data-g="sh"></div><p class="hint" style="margin-top:10px">Tap one to add it, then change its color, outline and shadow from the bar on top. The letters are keyboard shortcuts.</p>';
+    tiles('[data-g=sh]', Object.entries(SHAPES).map(([k, s]) => ['shape:' + k, s[0]]), ([k]) => thumb({ type: 'shape', shape: k.slice(6), w: 0.68, h: k === 'shape:line' ? 0.07 : k === 'shape:ribbon' || k === 'shape:arrow' ? 0.5 : 0.82, fill: '#7c5cff' }), k => (SHAPE_KEYS[k.slice(6)] ? `<kbd>${SHAPE_KEYS[k.slice(6)]}</kbd>` : ''));
+  } else if (ed.tab === 'icons') {
+    box.innerHTML = `<h3>Icons</h3><div class="tiles ic">${Object.entries(ICONS).map(([k, [n, d]]) => `<button data-do="icon:${k}" title="${n}" aria-label="${n}">${svgOf(d)}</button>`).join('')}</div>`;
+  } else if (ed.tab === 'pics') {
+    box.innerHTML = `<label class="btn primary full" for="edFile">Add your picture</label><button id="edLogo" class="gold full" title="Add your logo from My brand">+ Logo<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+      <p class="hint">You can also drop a picture on the page, or paste one with Ctrl/⌘+V. Pictures stay on your device.</p><p class="hint" id="edPicMsg" role="status"></p><p class="hint">After adding one, tap <b>Photo</b> on top for filters, cropping and shapes.</p>`;
+  } else if (ed.tab === 'draw') {
+    const on = ed.tool === 'pen', wipe = ed.tool === 'erase';
+    box.innerHTML = `<h3>Paint</h3><div class="tiles two">${Object.entries(BRUSHES).map(([k, b]) => doBtn('pen:' + k, b[0] + key(b[3]), on && ed.pen.kind === k ? 'on' : '')).join('')}</div>${doBtn('tool:erase', 'Eraser' + key('E'), 'full gapped ' + (wipe ? 'on' : ''))}
+      <p class="hint">${wipe ? 'Drag over a drawing to erase it.' : on ? 'Draw on your page. Hold Shift for a straight line.' : 'Pick a brush, then draw on your page.'}</p>${on || wipe ? doBtn('tool:', 'Stop' + key('V'), 'full') : ''}${range('penw', 'Thickness', 1, 40, ed.pen.w)}<p class="hint">Keys: ${key('[')} thinner, ${key(']')} thicker</p>${colorGrid(ed.pen.c)}`;
+  } else if (ed.tab === 'page') {
+    box.innerHTML = `<h3>Change what's already there</h3><p class="hint">Glance only has a picture of your page, but you can still take parts of it, move them and remove them.</p>${doBtn('tool:lift', 'Move a part of my page', 'full ' + (ed.tool === 'lift' ? 'on' : ''))}${doBtn('tool:cover', 'Remove a part of my page', 'full ' + (ed.tool === 'cover' ? 'on' : ''))}${doBtn('tool:blur', 'Blur a part of my page', 'full ' + (ed.tool === 'blur' ? 'on' : ''))}<p class="hint">When you move or remove a part, the gap is filled with the color around it, so it works best on plain backgrounds.</p>`;
+  } else {
+    const ls = [...v.layers].reverse();
+    box.innerHTML = `<h3>Layers</h3>${ls.length ? '<p class="hint">The top of the list is in front.</p>' : '<p class="hint">Everything you add shows up here.</p>'}${ls.map(x => `<div class="lay ic ${state.lids.includes(x.id) ? 'on' : ''} ${x.hide ? 'off' : ''}" data-lay="${x.id}"><button class="nm" data-lay-do="pick">${esc(layerName(x))}</button>
+      ${[['up', '↑', 'Move forward'], ['down', '↓', 'Move backward'], ['hide', svgOf(ICONS.eye[1] + (x.hide ? 'M4 4l16 16' : '')), x.hide ? 'Show' : 'Hide'], ['lock', svgOf(x.lock ? ICONS.lock[1] : 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.500-2'), x.lock ? 'Unlock' : 'Lock']].map(([k, t, n]) => `<button data-lay-do="${k}" title="${n}" aria-label="${n} ${esc(layerName(x))}">${t}</button>`).join('')}</div>`).join('')}`;
+  }
+  box.dataset.at = at; box.scrollTop = was === at ? top : 0;
+}
+
+/* ----- adding things ----- */
+function spot(w, h) {
+  // the middle of what is on screen, or of the first screen on a tall page
+  const L = state.layout, n = curV().layers.length % 6 * 0.02, z = (state.zoom || 1) > 1 && L; let x = 0.5, y = Math.min(0.42, state.fold ? state.fold * 0.55 : 1);
+  if (z) { x = (canvas.width / 2 - L.x) / L.w; y = (canvas.height / 2 - L.y) / L.h; }
+  return { x: Math.max(0, Math.min(1 - w, x - w / 2 + n)), y: Math.max(0, Math.min(1 - h, y - h / 2 + n)) };
+}
+function putLayer(l) {
+  if (!state.img) return; if (!state.edit) enterEdit(); stopType(); ed.tool = ''; const v = curV(); snapLayers();
+  const q = { id: layerId++, text: '', ...l }; fitText(q); Object.assign(q, spot(q.w, q.h)); v.layers.push(q); pick([q.id]);
+  refreshLayers(true); edBar(); return q;
+}
+function addLayer(type, o = {}) {
   if (!state.img) return; if (!state.edit) enterEdit();
-  const v = curV(), ar = v.base.width / v.base.height; snapLayers();
-  const n = v.layers.length, off = (n % 5) * 0.03;
-  const l = { id: layerId++, type, x: 0.38 + off, y: 0.4 + off, w: 0.2, h: 0.08, fill: '#ff5a36', ink: '#ffffff', text: '', bold: false };
-  if (type === 'text') Object.assign(l, { h: 0.06, text: 'Your text here', ink: '#1b1b1f', bold: true });
-  if (type === 'button') Object.assign(l, { h: Math.min(0.09, 0.07 * ar), text: 'Get started', bold: true });
-  if (type === 'rect') Object.assign(l, { w: 0.24, h: 0.24 * ar * 0.6, fill: '#2f6bff' });
-  if (type === 'logo') { const pic = logoPics.get(brand.logo); Object.assign(l, { pic: brand.logo.length + ':' + brand.logo.slice(-40), x: 0.05, y: 0.03, w: 0.16, h: 0.16 * ar * pic.height / pic.width }); logoPics.set(l.pic, pic); }
-  if (type === 'ellipse') Object.assign(l, { w: 0.12, h: 0.12 * ar, fill: '#ffc83d' });
-  if (l.y + l.h > 1) l.y = Math.max(0, 1 - l.h);
-  fitText(l); v.layers.push(l); state.lsel = v.layers.length - 1;
-  refreshLayers(true); edBar();
-  if (l.text) { const t = $('#edText'); t.focus(); t.select(); }
+  const { width: W, height: H } = curV().base, ar = W / H, k = looksLikePhone(W, H) ? 1.8 : 1, tall = s => s * k * ar / 1000;
+  if (type === 'text' || type === 'button') { const { s = type === 'text' ? 44 : 22, ...more } = o, l = wordLayer({ ...more, h: tall(s) / (type === 'text' ? 0.74 : 0.42) }, o.text || (type === 'text' ? 'Your text here' : 'Get started'), type); return startType(putLayer(l)); }
+  if (type === 'logo') { const pic = logoPics.get(brand.logo), key = brand.logo.length + ':' + brand.logo.slice(-40); logoPics.set(key, pic); return putLayer({ type, pic: key, w: 0.16 * k, h: 0.16 * k * ar * pic.height / pic.width }); }
+  if (type === 'icon') return putLayer({ type, icon: o.icon, name: ICONS[o.icon][0], w: 0.07 * k, h: 0.07 * k * ar, ink: '#1b1b1f' });
+  const s = o.shape || type, w = 0.16 * k; // a shape
+  return putLayer({ type: s === 'rect' || s === 'ellipse' ? s : 'shape', shape: s, name: SHAPES[s][0], fill: { line: '#1b1b1f', ellipse: '#ffc83d' }[s] || '#2f6bff', w: s === 'line' ? 0.3 : w, h: s === 'line' ? tall(4) : w * ar * ({ rect: 0.62, arrow: 0.5, ribbon: 0.32, bubble: 0.7 }[s] || 1), ...(s === 'line' ? { quiet: true } : {}) });
 }
-function delLayer() {
-  const v = curV(); if (state.lsel < 0) return; snapLayers();
-  const gone = together(selLayer()); v.layers = v.layers.filter(l => !gone.includes(l)); state.lsel = -1; refreshLayers(true); edBar();
+async function addPics(files) {
+  for (const f of files) {
+    try {
+      const { key, c } = keepPic(await openPicture(f)), { width: W, height: H } = curV().base, ar = W / H; let w = Math.min(0.4, c.width / W), h = w * ar * c.height / c.width; if (h > 0.6) { w *= 0.6 / h; h = 0.6; }
+      putLayer({ type: 'pic', pic: key, name: fileName(f), w, h });
+    } catch (e) { ed.tab = 'pics'; ed.page = ''; edPanel(); $('#edPicMsg').textContent = "Couldn't open that picture. Try a PNG or JPG."; }
+  }
+}
+function liftPart(b, keep) {
+  // takes a part of the page: covers the old place with the color around it, and makes the part a picture that can move
+  const v = curV(), { width: W, height: H } = v.base, x = Math.round(b.x * W), y = Math.round(b.y * H), w = Math.min(W - x, Math.round(b.w * W)), h = Math.min(H - y, Math.round(b.h * H)); if (w < 4 || h < 4) return;
+  const g = v.base.getContext('2d'), tally = new Map(), ring = (rx, ry, rw, rh) => { if (rx < 0 || ry < 0 || rx + rw > W || ry + rh > H) return; const d = g.getImageData(rx, ry, rw, rh).data; for (let i = 0; i < d.length; i += 4) { const k = hex([d[i], d[i + 1], d[i + 2]]); tally.set(k, (tally.get(k) || 0) + 1); } };
+  ring(x, y - 2, w, 1); ring(x, y + h + 1, w, 1); ring(x - 2, y, 1, h); ring(x + w + 1, y, 1, h);
+  const fill = [...tally].sort((a, c) => c[1] - a[1])[0]?.[0] || '#ffffff', box = { x: x / W, y: y / H, w: w / W, h: h / H }; snapLayers();
+  const cover = { id: layerId++, type: 'rect', name: 'Cover-up', text: '', fill, quiet: true, ...box }, at = v.layers.filter(l => l.quiet && l.type === 'rect').length; v.layers.splice(Math.min(at, v.layers.length), 0, cover);
+  if (keep) { const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(v.base, x, y, w, h, 0, 0, w, h); const l = { id: layerId++, type: 'pic', pic: keepPic(c, 1600).key, name: 'Part of my page', text: '', ...box }; v.layers.push(l); pick([l.id]); ed.tool = ''; } else pick([]);
+  refreshLayers(true); edBar();
+}
+function blurPart(b) {
+  // the part is shrunk to a few dots first, so what was there can't be read back
+  const v = curV(), { width: W, height: H } = v.base, x = Math.round(b.x * W), y = Math.round(b.y * H), w = Math.min(W - x, Math.round(b.w * W)), h = Math.min(H - y, Math.round(b.h * H)); if (w < 4 || h < 4) return;
+  const mk = (cw, ch) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(cw)); c.height = Math.max(1, Math.round(ch)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; return [c, g]; }, k = Math.max(16, W / 50), [dots, dg] = mk(w / k, h / k), [out, og] = mk(w, h);
+  dg.drawImage(state.views.original, x, y, w, h, 0, 0, dots.width, dots.height); og.drawImage(dots, 0, 0, w, h); snapLayers();
+  v.layers.push({ id: layerId++, type: 'pic', pic: keepPic(out).key, name: 'Blurred part', text: '', quiet: true, x: x / W, y: y / H, w: w / W, h: h / H }); refreshLayers(true); edBar();
+}
+const LOOK_KEYS = ['fill', 'fill2', 'ga', 'ink', 'stroke', 'sw', 'dash', 'op', 'fx', 'round', 'font', 'bold', 'italic', 'under', 'caps', 'ls', 'mark', 'hollow'];
+function useStyle() {
+  // copies the look of one thing to another, but only the parts both of them have
+  const from = ed.style; change(l => {
+    const both = isWords(from) && isWords(l), H = curV().base.height, fs = both ? layerFont(from, H).fs : 0, filled = x => ['button', 'rect', 'ellipse', 'shape'].includes(x.type);
+    for (const k of LOOK_KEYS) {
+      if (['font', 'bold', 'italic', 'under', 'caps', 'ls'].includes(k) && !both) continue; if (['mark', 'hollow'].includes(k) && !(from.type === 'text' && l.type === 'text')) continue;
+      if (['fill', 'fill2', 'ga'].includes(k) && !(filled(from) && filled(l))) continue; if (k === 'ink' && (!from.ink || !l.ink || (l.type === 'button') !== (from.type === 'button'))) continue;
+      if (['stroke', 'sw', 'dash'].includes(k) && (from.type === 'draw') !== (l.type === 'draw')) continue; if (k === 'round' && from.type !== l.type) continue;
+      if (from[k] === undefined) delete l[k]; else l[k] = from[k];
+    }
+    if (both) setSize(l, fs);
+  });
+}
+function useBrush(k) { ed.tab = 'draw'; ed.page = ''; ed.tool = 'pen'; ed.pen.kind = k; if (k === 'mark' && ed.pen.c === '#e11d48') ed.pen.c = '#ffc83d'; pick([]); edBar(); render(); }
+/* one key for each tool, while editing. They stay clear of 1 to 9, 0, + and -, which change the view */
+const TOOL_KEYS = { t: () => addLayer('text'), b: () => addLayer('button'), r: () => addLayer('shape', { shape: 'rect' }), c: () => addLayer('shape', { shape: 'ellipse' }), o: () => addLayer('shape', { shape: 'ellipse' }), l: () => addLayer('shape', { shape: 'line' }), a: () => addLayer('shape', { shape: 'arrow' }), s: () => addLayer('shape', { shape: 'star' }), y: () => addLayer('shape', { shape: 'triangle' }), p: () => useBrush('pen'), h: () => useBrush('mark'), e: () => { ed.tab = 'draw'; ed.page = ''; ed.tool = 'erase'; pick([]); edBar(); render(); }, m: () => { ed.tab = 'page'; ed.page = ''; ed.tool = 'lift'; pick([]); edBar(); render(); }, v: () => { ed.tool = ''; edBar(); render(); } };
+const SHAPE_KEYS = { rect: 'R', ellipse: 'C', triangle: 'Y', star: 'S', arrow: 'A', line: 'L' };
+function copies(ls, dx = 0.02) {
+  const g = new Map(), v = curV(), ar = v.base.width / v.base.height, out = ls.map(l => { const o = { ...JSON.parse(JSON.stringify(l)), id: layerId++, lock: false, x: l.x + dx, y: l.y + dx * ar }; if (o.group) { if (!g.has(o.group)) g.set(o.group, 'g' + layerId++); o.group = g.get(o.group); } return o; });
+  snapLayers(); v.layers.push(...out); pick(out.map(l => l.id)); refreshLayers(true); edBar();
+}
+const inOrder = p => curV().layers.filter(l => p.includes(l));
+function delLayer() { const v = curV(), p = picked(); if (!p.length) return; snapLayers(); v.layers = v.layers.filter(l => !p.includes(l)); pick([]); refreshLayers(true); edBar(); }
+function reorder(p, way) {
+  const v = curV(), rest = v.layers.filter(l => !p.includes(l)), mine = inOrder(p), i = way === 'front' ? rest.length : way === 'back' ? 0 : Math.max(0, Math.min(rest.length, rest.filter(l => v.layers.indexOf(l) < v.layers.indexOf(mine[way === 'up' ? mine.length - 1 : 0])).length + (way === 'up' ? 1 : -1)));
+  snapLayers(); v.layers = [...rest.slice(0, i), ...mine, ...rest.slice(i)]; refreshLayers(true); edBar();
+}
+
+/* ----- typing right on the page ----- */
+function startType(l) {
+  if (!l || !isWords(l)) return; stopType(); pick([l.id]); ed.typing = l.id;
+  const t = document.createElement('textarea'); t.id = 'edType'; t.value = l.text; t.maxLength = 600; t.spellcheck = false; t.setAttribute('aria-label', 'Type your text'); $('#stage').append(t);
+  let first = true; const was = JSON.stringify(curV().layers);
+  t.addEventListener('input', () => { if (first) { snapLayers(was); first = false; } l.text = l.type === 'button' ? t.value.replace(/\n/g, ' ') : t.value; fitText(l); refreshLayers(false); $('#edUndo').disabled = false; });
+  t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (l.type === 'button' || e.ctrlKey || e.metaKey))) { e.preventDefault(); stopType(); } });
+  t.addEventListener('blur', () => { if (ed.typing === l.id) stopType(); });
+  edBar(); render(); t.focus({ preventScroll: true }); t.select(); return l;
+}
+function stopType() {
+  const t = $('#edType'), v = curV(); if (!t) return; const l = v.layers.find(o => o.id === ed.typing); ed.typing = 0; t.remove();
+  if (l && !l.text.trim()) { v.layers = v.layers.filter(o => o !== l); pick([]); }
+  refreshLayers(true); edBar();
+}
+function placeType(L) {
+  // keeps the typing box exactly over the words, so only its cursor shows
+  const t = $('#edType'), l = curV()?.layers?.find(o => o.id === ed.typing); if (!t || !l) return;
+  const d = L.dpr, w = l.w * L.w / d, h = l.h * L.h / d, { fs } = layerFont(l, L.h / d), but = l.type === 'button';
+  Object.assign(t.style, { left: (L.x + l.x * L.w) / d + 'px', top: (L.y + l.y * L.h) / d + 'px', width: w + 'px', height: h + 'px', padding: `0 ${but ? 0 : fs * 0.108}px`, fontFamily: (FONTS[l.font] || FONTS[''])[1], fontSize: fs + 'px', fontWeight: l.bold ? 700 : 500, fontStyle: l.italic ? 'italic' : 'normal', lineHeight: h / (l.n || 1) + 'px', letterSpacing: (l.ls || 0) * fs + 'px', textTransform: l.caps ? 'uppercase' : 'none', textAlign: but ? 'center' : l.align || 'left', whiteSpace: l.wrap ? 'pre-wrap' : 'pre', transform: l.rot ? `rotate(${l.rot}deg)` : 'none' });
+}
+
+/* ----- dragging on the page ----- */
+const HANDLES = { nw: [-1, -1], ne: [1, -1], se: [1, 1], sw: [-1, 1], n: [0, -1], e: [1, 0], s: [0, 1], w: [-1, 0] };
+function pickBox() {
+  // the frame around what is picked, in page pixels, measured from its middle
+  const p = picked(), v = curV(); if (!p.length) return null; const W = v.base.width, H = v.base.height, one = p.length === 1 ? p[0] : null, b = one || around(p);
+  return { one, rot: (one?.rot || 0) * Math.PI / 180, cx: (b.x + b.w / 2) * W, cy: (b.y + b.h / 2) * H, w: b.w * W, h: b.h * H, lock: p.some(l => l.lock) };
+}
+function handlesOf(B, L) {
+  // the frame's handles, in canvas pixels
+  if (!B || B.lock || ed.typing) return []; const k = L.w / curV().base.width, d = L.dpr, w = B.w * k, h = B.h * k, cx = L.x + B.cx * k, cy = L.y + B.cy * k, c = Math.cos(B.rot), s = Math.sin(B.rot), at = (x, y) => [cx + x * c - y * s, cy + x * s + y * c], t = B.one?.type;
+  const line = t === 'shape' && B.one.shape === 'line', sides = !t || ['logo', 'icon', 'draw'].includes(t) ? '' : isWords(B.one) || line ? 'ew' : 'nesw', out = [];
+  for (const [key, [sx, sy]] of Object.entries(HANDLES)) {
+    if (key.length === 2 ? line : !sides.includes(key) || (!line && (sx ? h : w) < 34 * d)) continue;
+    const m = 3 * d; out.push({ key, sx, sy, p: at(sx * (w / 2 + m), sy * (h / 2 + m)) });
+  }
+  if (B.one) { const up = at(0, -h / 2 - 28 * d), low = up[1] < 12 * d || up[0] < 0 || up[0] > canvas.width; out.push({ key: 'turn', p: low ? at(0, h / 2 + 28 * d) : up, low }); }
+  return out;
+}
+const canvasAt = (p, L) => [L.x + p.x * L.w, L.y + p.y * L.h];
+function layerHandle(p, ev) {
+  const L = state.layout; if (!L) return null; const [x, y] = canvasAt(p, L), tol = (ev?.pointerType === 'touch' ? 22 : 11) * L.dpr; let best = null, near = tol;
+  for (const h of handlesOf(pickBox(), L)) { const d = Math.hypot(h.p[0] - x, h.p[1] - y); if (d <= near) { near = d; best = h; } } return best;
 }
 function hitLayer(p) {
-  const ls = curV()?.layers || [];
-  for (let i = ls.length - 1; i >= 0; i--) { const l = ls[i]; if (p.x >= l.x && p.x <= l.x + l.w && p.y >= l.y && p.y <= l.y + l.h) return i; }
-  return -1;
-}
-function layerHandle(p, ev) {
-  const l = selLayer(), L = state.layout; if (!l || !L) return false;
-  const tol = (ev && ev.pointerType === 'touch' ? 22 : 11) * L.dpr;
-  return Math.abs(p.x - (l.x + l.w)) * L.w <= tol && Math.abs(p.y - (l.y + l.h)) * L.h <= tol;
+  const v = curV(), ls = v?.layers || [], W = v.base.width, H = v.base.height, slack = 4 * W / 1000;
+  for (let i = ls.length - 1; i >= 0; i--) {
+    const l = ls[i]; if (l.hide) continue; const a = -(l.rot || 0) * Math.PI / 180, dx = (p.x - l.x - l.w / 2) * W, dy = (p.y - l.y - l.h / 2) * H, x = dx * Math.cos(a) - dy * Math.sin(a), y = dx * Math.sin(a) + dy * Math.cos(a);
+    if (Math.abs(x) <= l.w * W / 2 + slack && Math.abs(y) <= l.h * H / 2 + slack) return l;
+  }
+  return null;
 }
 function editDown(p, ev) {
-  if (layerHandle(p, ev)) { snapLayers(); const l = selLayer(); state.drag = { mode: 'lresize', ar: l.w / l.h }; return; }
-  const i = hitLayer(p);
-  if (i < 0) { state.lsel = -1; state.drag = null; edBar(); render(); return; }
-  snapLayers(); state.lsel = i; const l = selLayer();
-  state.drag = { mode: 'lmove', dx: p.x - l.x, dy: p.y - l.y }; edBar(); render();
+  const typed = ed.typing; stopType(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  const v = curV(), base = { sx: ev.clientX, sy: ev.clientY, x0: p.x, y0: p.y, was: JSON.stringify(v.layers), moved: false };
+  if (ed.tool === 'pen') { state.drag = { ...base, mode: 'lpen', pts: [[p.x, p.y]] }; return; }
+  if (ed.tool === 'erase') { state.drag = { ...base, mode: 'lerase' }; eraseAt(state.drag, p); return; }
+  if (ed.tool === 'style') { const to = hitLayer(p); if (to) { pick([to.id]); useStyle(); } ed.tool = ''; edBar(); render(); return; }
+  if (ed.tool) { state.drag = { ...base, mode: 'lbox', x1: p.x, y1: p.y }; return; }
+  const hd = layerHandle(p, ev); if (hd) { state.drag = { ...base, mode: hd.key === 'turn' ? 'lturn' : 'lsize', hd, B: pickBox(), orig: new Map(picked().map(l => [l.id, { ...l }])) }; return; }
+  const l = hitLayer(p), again = l && ed.tap.id === l.id && performance.now() - ed.tap.t < 400 && l.id !== typed; ed.tap = { t: again ? 0 : performance.now(), id: l?.id };
+  if (!l) { if (!ev.shiftKey) pick([]); state.drag = { ...base, mode: 'lmarq', x1: p.x, y1: p.y, keep: [...state.lids] }; edBar(); render(); return; }
+  if (again) { pick([l.id]); state.drag = { ...base, mode: 'ltap', type: isWords(l) && !l.lock ? l : null }; edBar(); render(); return; }
+  const mine = together(l).map(o => o.id), on = state.lids.includes(l.id); let narrow = null;
+  if (ev.shiftKey) pick(on ? state.lids.filter(id => !mine.includes(id)) : [...state.lids, ...mine]);
+  else if (!on) pick([...mine.filter(id => id !== l.id), l.id]);
+  else if (state.lids.length > 1) narrow = isGroup(picked()) ? [l.id] : mine; // a second tap picks just this one
+  state.drag = { ...base, mode: 'lmove', narrow, orig: new Map(picked().filter(o => !o.lock).map(o => [o.id, { ...o }])), box: null }; edBar(); render();
+}
+function snapTo(d, b, dx, dy, L) {
+  // pulls a moving thing onto the page's middle and edges, and onto the edges and middles of other things
+  const others = curV().layers.filter(l => !l.hide && !d.orig.has(l.id)).map(boundsOf), tx = 6 * L.dpr / L.w, ty = 6 * L.dpr / L.h; d.gx = d.gy = null;
+  const best = (at, size, lines, tol) => { let r = null; for (const g of lines) for (const f of [0, 0.5, 1]) { const off = g - (at + size * f); if (Math.abs(off) <= (r ? Math.abs(r.off) - 1e-9 : tol)) r = { off, g }; } return r; };
+  const x = best(b.x + dx, b.w, [0, 0.5, 1, ...others.flatMap(o => [o.x, o.x + o.w / 2, o.x + o.w])], tx), y = best(b.y + dy, b.h, [0, 0.5, 1, ...others.flatMap(o => [o.y, o.y + o.h / 2, o.y + o.h])], ty);
+  if (x) { dx += x.off; d.gx = x.g; } if (y) { dy += y.off; d.gy = y.g; } return [dx, dy];
+}
+function sizeLayers(d, p, ev) {
+  const v = curV(), W = v.base.width, H = v.base.height, B = d.B, { sx, sy } = d.hd, c = Math.cos(B.rot), s = Math.sin(B.rot), turn = (x, y) => [x * c - y * s, x * s + y * c];
+  // the opposite side stays where it is
+  const [ox, oy] = turn(-sx * B.w / 2, -sy * B.h / 2), ax = B.cx + ox, ay = B.cy + oy, m = { x: (p.x - d.x0) * W, y: (p.y - d.y0) * H }, dx = m.x * c + m.y * s, dy = -m.x * s + m.y * c;
+  let w = Math.max(3, B.w + sx * dx), h = Math.max(3, B.h + sy * dy); const o = B.one && d.orig.get(B.one.id), t = o?.type, corner = sx && sy, free = corner && ['rect', 'ellipse', 'shape'].includes(t) && !ev.shiftKey;
+  if (!free && corner) { const k = Math.max(0.02, (w * B.w + h * B.h) / (B.w * B.w + B.h * B.h)); w = B.w * k; h = B.h * k; }
+  if (!o) { // several things grow together, from the corner that stays
+    const k = Math.max(0.05, w / B.w); for (const [id, q] of d.orig) { const l = v.layers.find(x => x.id === id), cx = (ax + ((q.x + q.w / 2) * W - ax) * k) / W, cy = (ay + ((q.y + q.h / 2) * H - ay) * k) / H; Object.assign(l, { w: q.w * k, h: q.h * k }); if (q.minW) l.minW = q.minW * k; if (q.sw) l.sw = q.sw * k; fitText(l); l.x = cx - l.w / 2; l.y = cy - l.h / 2; } return;
+  }
+  const l = v.layers.find(x => x.id === o.id); l.w = w / W; l.h = h / H; if (t === 'draw') l.sw = o.sw * w / B.w;
+  if (isWords(l)) { l.n = o.n; if (corner) { if (o.minW) l.minW = o.minW * w / B.w; } else { l.h = o.h; if (t === 'text') l.wrap = true; else l.minW = l.w; } fitText(l); }
+  const [nx, ny] = turn(sx * l.w * W / 2, sy * l.h * H / 2); l.x = (ax + nx) / W - l.w / 2; l.y = (ay + ny) / H - l.h / 2; if (isWords(l) && !corner) { const [, top] = turn(0, l.h * H / 2 - B.h / 2); l.y += top / H; }
+}
+function eraseAt(d, p) {
+  // removes drawings under the pointer. Only drawings: other things have Delete
+  const v = curV(), W = v.base.width, H = v.base.height, x = p.x * W, y = p.y * H, near = l => {
+    const r = l.sw * W / 2000 + 6 * W / 1000, a = -(l.rot || 0) * Math.PI / 180, cx = (l.x + l.w / 2) * W, cy = (l.y + l.h / 2) * H, dx = x - cx, dy = y - cy, qx = cx + (dx * Math.cos(a) - dy * Math.sin(a)) * (l.fx2 ? -1 : 1), qy = cy + (dx * Math.sin(a) + dy * Math.cos(a)) * (l.fy2 ? -1 : 1), pts = l.pts.map(q => [(l.x + q[0] * l.w) * W, (l.y + q[1] * l.h) * H]);
+    return pts.some((q, i) => { const [ax, ay] = q, [bx, by] = pts[i + 1] || q, n = (bx - ax) ** 2 + (by - ay) ** 2, t = n ? Math.max(0, Math.min(1, ((qx - ax) * (bx - ax) + (qy - ay) * (by - ay)) / n)) : 0; return Math.hypot(ax + t * (bx - ax) - qx, ay + t * (by - ay) - qy) <= r; });
+  }, left = v.layers.filter(l => l.type !== 'draw' || l.lock || l.hide || !near(l));
+  if (left.length < v.layers.length) { v.layers = left; d.gone = true; refreshLayers(false); }
 }
 function editMove(p, ev) {
-  const d = state.drag, l = selLayer();
-  if (!d) { canvas.style.cursor = layerHandle(p, ev) ? 'nwse-resize' : hitLayer(p) >= 0 ? 'move' : 'default'; return; }
-  if (!l) return;
+  const d = state.drag, v = curV(), L = state.layout;
+  if (!d) { const h = ed.tool ? null : layerHandle(p, ev); canvas.style.cursor = ed.tool ? 'crosshair' : h ? (h.key === 'turn' ? 'grab' : ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'][Math.round(((Math.atan2(h.sx, -h.sy) * 180 / Math.PI + (selLayer()?.rot || 0)) % 180 + 180) / 45) % 4]) : hitLayer(p) ? 'move' : 'default'; return; }
+  if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 3) return; d.moved = true;
+  if (d.mode === 'ltap') return;
+  if (d.mode === 'lpen') { if (ev.shiftKey) d.pts = [d.pts[0], [p.x, p.y]]; else d.pts.push([p.x, p.y]); render(); return; }
+  if (d.mode === 'lerase') { eraseAt(d, p); return; }
+  if (d.mode === 'lbox') { d.x1 = clamp01(p.x); d.y1 = clamp01(p.y); render(); return; }
+  if (d.mode === 'lmarq') {
+    d.x1 = p.x; d.y1 = p.y; const x0 = Math.min(d.x0, p.x), x1 = Math.max(d.x0, p.x), y0 = Math.min(d.y0, p.y), y1 = Math.max(d.y0, p.y);
+    pick([...d.keep, ...v.layers.filter(l => { const b = boundsOf(l); return !l.hide && !l.lock && b.x < x1 && b.x + b.w > x0 && b.y < y1 && b.y + b.h > y0; }).flatMap(l => together(l).map(o => o.id))]); render(); return;
+  }
+  if (!d.orig.size) return;
   if (d.mode === 'lmove') {
-    const ls = together(l), b = around(ls), keep = (v, at, size) => Math.max(Math.min(0, -at), Math.min(Math.max(0, 1 - size - at), v)); // stay on the page
-    const mx = keep(p.x - d.dx - l.x, b.x, b.w), my = keep(p.y - d.dy - l.y, b.y, b.h); for (const o of ls) { o.x += mx; o.y += my; }
+    d.box ||= around([...d.orig.values()]); let dx = p.x - d.x0, dy = p.y - d.y0; if (ev.shiftKey) { if (Math.abs(dx * L.w) > Math.abs(dy * L.h)) dy = 0; else dx = 0; }
+    const keep = (at, size, m) => Math.max(0.02 - at - size / 2, Math.min(0.98 - at - size / 2, m)); // its middle stays on the page
+    [dx, dy] = snapTo(d, d.box, keep(d.box.x, d.box.w, dx), keep(d.box.y, d.box.h, dy), L);
+    for (const [id, o] of d.orig) { const l = v.layers.find(x => x.id === id); l.x = o.x + dx; l.y = o.y + dy; }
+  } else if (d.mode === 'lturn') {
+    const l = selLayer(), W = v.base.width, H = v.base.height; let a = Math.atan2(p.y * H - d.B.cy, p.x * W - d.B.cx) * 180 / Math.PI + (d.hd.low ? -90 : 90); a = ((a + 180) % 360 + 360) % 360 - 180;
+    const near = Math.round(a / 45) * 45; if (ev.shiftKey) a = Math.round(a / 15) * 15; else if (Math.abs(a - near) < 3) a = near; l.rot = Math.round(a);
+  } else sizeLayers(d, p, ev);
+  refreshLayers(false);
+}
+function editUp(d) {
+  if (d.mode === 'lerase') { if (d.gone) { snapLayers(d.was); refreshLayers(true); edBar(); } return; }
+  if (d.mode === 'ltap') { if (d.type) startType(d.type); return; }
+  const v = curV(), W = v.base.width, H = v.base.height;
+  if (d.mode === 'lpen') {
+    const xs = d.pts.map(q => q[0]), ys = d.pts.map(q => q[1]), x = Math.min(...xs), y = Math.min(...ys), w = Math.max(1 / W, Math.max(...xs) - x), h = Math.max(1 / H, Math.max(...ys) - y); snapLayers();
+    v.layers.push({ id: layerId++, type: 'draw', name: ed.pen.kind === 'mark' ? 'Highlighter' : 'Drawing', text: '', x, y, w, h, ink: ed.pen.c, sw: ed.pen.w * BRUSHES[ed.pen.kind][1], quiet: true, ...BRUSHES[ed.pen.kind][2], pts: d.pts.map(q => [+((q[0] - x) / w).toFixed(4), +((q[1] - y) / h).toFixed(4)]) }); refreshLayers(true); edBar(); return;
   }
-  else {
-    l.h = Math.max(0.015, Math.min(1 - l.y, p.y - l.y));
-    if (l.type === 'text' || l.type === 'button') fitText(l);
-    else if (l.type === 'logo') { l.w = Math.min(1 - l.x, l.h * d.ar); l.h = l.w / d.ar; } // never stretch a logo
-    else if (ev.shiftKey) l.w = Math.min(1 - l.x, l.h * d.ar);
-    else l.w = Math.max(0.01, Math.min(1 - l.x, p.x - l.x));
-    if (l.type === 'button') l.w = Math.max(l.w, Math.min(1 - l.x, p.x - l.x));
+  if (d.mode === 'lbox') {
+    const at = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) }, m = 3 / W; let b = d.moved && at.w > 0.004 && at.h > 0.004 ? at : null;
+    if (!b && v.scan) { const q = v.scan.pills.map(s => boxOf(v.scan, s)).find(s => d.x0 >= s.x && d.x0 <= s.x + s.w && d.y0 >= s.y && d.y0 <= s.y + s.h); if (q) b = { x: Math.max(0, q.x - m), y: Math.max(0, q.y - m), w: q.w + 2 * m, h: q.h + 2 * m }; } // a tap on a button
+    if (b) { b.x = clamp01(b.x); b.y = clamp01(b.y); if (ed.tool === 'blur') blurPart(b); else liftPart(b, ed.tool === 'lift'); } else render(); return;
   }
-  d.moved = true; refreshLayers(false);
+  if (d.mode === 'lmarq') { edBar(); render(); return; }
+  if (!d.moved) { if (d.narrow) { pick([...d.narrow]); edBar(); } render(); return; }
+  if (d.was !== JSON.stringify(v.layers)) snapLayers(d.was); refreshLayers(true); edBar();
 }
 function drawEditUI(L) {
-  const ls = curV()?.layers || [], dpr = L.dpr;
-  ctx.save();
-  ls.forEach((l, i) => {
-    const x = L.x + l.x * L.w, y = L.y + l.y * L.h, w = l.w * L.w, h = l.h * L.h;
-    const on = i === state.lsel;
-    ctx.setLineDash(on ? [] : [4 * dpr, 4 * dpr]); ctx.lineWidth = (on ? 2 : 1) * dpr;
-    ctx.strokeStyle = on ? '#7c5cff' : 'rgba(124,92,255,.6)'; ctx.strokeRect(x - 2 * dpr, y - 2 * dpr, w + 4 * dpr, h + 4 * dpr);
-    if (on) { const s = 9 * dpr; ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.fillRect(x + w - s / 2, y + h - s / 2, s, s); ctx.strokeRect(x + w - s / 2, y + h - s / 2, s, s); }
-  });
-  ctx.restore();
+  const dpr = L.dpr, d = state.drag, v = curV(), k = L.w / v.base.width, p = picked(), c = ctx, frame = (l, dash) => {
+    c.save(); c.translate(L.x + (l.x + l.w / 2) * L.w, L.y + (l.y + l.h / 2) * L.h); c.rotate((l.rot || 0) * Math.PI / 180); const w = l.w * L.w + 6 * dpr, h = l.h * L.h + 6 * dpr; c.setLineDash(dash ? [4 * dpr, 4 * dpr] : []); c.strokeRect(-w / 2, -h / 2, w, h); c.restore(); };
+  c.save(); c.strokeStyle = '#7c5cff';
+  c.lineWidth = dpr; if (p.length > 1) p.forEach(l => frame(l, true)); else if (p[0]?.group) frame(around(together(p[0])), true);
+  c.lineWidth = 2 * dpr; if (p.length) frame(p.length === 1 ? p[0] : around(p));
+  if (d && (d.mode === 'lmove') && d.moved) {
+    c.strokeStyle = '#ec4899'; c.lineWidth = 1.5 * dpr; c.beginPath(); if (d.gx !== null && d.gx !== undefined) { c.moveTo(L.x + d.gx * L.w, L.y); c.lineTo(L.x + d.gx * L.w, L.y + L.h); } if (d.gy !== null && d.gy !== undefined) { c.moveTo(L.x, L.y + d.gy * L.h); c.lineTo(L.x + L.w, L.y + d.gy * L.h); } c.stroke();
+  }
+  if (d && (d.mode === 'lmarq' || d.mode === 'lbox') && d.moved) { const x = L.x + Math.min(d.x0, d.x1) * L.w, y = L.y + Math.min(d.y0, d.y1) * L.h, w = Math.abs(d.x1 - d.x0) * L.w, h = Math.abs(d.y1 - d.y0) * L.h; c.fillStyle = 'rgba(124,92,255,.15)'; c.fillRect(x, y, w, h); c.lineWidth = 1.5 * dpr; c.strokeRect(x, y, w, h); }
+  if (d && d.mode === 'lpen') { c.strokeStyle = ed.pen.c; c.globalAlpha = ed.pen.kind === 'mark' ? 0.4 : 1; c.lineCap = c.lineJoin = 'round'; c.lineWidth = ed.pen.w * BRUSHES[ed.pen.kind][1] * L.w / 1000; if (ed.pen.kind === 'dash') c.setLineDash([c.lineWidth * 2.5, c.lineWidth * 2.5]); c.beginPath(); trace(c, d.pts.map(q => [L.x + q[0] * L.w, L.y + q[1] * L.h])); c.stroke(); }
+  else if (!d || d.mode !== 'lmove') for (const h of handlesOf(pickBox(), L)) {
+    c.setLineDash([]); c.fillStyle = '#fff'; c.strokeStyle = '#7c5cff'; c.lineWidth = 2 * dpr; c.beginPath();
+    if (h.key === 'turn') { c.arc(...h.p, 9 * dpr, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(...h.p, 4 * dpr, 0.9, 5.4); c.lineWidth = 1.5 * dpr; { const x = h.p[0] + 4 * dpr * Math.cos(5.4), y = h.p[1] + 4 * dpr * Math.sin(5.4); c.moveTo(x + 1.5 * dpr, y - 3.5 * dpr); c.lineTo(x + 0.5 * dpr, y + dpr); c.lineTo(x - 3.5 * dpr, y); } } else if (h.key.length === 1) { const a = pickBox().rot; c.save(); c.translate(...h.p); c.rotate(a + (h.sy ? Math.PI / 2 : 0)); c.roundRect(-3 * dpr, -9 * dpr, 6 * dpr, 18 * dpr, 3 * dpr); c.restore(); c.fill(); } else { c.arc(...h.p, 6 * dpr, 0, 7); c.fill(); }
+    c.stroke();
+  }
+  c.restore(); placeType(L);
 }
-function editLayer(fn, full) { const l = selLayer(); if (!l) return; fn(l); fitText(l); refreshLayers(!!full); }
+
+/* ----- buttons, sliders and keys ----- */
+function change(fn, only) { snapLayers(); for (const l of picked()) if (!only || only(l)) { fn(l); fitText(l); } refreshLayers(true); edBar(); }
+function setSize(l, fs) { const k = Math.max(4, Math.min(600, fs)) / layerFont(l, curV().base.height).fs, cx = l.x + l.w / 2, a = l.align || 'left'; l.h *= k; if (l.wrap) l.w = Math.min(1, l.w * k); if (l.minW) l.minW *= k; if (l.type === 'button' || l.rot || l.align === 'center') { fitText(l); l.x = cx - l.w / 2; } else if (a === 'right') { const r = cx + l.w / 2; fitText(l); l.x = r - l.w; } }
+function alignTo(k) {
+  const units = new Map(); for (const l of picked()) { if (l.lock) continue; const u = l.group || l.id; units.set(u, [...(units.get(u) || []), l]); }
+  const U = [...units.values()], to = U.length > 1 ? around(U.flat()) : { x: 0, y: 0, w: 1, h: 1 }; if (!U.length) return; snapLayers();
+  for (const ls of U) { const b = around(ls), dx = { l: to.x - b.x, c: to.x + (to.w - b.w) / 2 - b.x, r: to.x + to.w - b.w - b.x }[k] || 0, dy = { t: to.y - b.y, m: to.y + (to.h - b.h) / 2 - b.y, b: to.y + to.h - b.h - b.y }[k] || 0; ls.forEach(l => { l.x += dx; l.y += dy; }); } refreshLayers(true); edBar();
+}
+function evenOut(ax) {
+  const units = new Map(), sz = ax === 'x' ? 'w' : 'h'; for (const l of picked()) { if (l.lock) continue; const u = l.group || l.id; units.set(u, [...(units.get(u) || []), l]); }
+  const U = [...units.values()].map(ls => ({ ls, b: around(ls) })).sort((a, b) => a.b[ax] + a.b[sz] / 2 - b.b[ax] - b.b[sz] / 2); if (U.length < 3) return; snapLayers();
+  const from = U[0].b[ax], last = U[U.length - 1].b, gap = (last[ax] + last[sz] - from - U.reduce((n, u) => n + u.b[sz], 0)) / (U.length - 1); let at = from;
+  for (const u of U) { u.ls.forEach(l => { l[ax] += at - u.b[ax]; }); at += u.b[sz] + gap; } refreshLayers(true); edBar();
+}
+function groupThem() { const v = curV(), p = inOrder(picked()); if (p.length < 2) return; snapLayers(); const g = 'g' + layerId++, i = v.layers.indexOf(p[p.length - 1]); p.forEach(l => { l.group = g; delete l.block; }); const rest = v.layers.filter(l => !p.includes(l)), n = v.layers.slice(0, i).filter(l => !p.includes(l)).length; v.layers = [...rest.slice(0, n), ...p, ...rest.slice(n)]; refreshLayers(true); edBar(); }
+const hasColor = k => l => TARGETS.some(t => t[0] === k && t[2](l));
+function paint(c) { const k = ed.tgt; change(l => { l[k] = c; if (k === 'fill' && c === 'none') { delete l.fill2; if (!l.sw) { l.sw = 2; l.stroke = l.ink && isWords(l) ? '#1b1b1f' : '#2f6bff'; } if (l.type === 'button' && l.ink === '#ffffff') l.ink = l.stroke; } }, hasColor(k)); }
+function edDo(what) {
+  const i = what.indexOf(':'), k = i < 0 ? what : what.slice(0, i), a = i < 0 ? '' : what.slice(i + 1), l = selLayer();
+  if (k === 'word') { const o = WORDS[+a]; addLayer('text', { ...o[1], text: ['Your heading', 'Your subheading', 'Write something here'][+a] }); }
+  else if (k === 'style') addLayer('text', { ...WORD_STYLES[+a][1], text: 'Your text here' }); else if (k === 'button') addLayer('button', BUTTONS[+a][1]);
+  else if (k === 'shape') addLayer('shape', { shape: a }); else if (k === 'icon') addLayer('icon', { icon: a });
+  else if (k === 'page') { ed.page = ed.page === a ? '' : a; edBar(); }
+  else if (k === 'color') { const same = ed.page === 'color' && ed.tgt === a; ed.tgt = a; ed.page = same ? '' : 'color'; edBar(); }
+  else if (k === 'tool') { ed.tool = ed.tool === a ? '' : a; pick([]); edBar(); render(); }
+  else if (k === 'pen') useBrush(a);
+  else if (k === 'paint') { if (!ed.page && ed.tab === 'draw') { ed.pen.c = a; edPanel(); } else paint(a); }
+  else if (!l) return;
+  else if (k === 'type') startType(l); else if (k === 'style-copy') { ed.style = { ...l }; ed.tool = 'style'; pick([]); edBar(); render(); } else if (k === 'copy') copies(inOrder(picked())); else if (k === 'del') delLayer();
+  else if (['front', 'back', 'up', 'down'].includes(k)) reorder(picked(), k); else if (k === 'to') alignTo(a); else if (k === 'even') evenOut(a);
+  else if (k === 'group') groupThem(); else if (k === 'ungroup') { const gs = new Set(picked().map(x => x.group)); snapLayers(); for (const x of curV().layers) if (gs.has(x.group)) { delete x.group; delete x.block; } refreshLayers(true); edBar(); }
+  else if (['bold', 'italic', 'under', 'caps'].includes(k)) { const on = !l[k]; change(x => { x[k] = on; }, isWords); } else if (k === 'align') change(x => { x.align = a; }, x => x.type === 'text');
+  else if (k === 'small' || k === 'big') { const f = Math.max(1, Math.round(layerFont(l, curV().base.height).fs * 0.08)) * (k === 'big' ? 1 : -1); change(x => setSize(x, layerFont(x, curV().base.height).fs + f), isWords); }
+  else if (k === 'lock') { const on = !l.lock; change(x => { x.lock = on; }); } else if (k === 'fx') change(x => { x.fx = a; }); else if (k === 'dash') { const on = !l.dash; change(x => { x.dash = on; }); }
+  else if (k === 'mark') { const on = l.mark ? '' : '#fde047'; change(x => { x.mark = on; }, x => x.type === 'text'); } else if (k === 'hollow') { const on = !l.hollow; change(x => { x.hollow = on; if (on && !x.sw) x.sw = 2; if (on) x.stroke = x.stroke || x.ink; else if (x.stroke === x.ink) x.sw = 0; }, x => x.type === 'text'); }
+  else if (k === 'blend') { const on = !l.fill2; change(x => { if (on) { x.fill2 = '#ec4899'; x.ga = x.ga || 0; } else delete x.fill2; }, x => hasColor('fill')(x) && x.fill !== 'none'); }
+  else if (k === 'flipx' || k === 'flipy') change(x => { const f = k === 'flipx' ? 'fx2' : 'fy2'; x[f] = !x[f]; }, x => !isWords(x) && x.type !== 'logo');
+  else if (k === 'mask') change(x => { x.mask = a; const b = curV().base; if (a && x.h * b.height > 0 && ['ellipse', 'heart', 'star', 'hexagon'].includes(a)) { const s = Math.min(x.w * b.width, x.h * b.height), cx = x.x + x.w / 2, cy = x.y + x.h / 2; x.w = s / b.width; x.h = s / b.height; x.x = cx - x.w / 2; x.y = cy - x.h / 2; } }, x => x.type === 'pic');
+  else if (k === 'look') change(x => { x.adj = { ...LOOKS[a] }; }, x => x.type === 'pic');
+}
+let slideWas = null; // how things were before a slider or color started moving
+function edSlide(t) {
+  const k = t.dataset.do, n = +t.value; if (k === 'penw') { ed.pen.w = n; t.previousElementSibling.textContent = n; return; } if (k === 'paint' && !ed.page) { ed.pen.c = t.value; return; }
+  slideWas ??= JSON.stringify(curV().layers); if (t.type === 'range') t.previousElementSibling.textContent = Math.round(n) + (t.dataset.unit || '');
+  for (const l of picked()) {
+    if (k === 'op') l.op = 1 - n / 100; else if (k === 'round') l.round = n / 100; else if (k === 'sw' && l.type !== 'logo' && l.type !== 'icon') { l.sw = n; if (l.type !== 'draw' && !l.stroke) l.stroke = l.type === 'text' ? '#ffffff' : '#111111'; } else if (k === 'iw') l.iw = n / 10;
+    else if (k === 'ls') l.ls = n / 100; else if (k === 'lh' && l.type === 'text') { l.h *= n / 100 / lineGap(l); l.lh = n / 100; } else if (k === 'rot') l.rot = n; else if (k === 'ga') l.ga = n; else if (k === 'fill2') { if (l.fill2) l.fill2 = t.value; }
+    else if (k.startsWith('adj-')) { if (l.type === 'pic') l.adj = { ...l.adj, [k[4]]: n }; } else if (k === 'pz') l.pz = n / 100; else if (k === 'px' || k === 'py') l[k] = n / 100; else if (k === 'paint' && hasColor(ed.tgt)(l)) l[ed.tgt] = t.value;
+    fitText(l);
+  }
+  refreshLayers(false);
+}
 $('#editBtn').addEventListener('click', () => state.edit ? exitEdit() : enterEdit());
 $('#edDone').addEventListener('click', exitEdit);
-document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addLayer(b.dataset.add)));
-let typeSnap = false;
-$('#edText').addEventListener('focus', () => { typeSnap = false; });
-$('#edText').addEventListener('input', e => { if (!typeSnap) { snapLayers(); typeSnap = true; } editLayer(l => { l.text = e.target.value; }); });
-$('#edText').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
-$('#edBold').addEventListener('click', () => { snapLayers(); editLayer(l => { l.bold = !l.bold; }, true); edBar(); });
-$('#edFill').addEventListener('input', e => editLayer(l => { l.fill = e.target.value; }));
-$('#edInk').addEventListener('input', e => editLayer(l => { l.ink = e.target.value; }));
-$('#edFill').addEventListener('change', () => refreshLayers(true));
-$('#edInk').addEventListener('change', () => refreshLayers(true));
-$('#edSw').addEventListener('click', e => {
-  const b = e.target.closest('[data-c]'), l = selLayer(); if (!b || !l) return;
-  snapLayers(); editLayer(x => { if (x.type === 'text') x.ink = b.dataset.c; else x.fill = b.dataset.c; }, true); edBar();
+$('#edUndo').addEventListener('click', () => stepLayers(state.lundo, state.lredo));
+$('#edRedo').addEventListener('click', () => stepLayers(state.lredo, state.lundo));
+$('#edRail').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; ed.tab = b.dataset.tab; ed.page = ''; ed.tool = ed.tab === 'draw' ? 'pen' : ''; if (ed.tool) pick([]); edBar(); render(); });
+for (const at of ['#editBar', '#edPanel']) {
+  $(at).addEventListener('click', e => { const b = e.target.closest('button[data-do]'); if (b) edDo(b.dataset.do); });
+  $(at).addEventListener('input', e => { if (e.target.matches('[type=range], [type=color]')) edSlide(e.target); });
+  $(at).addEventListener('change', e => {
+    const t = e.target, k = t.dataset.do; if (!k) return; t.blur();
+    if (k === 'font') change(l => { l.font = t.value; }, isWords); else if (k === 'size') { if (+t.value) change(l => setSize(l, +t.value), isWords); }
+    else if (slideWas) { if (slideWas !== JSON.stringify(curV().layers)) snapLayers(slideWas); slideWas = null; refreshLayers(true); edBar(); } else edPanel();
+  });
+  $(at).addEventListener('keydown', e => { if (e.target.matches('input, select')) { if (e.key === 'Enter') e.target.blur(); e.stopPropagation(); } });
+}
+$('#edPanel').addEventListener('click', e => {
+  const b = e.target.closest('[data-lay-do]'); if (!b) return; const l = curV().layers.find(o => o.id === +b.closest('.lay').dataset.lay), k = b.dataset.layDo; if (!l) return;
+  if (k === 'pick') { const s = e.shiftKey ? state.lids : []; pick([...s, l.id]); edBar(); render(); } else if (k === 'up' || k === 'down') reorder([l], k); else { snapLayers(); l[k] = !l[k]; if (l.hide) pick(state.lids.filter(id => id !== l.id)); refreshLayers(true); edBar(); }
 });
-$('#edDel').addEventListener('click', delLayer);
-$('#edUp').addEventListener('click', () => { const v = curV(), l = selLayer(); if (!l) return; snapLayers(); const up = together(l); v.layers = [...v.layers.filter(o => !up.includes(o)), ...up]; state.lsel = v.layers.indexOf(l); refreshLayers(true); });
-$('#edSave').addEventListener('click', () => { if (state.img) download(state.views.original, 'glance-design.png'); });
+$('#edFile').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; addPics(f); });
+canvas.addEventListener('mousedown', e => { if (state.edit) e.preventDefault(); }); // a tap on the page must not take the cursor out of the words
+let nudgeT = 0;
+function editKey(ev) {
+  // keys while editing. True when the key was used here
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(ev.target.tagName)) return false; const k = ev.key.toLowerCase(), v = curV(), p = picked();
+  if (ev.ctrlKey || ev.metaKey) {
+    if (k === 'z' && (ev.shiftKey ? state.lredo : state.lundo).length) { ev.shiftKey ? stepLayers(state.lredo, state.lundo) : stepLayers(state.lundo, state.lredo); return true; } if (k === 'y') { stepLayers(state.lredo, state.lundo); return true; }
+    if (k === 'a') { pick(v.layers.filter(l => !l.hide && !l.lock).map(l => l.id)); edBar(); render(); return true; }
+    if (!p.length) return false; if (k === 'd') { copies(inOrder(p)); return true; } if (k === 'g') { edDo(ev.shiftKey ? 'ungroup' : 'group'); return true; } return false;
+  }
+  if (!ev.altKey && !ev.shiftKey && TOOL_KEYS[k] && !document.querySelector('dialog[open], .mlist.open')) { TOOL_KEYS[k](); return true; }
+  if (ed.tool === 'pen' && (k === '[' || k === ']')) { ed.pen.w = Math.max(1, Math.min(40, ed.pen.w + (k === ']' ? 2 : -2))); edPanel(); return true; }
+  if (ev.key === 'Escape' && ed.tool) { ed.tool = ''; edBar(); render(); return true; }
+  if (!p.length) return false;
+  if (ev.key === 'Escape') { pick([]); edBar(); render(); return true; } if (ev.key === 'Delete' || ev.key === 'Backspace') { delLayer(); return true; }
+  if (ev.key === ']') { reorder(p, 'up'); return true; } if (ev.key === '[') { reorder(p, 'down'); return true; }
+  if (ev.key === 'Enter' && p.length === 1 && isWords(p[0]) && ev.target.tagName !== 'BUTTON') { startType(p[0]); return true; }
+  const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+  if (dir) { const now = performance.now(), s = (ev.shiftKey ? 10 : 1); if (now - nudgeT > 800) snapLayers(); nudgeT = now; for (const l of p) if (!l.lock) { l.x += dir[0] * s / v.base.width; l.y += dir[1] * s / v.base.height; } refreshLayers(false); $('#edUndo').disabled = false; return true; }
+  return false;
+}
+/* copy and paste. The words "Glance copy" on the clipboard mean the things kept in ed.clip */
+const CLIP = 'Glance copy', inField = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName || '') || !!document.querySelector('dialog[open]');
+for (const w of ['copy', 'cut']) document.addEventListener(w, e => { const p = state.edit && !inField() ? inOrder(picked()) : []; if (!p.length) return; ed.clip = JSON.parse(JSON.stringify(p)); e.clipboardData.setData('text/plain', CLIP); e.preventDefault(); if (w === 'cut') delLayer(); });
+function editPaste(e) {
+  // true when what was pasted went on the page
+  if (!state.edit || inField()) return false; const f = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'))?.getAsFile(); if (f) { addPics([f]); return true; }
+  const t = (e.clipboardData?.getData('text/plain') || '').trim().slice(0, 600); if (t === CLIP) { if (ed.clip.length) { copies(ed.clip); ed.clip = JSON.parse(JSON.stringify(picked())); } return true; } if (t) { addLayer('text', { s: 24, text: t }); stopType(); return true; } return false;
+}
+$('#edSave').addEventListener('click', () => { stopType(); if (state.img) download(state.views.original, 'glance-design.png'); });
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
 $('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
 
@@ -2856,7 +3411,7 @@ const FREE_TOUR = [
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
   ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
-  ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
+  ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, shapes, icons, your own pictures and drawings, or move and remove parts of the page. Watch the score change as you go. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
@@ -2878,7 +3433,7 @@ const PRO_TOUR = [
   ['#manyBtn', 'Pro: check many pages', 'Add up to 12 screenshots at once. The page that needs the most work comes first.'],
   ['#testBtn', 'Pro: test button colors', 'Tries different colors on your button and ranks which one gets noticed most.'],
   ['#promoBtn', 'Pro: social pictures', 'Turns your page into 6 pictures, sized for Instagram, YouTube, Pinterest and link previews.'],
-  ['#editBtn', 'Pro: ready-made blocks', 'Open Add to picture and tap + Blocks to drop in a review, a price box, a sign-up form and more.'],
+  ['#editBtn', 'Pro: ready-made blocks', 'Open Add to picture and tap Blocks to drop in a review, a price box, a sign-up form and more.'],
   ['#brandBtn', 'Pro: my brand', 'Save your logo and colors once. Then use them in Add to picture, the improved page and PDF reports.'],
   ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
@@ -3169,9 +3724,10 @@ $('#brandForm').addEventListener('submit', e => {
   for (const v of state.versions) v.better = null;
   if (state.edit) swatches(); render(); renderWhy();
 });
-$('#edLogo').addEventListener('click', () => {
+$('#edPanel').addEventListener('click', e => {
+  if (!e.target.closest('#edLogo')) return;
   if (needPro('Adding your logo')) return;
-  if (!logoPics.has(brand.logo)) { openBrand('Choose your logo here first, then tap + Logo again.'); return; }
+  if (!logoPics.has(brand.logo)) { openBrand('Choose your logo here first, then tap + Logo again, under Pictures.'); return; }
   addLayer('logo');
 });
 
@@ -3246,7 +3802,7 @@ function addBlock(i) {
   const B = BLOCKS[i], v = curV(), W = v.base.width, H = v.base.height, k = looksLikePhone(W, H) ? 1.8 : 1, w = B[1] === 1000 ? 1 : B[1] * k / 1000, h = B[2] * k * W / H / 1000;
   const x = (1 - w) / 2, y = B[1] === 1000 ? 0 : Math.max(0, Math.min(1 - h, 0.3 * Math.min(1, (k > 1 ? 1.8 : 0.62) * W / H))); // on the first screen
   snapLayers(); const group = 'g' + layerId++, ls = blockLayers(B, W, H, { x, y, k }).map(l => ({ ...l, id: layerId++, group }));
-  ls.forEach(l => fitText(l)); v.layers.push(...ls); state.lsel = v.layers.indexOf(ls.find(l => l.text)); refreshLayers(true); edBar();
+  ls.forEach(l => fitText(l)); v.layers.push(...ls); pick(ls.map(l => l.id)); refreshLayers(true); edBar();
 }
 function blockPic(B) {
   // wide blocks show just their middle or left part, so the words stay readable
@@ -3255,7 +3811,8 @@ function blockPic(B) {
   for (const l of blockLayers(B, W, H, { x: B[1] === 1000 ? 0 : 20 / W, y: (H - B[2]) / 2 / H, k: B[1] === 1000 ? 1 : 1000 / W })) { fitText(l, W, H); drawLayer(g, l, W, H); }
   return c;
 }
-$('#edBlocks').addEventListener('click', () => {
+$('#edRail').addEventListener('click', e => {
+  if (!e.target.closest('#edBlocks')) return;
   if (needPro('Adding ready-made blocks')) return;
   $('#blockOut').innerHTML = BLOCKS.map((b, i) => `<div class="card"><div class="pic"></div><div class="top">${b[0]}</div><button type="button" data-block="${i}" aria-label="Add ${b[0]}">Add</button></div>`).join('');
   $('#blockOut').querySelectorAll('.pic').forEach((d, i) => d.append(blockPic(BLOCKS[i]))); $('#blockDlg').showModal();
@@ -3388,12 +3945,13 @@ async function renderSaved() {
 }
 $('#saveBtn').addEventListener('click', () => saveDesign());
 async function saveDesign() {
+  stopType();
   if (!state.img) { saveMsg('Load a design first.'); return; }
   const img = state.img, v = state.views.original, id = savedIds.get(img);
   const t = document.createElement('canvas'); t.width = 156; t.height = Math.max(1, Math.round(156 * Math.min(1, v.height / v.width)));
   t.getContext('2d').drawImage(v, 0, 0, t.width, 156 * v.height / v.width);
   const d = { name: state.versions[state.cur].name, score: state.analysis?.score ?? null, els: JSON.parse(JSON.stringify(state.els)), fold: state.fold, ...ticks(curV()),
-    img: v.toDataURL('image/jpeg', 0.9), thumb: t.toDataURL('image/jpeg', 0.8) };
+    img: v.toDataURL('image/jpeg', 0.9), edit: JSON.parse(JSON.stringify(packEdit(curV()))), thumb: t.toDataURL('image/jpeg', 0.8) };
   try {
     const old = id && await db('readonly', s => s.get(id));
     if (old) await db('readwrite', s => s.put({ ...d, id, name: old.name })); else savedIds.set(img, await db('readwrite', s => s.add(d)));
@@ -3414,8 +3972,8 @@ $('#savedList').addEventListener('click', async e => {
       await db('readwrite', s => s.delete(id)); saveMsg('Deleted.'); renderSaved(); return;
     }
     if (state.dirty && state.img && !b.dataset.ok) { askSave(() => { b.dataset.ok = '1'; b.click(); delete b.dataset.ok; }, 'continue'); return; }
-    const d = await db('readonly', s => s.get(id)), img = new Image();
-    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name, done: d.done, before: d.before }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
+    const d = await db('readonly', s => s.get(id)), edit = await unpackEdit(d.edit), img = new Image();
+    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name, done: d.done, before: d.before, edit }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
     img.src = d.img;
   } catch (err) { saveMsg("Couldn't reach your saved designs."); }
 });
