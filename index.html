@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Glance: does your design read the way you meant?</title>
-<meta name="description" content="Glance checks whether your design reads in the order you intended. Drop in a screenshot, rank what matters, and see what people will really notice first, with a match score, gaze path, heatmap and fixes. Free, runs in your browser.">
+<title>Glance: find out why visitors don't sign up or buy</title>
+<meta name="description" content="Add a screenshot of your page. Glance shows what is likely stopping people from signing up, buying or getting in touch, how to fix it, and a preview of an improved page. Free, runs in your browser.">
 <meta name="theme-color" content="#0f1115">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Cpath d='M8 32c6-11 14-17 24-17s18 6 24 17c-6 11-14 17-24 17S14 43 8 32z' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%230f1115'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://glance-design.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://glance-design.pages.dev/">
-<meta property="og:title" content="Glance: does your design read the way you meant?">
-<meta property="og:description" content="Rank what should be noticed first, then see the order your design really pulls the eye, with a match score and fixes.">
+<meta property="og:title" content="Glance: find out why visitors don't sign up or buy">
+<meta property="og:description" content="Add a screenshot of your page and see what is likely stopping people, how to fix it, and a preview of an improved version.">
 <meta property="og:image" content="https://glance-design.pages.dev/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -60,7 +60,7 @@
   #drop { position: absolute; inset: 24px; border: 2px dashed var(--line); border-radius: 16px; display: flex;
     flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: var(--muted); text-align: center; }
   #drop.hover { border-color: var(--intent); color: var(--text); }
-  #drop h2 { color: var(--text); margin: 0; font-size: 22px; }
+  #drop h2 { color: var(--text); margin: 0; padding: 0 12px; font-size: 26px; line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
   .steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; list-style: none; padding: 0; margin: 10px 16px 0; counter-reset: s; }
   .steps li { counter-increment: s; max-width: 190px; font-size: 13px; text-align: left; display: flex; gap: 8px; align-items: flex-start; }
   .steps li::before { content: counter(s); flex: none; width: 22px; height: 22px; border-radius: 11px; background: var(--intent); color: #fff; font-weight: 700; font-size: 12px; display: grid; place-items: center; }
@@ -106,6 +106,20 @@
   .fix.ok { border-color: var(--good); } .fix.bad { border-color: var(--bad); }
   .fix b { display: block; margin-bottom: 3px; }
   .fix ul { margin: 4px 0 0; padding-left: 18px; color: var(--tip); }
+  aside h3.deeper { margin: 18px 0 4px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
+  #why h4 { margin: 16px 0 8px; font-size: 15px; }
+  #why .score { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--panel2); border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; }
+  #why .num { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; } #why .num.arrow { font-size: 22px; color: var(--muted); }
+  #why .fix.ok { margin-top: 10px; }
+  .fix.why p { margin: 4px 0 0; } .fix.why.sel { outline: 2px solid var(--intent); }
+  .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
+  .wbtn .n { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #a86400; color: #fff; font-size: 12px; display: grid; place-items: center; } .fix.bad .wbtn .n { background: #d42c3c; }
+  .swap { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .swap span { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); font-weight: 600; } .swap i { font-style: normal; } .swap small { color: var(--muted); }
+  .ask { margin: 0 0 10px; padding-left: 18px; } .ask li { margin: 5px 0; }
+  .seg.goalseg { display: flex; } .goalseg button { flex: 1; padding: 6px 4px; font-size: 14px; }
+  #pickBtn { width: 100%; margin-top: 8px; font-size: 14px; min-height: 40px; padding: 6px; }
+  .goals { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--text); font-weight: 600; } .goals button { font-size: 15px; padding: 8px 14px; }
+  #drop .lead { max-width: 520px; font-size: 16px; padding: 0 12px; }
   .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
   #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
     flex-direction: column; color: white; gap: 16px; text-align: center; }
@@ -116,13 +130,14 @@
   .muted { color: var(--muted); }
   .viewbar { padding-top: 0; border-bottom: 1px solid var(--line); }
   #toolbar { border-bottom: none; }
+  #stageWrap:not(:has(.has-img)) .viewbar { display: none; }
   .seg { display: inline-flex; }
   .seg > * { border-radius: 0; margin-left: -1px; }
   .seg > :first-child { border-radius: 10px 0 0 10px; margin-left: 0; }
   .seg > :last-child { border-radius: 0 10px 10px 0; }
   .seg button.on, .seg select.on { position: relative; z-index: 1; }
-  #cvd { width: 9.5em; }
-  .viewbar button { padding-left: 12px; padding-right: 12px; }
+  #cvd { width: 7.5em; }
+  .viewbar button { padding-left: 9px; padding-right: 9px; }
   select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; min-height: 46px; font: inherit; font-size: 16px; cursor: pointer; }
   select.on { background: var(--on); border-color: var(--intent); }
   .srow { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 3em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
@@ -155,7 +170,7 @@
   dialog input { display: block; width: 100%; margin-top: 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
   dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; }
   a.btn { text-decoration: none; display: inline-block; }
-  a.btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
+  .btn.primary { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
   .legal a { color: inherit; }
   #proMsg { min-height: 1.45em; margin: 8px 0 0; font-size: 13px; }
   .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
@@ -189,6 +204,8 @@
     main > *, #stageWrap > * { min-width: 0; }
     #stageWrap { height: auto; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 40px)); min-height: 280px; }
+    #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; margin: 12px; padding: 24px 8px; } #stage:not(.has-img) #canvas { display: none; }
+    .goals button { padding: 8px 9px; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
@@ -204,7 +221,7 @@
 <body>
 <header>
   <h1>Glance<span>.</span></h1><span id="restored"></span>
-  <p style="flex:1">Mark the order you <em>want</em> people to notice things. See the order your design <em>actually</em> pulls the eye.</p>
+  <p style="flex:1">Find out what may be stopping visitors from signing up, buying or getting in touch.</p>
   <button id="proBtn" class="gold">⭐ Go Pro</button>
 </header>
 <main>
@@ -229,7 +246,9 @@
     </div>
     <div class="toolbar viewbar">
       <div class="seg" role="group" aria-label="View">
-        <button data-view="original" class="on">Original</button>
+        <button data-view="why" class="on" title="Numbered problems on your page">Problems</button>
+        <button data-view="better" title="Your page next to a copy with the fixes drawn in">Improved</button>
+        <button data-view="original" title="The order people notice things">Boxes</button>
         <button data-view="heat">Heatmap</button>
         <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
         <button data-view="squint">Squint</button>
@@ -270,13 +289,15 @@
     <div id="stage">
       <canvas id="canvas"></canvas>
       <div id="drop">
-        <h2>Drop a screenshot of your design</h2>
-        <div>or paste it (Ctrl/⌘+V), upload it, or try the demo</div>
-        <div style="display:flex; gap:8px"><label class="btn" for="file">Upload image</label><button class="primary" id="demoBtn2">Try the demo</button></div>
+        <h2>People visit your page but don't sign up or buy?</h2>
+        <div class="lead">Add a screenshot. Glance shows what's likely stopping them, how to fix it, and what a better version could look like.</div>
+        <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
+        <div style="display:flex; gap:8px"><label class="btn primary" for="file">Upload my page</label><button id="demoBtn2">Try an example</button></div>
+        <div style="font-size:13px">You can also drop it here or paste it (Ctrl/⌘+V). It never leaves your device.</div>
         <ol class="steps">
-          <li><b>Box</b> the parts that matter, or tap Auto-find</li>
-          <li><b>Order</b> them the way you want people to notice them</li>
-          <li><b>See</b> the order people will really notice them, and how to fix it</li>
+          <li><span><b>See</b> the problems on your page, worst first</span></li>
+          <li><span><b>Compare</b> it with an improved copy, both scored</span></li>
+          <li><span><b>Fix</b> your page, add the new screenshot, and watch the score</span></li>
         </ol>
       </div>
     </div>
@@ -288,18 +309,26 @@
       <div class="seg" role="group" aria-label="Screen type" style="display:flex;margin-bottom:10px"><button data-phone="0" style="flex:1">Computer</button><button data-phone="1" style="flex:1">Phone</button></div>
       <div id="layoutTips"></div>
     </div>
-    <details class="sec" data-sec="mark" open><summary><span>1 · Mark what matters</span><span class="sum" id="sumMark"></span></summary>
+    <details class="sec" data-sec="why" open><summary><span>What's stopping people</span><span class="sum" id="sumWhy"></span></summary>
+    <p class="hint" id="goalQ2">What should people do on this page?</p>
+    <div class="seg goalseg" role="group" aria-labelledby="goalQ2"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
+    <button id="pickBtn" hidden>Choose the button</button>
+    <div id="why"></div>
+    </details>
+
+    <h3 class="deeper">Go deeper: the order people notice things</h3>
+    <details class="sec" data-sec="mark"><summary><span>1 · Mark what matters</span><span class="sum" id="sumMark"></span></summary>
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
     <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     <div id="elList"><p class="hint muted">No elements yet.</p></div>
     <button id="autoBtn2" style="width:100%">✨ Auto-find elements</button>
     </details>
 
-    <details class="sec" data-sec="reads" open><summary><span>2 · How it actually reads</span><span class="sum" id="sumReads"></span></summary>
+    <details class="sec" data-sec="reads"><summary><span>2 · How it actually reads</span><span class="sum" id="sumReads"></span></summary>
     <div id="results"><p class="hint muted">Box at least two elements to compare.</p></div>
     </details>
 
-    <details class="sec" data-sec="fixes" open><summary><span>3 · Fixes</span><span class="sum" id="sumFixes"></span></summary>
+    <details class="sec" data-sec="fixes"><summary><span>3 · Fixes</span><span class="sum" id="sumFixes"></span></summary>
     <div id="fixes"><p class="hint muted">Suggestions appear here.</p></div>
     </details>
 
@@ -374,10 +403,11 @@
   <div class="card">
     <h2 id="helpTitle">How to use Glance</h2>
     <ol style="padding-left:20px;margin:0">
-      <li>Paste, drop or upload a screenshot of your design.</li>
-      <li>Drag boxes around the parts that matter, or tap <b>Auto-find elements</b>.</li>
-      <li>Put the list in the order you <i>want</i> people to notice things.</li>
-      <li>Read the match score and the fixes. Change your design, load the new screenshot, and check <b>Versions</b>.</li>
+      <li>Paste, drop or upload a screenshot of your page, and pick what people should do there.</li>
+      <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
+      <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
+      <li>Fix your page, load the new screenshot, and check <b>Versions</b>.</li>
+      <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
     </ol>
     <h3>Keyboard shortcuts</h3>
@@ -386,7 +416,7 @@
       <tr><td><kbd>Ctrl</kbd>/<kbd>⌘</kbd> + <kbd>Z</kbd></td><td>Undo</td></tr>
       <tr><td><kbd>Delete</kbd></td><td>Remove the selected box</td></tr>
       <tr><td><kbd>Shift</kbd> + drag</td><td>Draw a new box on top of another one</td></tr>
-      <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Original, Heatmap, Gaze path, Squint…)</td></tr>
+      <tr><td><kbd>1</kbd> to <kbd>9</kbd></td><td>Switch view (Boxes, Heatmap, Gaze path, Squint…)</td></tr>
       <tr><td>Scroll wheel / pinch, or <kbd>+</kbd> <kbd>−</kbd></td><td>Zoom in and out</td></tr>
       <tr><td><kbd>Space</kbd> + drag</td><td>Move around when zoomed in</td></tr>
       <tr><td><kbd>0</kbd></td><td>Fit the design to the screen</td></tr>
@@ -403,7 +433,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const canvas = $('#canvas'), ctx = canvas.getContext('2d');
-const state = { img: null, views: {}, view: 'original', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1, undo: [], versions: [], cur: -1, demoFixed: false };
+const state = { goal: 'signup', picking: false, img: null, views: {}, view: 'why', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1, undo: [], versions: [], cur: -1, demoFixed: false };
 
 /* ---------- color helpers ---------- */
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -678,7 +708,7 @@ function adviceFor(i) {
 }
 
 /* ---------- auto-find elements ---------- */
-function autoFind(sal, lum) {
+function autoFind(sal, lum, taken = state.els, max = 8) {
   const { w, h, L } = lum, N = w * h;
   const edge = new Float32Array(N);
   for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
@@ -712,8 +742,8 @@ function autoFind(sal, lum) {
     .map(b => ({ ...b, score: regionStats(sal, b).score })).sort((a, b) => b.score - a.score);
   const keep = [];
   for (const c of cands) {
-    if (keep.length >= 8) break;
-    if (keep.some(k => overlap(k, c) > 0.5) || state.els.some(k => overlap(k, c) > 0.5)) continue;
+    if (keep.length >= max) break;
+    if (keep.some(k => overlap(k, c) > 0.5) || taken.some(k => overlap(k, c) > 0.5)) continue;
     // a row of look-alike items (nav links, tabs) only needs one representative
     if (keep.some(k => Math.abs(k.y - c.y) < 0.03 && Math.abs(k.h - c.h) < 0.03 && Math.abs(k.x + k.w / 2 - c.x - c.w / 2) < 0.25 && area(k) < 0.02 && area(c) < 0.02)) continue;
     keep.push(c);
@@ -743,6 +773,7 @@ function guessName(b) {
 }
 function runAutoFind() {
   if (!state.sal) return;
+  showBoxes();
   const found = autoFind(state.sal, state.lum);
   if (!found.length) return;
   snap();
@@ -929,6 +960,393 @@ function renderLayoutTips() {
 }
 document.querySelectorAll('[data-phone]').forEach(b => b.addEventListener('click', () => { state.phone = b.dataset.phone === '1'; render(); renderLayoutTips(); }));
 
+/* ---------- page check: what is likely stopping people ---------- */
+const GOALS = {
+  signup: { tab: 'Sign up', noun: 'sign-up button', act: 'sign up', wait: 'signing up' },
+  buy: { tab: 'Buy', noun: 'buy button', act: 'buy', wait: 'buying' },
+  contact: { tab: 'Contact me', noun: 'contact button', act: 'get in touch', wait: 'getting in touch' },
+  book: { tab: 'Book', noun: 'booking button', act: 'book', wait: 'booking' },
+};
+const hex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+const lumOf = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+const ratio = (a, b) => { const x = lumOf(a), y = lumOf(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const cdist = (a, b) => Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1]), Math.abs(a[2] - b[2]));
+const spread = c => Math.max(...c) - Math.min(...c); // 0 for grays, up to 255 for vivid colors
+function toHsl([r, g, b]) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, l = (mx + mn) / 2;
+  if (!d) return [0, 0, l];
+  const h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h * 60, d / (1 - Math.abs(2 * l - 1)), l];
+}
+function fromHsl([h, s, l]) {
+  const f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return [f(0), f(8), f(4)];
+}
+function passing(color, against, need) {
+  // the closest shade of `color` that reaches the needed contrast, moving away from the other color; null if none does
+  const [h, s, l] = toHsl(color), dir = lumOf(color) < lumOf(against) ? -1 : 1;
+  for (let k = 0; k <= 100; k++) {
+    const nl = l + dir * k / 100, c = fromHsl([h, s, Math.max(0, Math.min(1, nl))]);
+    if (ratio(c, against) >= need) return c;
+    if (nl <= 0 || nl >= 1) return null;
+  }
+  return null;
+}
+function looksLikePhone(w, h) {
+  const ar = h / w;
+  return (ar > 1.95 && ar < 2.4) || w <= 500 || (ar > 1.5 && [640, 720, 750, 828, 1080, 1125, 1170, 1179, 1206, 1242, 1284, 1290, 1320].includes(w));
+}
+/* Finds lines of text and the filled or outlined shapes behind them, with their colors and sizes.
+   Works on the picture's own pixels, because shrinking it first would wash out thin text. */
+function scanPage(src) {
+  const sc = Math.min(1, Math.sqrt(6e6 / (src.width * src.height))), w = Math.max(8, Math.round(src.width * sc)), h = Math.max(8, Math.round(src.height * sc));
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, N = w * h;
+  const phone = looksLikePhone(src.width, src.height);
+  // how many picture pixels make one screen pixel (2 on most new laptops, 3 on many phones)
+  const px = sc * (phone ? Math.max(1, src.width / 390) : src.width >= 2200 ? 2 : 1);
+  const at = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
+  const lines = [], stack = new Int32Array(N);
+  // twice: low edges catch faint text, high ones ignore the smudges JPEG leaves around strong text
+  for (const min of [16, 48]) {
+    // 1. edges, joined into letters
+    const edge = new Uint8Array(N);
+    for (let y = 0; y < h - 1; y++) for (let x = 0; x < w - 1; x++) {
+      const p = y * w + x, i = p * 4;
+      for (const [q, j] of [[p + 1, i + 4], [p + w, i + w * 4]])
+        if (Math.abs(d[i] - d[j]) > min || Math.abs(d[i + 1] - d[j + 1]) > min || Math.abs(d[i + 2] - d[j + 2]) > min) edge[p] = edge[q] = 1;
+    }
+    const glyphs = [];
+    for (let s0 = 0; s0 < N; s0++) {
+      if (edge[s0] !== 1) continue;
+      let n = 0, cnt = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; stack[n++] = s0; edge[s0] = 2;
+      while (n) {
+        const i = stack[--n], x = i % w, y = (i / w) | 0; cnt++;
+        if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+        for (let yy = Math.max(0, y - 1); yy <= Math.min(h - 1, y + 1); yy++) for (let xx = Math.max(0, x - 1); xx <= Math.min(w - 1, x + 1); xx++) {
+          const j = yy * w + xx; if (edge[j] === 1) { edge[j] = 2; stack[n++] = j; }
+        }
+      }
+      const gw = x1 - x0 + 1, gh = y1 - y0 + 1;
+      // letters are small and dense; outlines of cards and buttons are big and hollow
+      if (gh >= 5 && gh <= 170 * px && gw <= gh * 25 && cnt / (gw * gh) > (gh > 40 && gw < gh * 1.6 ? 0.06 : 0.2)) glyphs.push({ x0, x1, y0, y1 });
+    }
+    // 2. letters into lines
+    glyphs.sort((a, b) => a.x0 - b.x0);
+    let open = []; const raw = [];
+    for (const q of glyphs) {
+      const qh = q.y1 - q.y0 + 1; let best = null;
+      open = open.filter(l => l.x1 + 0.8 * Math.max(l.gh, qh) >= q.x0 || (raw.push(l), false));
+      for (const l of open) {
+        const ov = Math.min(l.y1, q.y1) - Math.max(l.y0, q.y0) + 1, r = qh / l.gh;
+        if (ov >= 0.6 * Math.min(l.y1 - l.y0 + 1, qh) && r < 2.4 && r > 0.35 && q.x0 - l.x1 <= 0.8 * Math.max(l.gh, qh) && (!best || l.x1 > best.x1)) best = l;
+      }
+      if (best) { best.x1 = Math.max(best.x1, q.x1); best.y0 = Math.min(best.y0, q.y0); best.y1 = Math.max(best.y1, q.y1); best.gh = Math.max(best.gh, qh); best.n++; }
+      else open.push({ ...q, gh: qh, n: 1 });
+    }
+    raw.push(...open);
+    // 3. keep what really looks like one color of text on one color of background
+    for (const q of raw) for (const l of splitRows(q, edge, w)) {
+      const lw = l.x1 - l.x0 + 1, lh = l.y1 - l.y0 + 1; if (lw < lh * 1.3 || lh < 5) continue;
+      const t = readLine(l, at, w, h, px); if (t && !lines.some(o => o.pass !== min && t.x0 < o.x1 && t.x1 > o.x0 && t.y0 < o.y1 && t.y1 > o.y0)) { t.pass = min; lines.push(t); }
+    }
+    // the holes inside big letters look like tiny text; drop anything that sits inside another line
+    const inner = t => lines.some(q => q !== t && q.size > t.size * 1.3 && t.x0 >= q.x0 - 2 && t.x1 <= q.x1 + 2 && t.y0 >= q.y0 - 2 && t.y1 <= q.y1 + 2);
+    const hole = t => glyphs.some(q => q.y1 - q.y0 > (t.y1 - t.y0) * 1.8 && t.x0 > q.x0 && t.x1 < q.x1 && t.y0 > q.y0 && t.y1 < q.y1);
+    lines.splice(0, lines.length, ...lines.filter(t => !inner(t) && !hole(t)));
+  }
+  lines.sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+  // 4. shapes with straight sides around a line: buttons, fields, labels
+  const pills = [];
+  for (const t of lines) { const p = shapeAround(t, at, w, h); if (p && !pills.some(q => Math.abs(q.x0 - p.x0) < 4 && Math.abs(q.y0 - p.y0) < 4)) { t.pill = p; pills.push(p); } }
+  return { w, h, px, phone, cv, d, at, lines, pills };
+}
+function splitRows(l, edge, w) {
+  // tails and tall letters can touch and join two rows of text: cut at the thin part between two thick bands
+  const n = l.y1 - l.y0 + 1, ink = new Float32Array(n);
+  for (let y = 0; y < n; y++) for (let x = l.x0; x <= l.x1; x++) if (edge[(l.y0 + y) * w + x]) ink[y]++;
+  const peak = Math.max(...ink), bands = [];
+  for (let y = 0; y < n; y++) if (ink[y] > peak * 0.45) { const b = bands[bands.length - 1]; if (b && y - b[1] <= Math.max(1, n * 0.12)) b[1] = y; else bands.push([y, y]); }
+  const big = bands.filter(b => b[1] - b[0] + 1 >= Math.max(4, n * 0.12)); if (big.length < 2) return [l];
+  const out = []; let from = 0;
+  for (let k = 0; k < big.length; k++) {
+    let cut = n - 1;
+    if (k < big.length - 1) { cut = big[k][1]; for (let y = big[k][1]; y <= big[k + 1][0]; y++) if (ink[y] <= ink[cut]) cut = y; }
+    // the middle of big hollow letters is thinner too, but never nearly empty
+    if (k < big.length - 1 && ink[cut] > peak * 0.22) continue;
+    out.push({ ...l, y0: l.y0 + from, y1: l.y0 + cut }); from = cut + 1;
+  }
+  return out;
+}
+function readLine(l, at, w, h, px) {
+  const x0 = Math.max(0, l.x0 - 1), x1 = Math.min(w - 1, l.x1 + 1), y0 = Math.max(0, l.y0 - 1), y1 = Math.min(h - 1, l.y1 + 1);
+  const step = Math.max(1, Math.round(Math.sqrt((x1 - x0) * (y1 - y0) / 30000))), pix = [], bins = new Map();
+  for (let y = y0; y <= y1; y += step) for (let x = x0; x <= x1; x += step) {
+    const c = at(x, y), k = (c[0] >> 4) << 8 | (c[1] >> 4) << 4 | c[2] >> 4; c.y = y; pix.push(c);
+    const b = bins.get(k) || [0, 0, 0, 0]; b[0]++; b[1] += c[0]; b[2] += c[1]; b[3] += c[2]; bins.set(k, b);
+  }
+  let top = null; for (const b of bins.values()) if (!top || b[0] > top[0]) top = b;
+  const bg = [1, 2, 3].map(i => top[i] / top[0]);
+  const far = pix.map(c => Math.hypot(c[0] - bg[0], c[1] - bg[1], c[2] - bg[2])), mx = Math.max(...far);
+  const same = far.filter(v => v < 26).length / pix.length; if (mx < 24 || same < 0.34) return null;
+  const ink = pix.map((c, i) => [far[i], c]).filter(v => v[0] > 0.3 * mx).sort((a, b) => b[0] - a[0]);
+  // the few strongest pixels show the real text color; the rest are softened edges
+  const pick = ink.slice(Math.floor(ink.length * 0.01), Math.max(3, Math.ceil(ink.length * 0.06)));
+  const fg = [0, 1, 2].map(k => pick.reduce((s, v) => s + v[1][k], 0) / pick.length);
+  const v = fg.map((c, k) => c - bg[k]), len = v[0] * v[0] + v[1] * v[1] + v[2] * v[2]; if (len < 400) return null;
+  let off = 0; const rows = new Float32Array(y1 - y0 + 1);
+  for (const c of pix) {
+    const t = Math.max(0, Math.min(1, ((c[0] - bg[0]) * v[0] + (c[1] - bg[1]) * v[1] + (c[2] - bg[2]) * v[2]) / len));
+    if (Math.hypot(c[0] - bg[0] - t * v[0], c[1] - bg[1] - t * v[1], c[2] - bg[2] - t * v[2]) > 46) off++; // room for the color noise JPEG pictures have
+    if (t > 0.35) rows[c.y - y0] += t;
+  }
+  if (off / pix.length > 0.12) return null;
+  const peak = Math.max(...rows); let a = 0, b = rows.length - 1;
+  while (a < b && rows[a] < peak * 0.03) a++;
+  while (b > a && rows[b] < peak * 0.4) b--; // rows with little ink at the bottom are the tails of g, p and y
+  const size = (b - a + step) / 0.73 / px;
+  if (size < 5) return null;
+  // letters mean many strokes side by side; a smooth blob in a photo has one or two
+  const cols = Math.floor((x1 - x0) / step) + 1; let turns = 0;
+  for (let y = a; y <= b; y += step) for (let x = 1, k = Math.floor(y / step) * cols; x < cols; x++) {
+    const p = pix[k + x - 1], q = pix[k + x]; if (!q) break;
+    if (Math.hypot(q[0] - bg[0], q[1] - bg[1], q[2] - bg[2]) > mx / 2 && Math.hypot(p[0] - bg[0], p[1] - bg[1], p[2] - bg[2]) <= mx / 2) turns++;
+  }
+  if (turns / (Math.floor((b - a) / step) + 1) < Math.max(1.8, 1.1 * (x1 - x0) / (size * px))) return null;
+  return { x0: l.x0, y0: l.y0, x1: l.x1, y1: l.y1, fg, bg, size, ratio: ratio(fg, bg), n: l.n };
+}
+function shapeAround(t, at, w, h) {
+  const near = (x, y) => cdist(at(x, y), t.bg) < 24, lh = t.y1 - t.y0 + 1, lw = t.x1 - t.x0 + 1;
+  // walk away from the text until the background color ends; a straight side stops every walk at the same place
+  const side = (n, start, walk, max) => {
+    const ends = []; for (let k = 0; k < n; k++) { let s = 0; while (s < max && walk(k, start + s)) s++; ends.push(s); }
+    const s = [...ends].sort((a, b) => a - b), m = s[n >> 1];
+    return m < max && ends.filter(e => Math.abs(e - m) <= 2).length >= n * 0.75 ? m : -1;
+  };
+  const xs = k => Math.round(t.x0 + lw * (0.1 + 0.8 * k / 8)), ys = k => Math.round(t.y0 + lh * (0.2 + 0.6 * k / 4)), mv = Math.round(lh * 2.2 + 6);
+  const up = side(9, 2, (k, s) => t.y0 - s >= 0 && near(xs(k), t.y0 - s), mv), dn = side(9, 2, (k, s) => t.y1 + s < h && near(xs(k), t.y1 + s), mv);
+  if (up < 1 || dn < 1 || Math.abs(up - dn) > lh * 0.6 + 3) return null;
+  const mh = Math.round(w * 0.6);
+  const lf = side(5, 2, (k, s) => t.x0 - s >= 0 && near(t.x0 - s, ys(k)), mh), rt = side(5, 2, (k, s) => t.x1 + s < w && near(t.x1 + s, ys(k)), mh);
+  if (lf < 1 || rt < 1) return null;
+  const p = { x0: t.x0 - lf - 1, x1: t.x1 + rt + 1, y0: t.y0 - up - 1, y1: t.y1 + dn + 1, line: t, fill: t.bg };
+  const pw = p.x1 - p.x0 + 1, ph = p.y1 - p.y0 + 1;
+  if (p.x0 < 2 || p.y0 < 2 || p.x1 > w - 3 || p.y1 > h - 3 || pw < ph * 1.15 || pw > w * 0.96 || ph > lh * 5) return null;
+  // the page's color just outside it: the median of a ring of samples
+  const o = Math.max(4, Math.round(ph * 0.12)), ring = [];
+  for (let k = 1; k < 12; k++) { const x = Math.round(p.x0 + pw * k / 12); ring.push([x, p.y0 - o], [x, p.y1 + o]); }
+  const cs = ring.filter(([x, y]) => y >= 0 && y < h).map(([x, y]) => at(x, y)).sort((a, b) => lumOf(a) - lumOf(b));
+  if (!cs.length) return null;
+  p.out = cs[cs.length >> 1]; return p;
+}
+const boxOf = (s, r) => ({ x: r.x0 / s.w, y: r.y0 / s.h, w: (r.x1 - r.x0 + 1) / s.w, h: (r.y1 - r.y0 + 1) / s.h });
+const within = (a, b, m = 0) => a.x + a.w / 2 > b.x - m && a.x + a.w / 2 < b.x + b.w + m && a.y + a.h / 2 > b.y - m && a.y + a.h / 2 < b.y + b.h + m;
+const pull = p => Math.min(1, spread(p.fill) / 110) + Math.min(1, (ratio(p.fill, p.out) - 1) / 3); // 0 blends in, 2 is loud
+function findButton(s, sal) {
+  // the shape that most looks like the main button
+  let best = null, bs = 0;
+  for (const p of s.pills) {
+    const b = boxOf(s, p), ph = (p.y1 - p.y0 + 1) / s.px, pw = (p.x1 - p.x0 + 1) / s.px;
+    if (ph < 18 || ph > 110 || pw < 44) continue;
+    let v = (0.35 + pull(p)) * (0.4 + regionStats(sal, b).p90) * Math.min(1.3, ph / 40);
+    if (p.y1 / s.px < 90) v *= 0.55; // the small one in the header is rarely the main one
+    if (ratio(p.fill, p.out) < 1.12 && spread(p.fill) < 12) v *= 0.4; // likely a text field or a card
+    v *= 1.15 - 0.4 * Math.min(1, b.y * s.h / s.w); // earlier on the page is likelier
+    if (v > bs) { bs = v; best = p; }
+  }
+  // in a row of equally strong buttons, the first is usually the main one
+  for (const p of best ? s.pills : []) if (p.x0 < best.x0 && Math.abs(p.y0 - best.y0) < 6 * s.px && Math.abs(p.y1 - best.y1) < 6 * s.px && pull(p) > pull(best) * 0.8) best = p;
+  return best;
+}
+function diagnose(s, sal, gaze, goal, picked, fold) {
+  // → { issues: [{ id, cost, title, why, fix, boxes, swaps }], score, button, box }
+  const G = GOALS[goal], out = [], add = o => out.push(o), css = v => Math.round(v / s.px);
+  const tb = new Map(s.lines.map(t => [t, boxOf(s, t)]));
+  let button = null, box = picked || null;
+  if (picked) button = s.pills.filter(p => within(boxOf(s, p), picked) && (p.x1 - p.x0) / s.w <= picked.w * 1.3).sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0))[0] || null;
+  else button = findButton(s, sal);
+  if (button) box = boxOf(s, button);
+  const inBtn = t => box && within(tb.get(t), box);
+  const label = button ? button.line : s.lines.filter(inBtn).sort((a, b) => b.size - a.size)[0];
+  const above = s.lines.filter(t => !fold || tb.get(t).y < fold), body = above.filter(t => !inBtn(t));
+  const head = body.filter(t => t.size < 160 && t.n > 2).sort((a, b) => b.size - a.size)[0], hb = head && tb.get(head);
+  // a headline is large, and clearly larger than the ordinary text around it
+  const rest = head ? body.map(t => t.size).filter(v => v < head.size * 0.72).sort((a, b) => a - b) : [];
+  const headOk = head && head.size >= (s.phone ? 23 : 28) && (rest.length > 0 || body.length < 4);
+  const parts = autoFind(sal, state.lumFor || state.lum, [], 8).filter(b => !fold || b.y < fold);
+  let loud = null;
+
+  if (!box) add({ id: 'none', cost: 35, title: `I can't find a clear ${G.noun}`, why: `Nothing on the page looks like a button. If I can't spot it, visitors may not either.`,
+    fix: [`Add one solid, brightly colored button that says what happens next.`, `Already have one? Tap “Choose the button” above and draw a box around it.`], boxes: [] });
+  else {
+    if (fold && box.y + box.h / 2 > fold) add({ id: 'fold', cost: 25, title: `People have to scroll to find your ${G.noun}`, why: `It sits below the first screen, and many visitors never scroll that far.`,
+      fix: [`Put a button right under your headline. Keep this one too if the page is long.`], boxes: [box] });
+    const st = regionStats(sal, box), blend = button ? ratio(button.fill, button.out) : 21, seen = gaze.findIndex(p => p.x > box.x - 0.03 && p.x < box.x + box.w + 0.03 && p.y > box.y - 0.03 && p.y < box.y + box.h + 0.03);
+    const rivals = parts.filter(b => !within(box, b) && !within(b, box, 0.01)).map(b => ({ b, st: regionStats(sal, b) })).sort((a, b) => b.st.score - a.st.score);
+    const isWords = b => s.lines.some(t => t.size >= 20 && within(tb.get(t), b, 0.005) && tb.get(t).w > b.w * 0.5);
+    loud = rivals.find(r => r.st.chroma > 25 && r.st.score > st.score * 1.7 && r.b.w * r.b.h < 0.4 && !isWords(r.b)) || null;
+    const faded = button && blend < 1.6 && spread(button.fill) < 60;
+    if (faded || seen < 0) {
+      const n = rivals.filter(r => r.st.score > st.score).length;
+      add({ id: 'quiet', cost: faded ? 24 : 14, title: `Your ${G.noun} is easy to miss`,
+        why: faded ? `It's almost the same color as the page around it.${n > 1 ? ` About ${n} other things will likely be noticed first.` : ''}` : `In the first few seconds, eyes will likely land on other things and skip it.`,
+        fix: [faded ? `Give it a solid, vivid color that nothing else on the page uses.` : `Make it bigger, or give it a stronger color and more empty space around it.`], boxes: [box] });
+    }
+    if (loud) add({ id: 'loud', cost: 10, title: `Something else steals the attention`, why: `The colorful part in the ${where(loud.b.x + loud.b.w / 2, loud.b.y + loud.b.h / 2)} pulls much harder than your ${G.noun}.`,
+      fix: [`Use calmer colors there, or make it smaller, so the button wins.`], boxes: [loud.b] });
+    if (label) {
+      const need = label.size >= 24 ? 3 : 4.5;
+      if (label.ratio < need - 0.05) add({ id: 'label', cost: label.ratio < 3 ? 16 : 8, title: `The words on your button are hard to read`, why: `Their contrast is ${label.ratio.toFixed(1)}:1. It should be at least ${need}:1.`, ...one(swapFor(label, need)), boxes: [box] });
+    }
+    const bh = box.h * s.h / s.px, bw = box.w * s.w / s.px;
+    if (button && bh < 40) add({ id: 'small', cost: bh < 32 ? 12 : 7, title: `Your ${G.noun} is small`, why: `It's about ${Math.round(bh)} pixels tall. That's hard to tap with a thumb and easy to overlook.`,
+      fix: [`Make it at least 44 pixels tall.${bw < 120 ? ' Make it wider too.' : ''}`], boxes: [box] });
+    if (button) {
+      const same = s.pills.filter(p => p !== button && Math.abs(p.y0 - button.y0) < s.w * 0.6 && (p.y1 - p.y0) / s.px >= 24 && (p.y1 - p.y0) <= (button.y1 - button.y0) * 1.8 && ratio(p.fill, p.out) > 1.4 && pull(p) >= pull(button) * 0.8);
+      if (same.length) add({ id: 'rivals', cost: Math.min(14, 8 + 2 * same.length), title: same.length === 1 ? `Two buttons compete with each other` : `${same.length + 1} buttons compete with each other`, why: `When several buttons look equally important, people hesitate or pick the wrong one.`,
+        fix: [`Keep the strong color for your ${G.noun} only. Make the ${same.length === 1 ? 'other one' : 'others'} an outline or a plain link.`], boxes: same.slice(0, 5).map(p => boxOf(s, p)), pills: same });
+    }
+  }
+  if (!headOk) add({ id: 'head', cost: 14, title: `There's no headline that stands out`, why: head ? `The biggest text on the first screen is about ${Math.round(head.size)} pixels, so nothing quickly says what this page is for.` : `I couldn't find any large, plain text on the first screen. Visitors decide in seconds whether a page is for them.`,
+    fix: [`Add one short headline that says what people get. Make it ${s.phone ? '28 to 36' : '40 to 60'} pixels tall.`], boxes: hb ? [hb] : [] });
+  // faint text, one entry per color pair
+  const groups = [];
+  for (const t of s.lines) {
+    const need = t.size >= 24 ? 3 : 4.5; if (t === label || t.ratio >= need - 0.05) continue;
+    const q = groups.find(q => q.need === need && cdist(q.t.fg, t.fg) < 16 && cdist(q.t.bg, t.bg) < 8);
+    if (!q) groups.push({ t, need, ls: [t] }); else { q.ls.push(t); if (t.ratio > q.t.ratio) q.t = t; }
+  }
+  const chars = q => q.ls.reduce((n, t) => n + t.x1 - t.x0, 0);
+  groups.sort((a, b) => chars(b) / b.t.ratio - chars(a) / a.t.ratio);
+  if (groups.length) {
+    const n = groups.reduce((v, q) => v + q.ls.length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3).map(q => swapFor(q.t, q.need));
+    add({ id: 'faint', cost: Math.min(12, (low < 3 ? 7 : 4) + groups.length), title: n === 1 ? 'Some text is too faint' : `${n} lines of text are too faint`,
+      why: `The faintest has a contrast of ${low.toFixed(1)}:1. Normal text should be at least 4.5:1 and large text 3:1, or people skip it, especially on a phone in sunlight.`,
+      fix: top.length === 1 ? top[0].fix : ['Use clearer colors: ' + top.map(q => q.swap ? (q.swap.fg0 !== q.swap.fg1 ? `${q.swap.fg0} to ${q.swap.fg1}` : `${q.swap.bg0} to ${q.swap.bg1} behind the text`) : null).filter(Boolean).join(', ') + '.'],
+      swaps: top.map(q => q.swap).filter(Boolean), boxes: groups.flatMap(q => q.ls.map(t => tb.get(t))) });
+  }
+  const tiny = s.lines.filter(t => t.size < 11.5);
+  if (tiny.length > 1) add({ id: 'tiny', cost: tiny.length > 5 ? 8 : 5, title: `Some text is very small`, why: `${tiny.length} lines are about ${Math.round(Math.min(...tiny.map(t => t.size)))} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`], boxes: tiny.map(t => tb.get(t)) });
+  const many = s.phone ? 22 : 38;
+  if (above.length > many) add({ id: 'much', cost: 8, title: `There's a lot to read before people can act`, why: `The first screen has about ${above.length} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`], boxes: [] });
+  out.sort((a, b) => b.cost - a.cost);
+  return { issues: out, score: Math.max(5, 100 - out.reduce((n, o) => n + o.cost, 0)), button, box, label, groups: groups.slice(0, 12), loud: loud && loud.b, head };
+}
+const one = q => ({ fix: q.fix, swaps: q.swap ? [q.swap] : [] });
+function swapFor(t, need) {
+  const fg = passing(t.fg, t.bg, need + 0.1); // a little extra, so rounding can't drop it below the line
+  if (fg) return { fix: [`Change the text color to ${hex(fg)}.`], swap: { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(fg), bg1: hex(t.bg), r: ratio(fg, t.bg) } };
+  const bg = passing(t.bg, t.fg, need + 0.1);
+  return bg ? { fix: [`Change the color behind it to ${hex(bg)}.`], swap: { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(t.fg), bg1: hex(bg), r: ratio(t.fg, bg) } } : { fix: [`Use a darker text color or a lighter background.`] };
+}
+
+/* Draws the fixes onto a copy of the page. Only changes that can be made from a picture: colors, size, and calming a loud part. */
+function improvePage(s, D) {
+  const c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s.cv, 0, 0);
+  const did = [], has = id => D.issues.some(i => i.id === id); let box = D.box;
+  const edit = (x0, y0, x1, y1, fn) => {
+    x0 = Math.max(0, Math.round(x0)); y0 = Math.max(0, Math.round(y0)); const w = Math.min(s.w, Math.round(x1)) - x0, h = Math.min(s.h, Math.round(y1)) - y0; if (w < 1 || h < 1) return;
+    const im = g.getImageData(x0, y0, w, h), o = im.data;
+    for (let i = 0; i < o.length; i += 4) { const r = fn(o[i], o[i + 1], o[i + 2]); o[i] = r[0]; o[i + 1] = r[1]; o[i + 2] = r[2]; }
+    g.putImageData(im, x0, y0);
+  };
+  const calmed = new Set();
+  const words = (t, bg0, bg, fg) => {
+    // redraw one line of text in new colors, keeping its soft edges
+    const x0 = Math.max(0, t.x0 - 1), y0 = Math.max(0, t.y0 - 1), w = Math.min(s.w, t.x1 + 2) - x0, h = Math.min(s.h, t.y1 + 2) - y0, im = g.getImageData(x0, y0, w, h);
+    const v = t.fg.map((x, i) => x - bg0[i]), len = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const o = s.at(x0 + x, y0 + y), a = Math.max(0, Math.min(1, ((o[0] - bg0[0]) * v[0] + (o[1] - bg0[1]) * v[1] + (o[2] - bg0[2]) * v[2]) / len)), i = (y * w + x) * 4;
+      if (a > 0.04) for (let q = 0; q < 3; q++) im.data[i + q] = bg[q] + a * (fg[q] - bg[q]);
+    }
+    g.putImageData(im, x0, y0);
+  };
+  if (D.loud) {
+    // blend it toward the page color around it, so its edges stay invisible
+    const b = D.loud, m = [], X = v => Math.max(0, Math.min(s.w - 1, Math.round(v * s.w))), Y = v => Math.max(0, Math.min(s.h - 1, Math.round(v * s.h)));
+    for (let k = 0; k <= 10; k++) m.push(s.at(X(b.x + b.w * k / 10), Y(b.y - 0.012)), s.at(X(b.x + b.w * k / 10), Y(b.y + b.h + 0.012)), s.at(X(b.x - 0.012), Y(b.y + b.h * k / 10)), s.at(X(b.x + b.w + 0.012), Y(b.y + b.h * k / 10)));
+    m.sort((p, q) => lumOf(p) - lumOf(q)); const o = m[m.length >> 1], k = 0.62;
+    const calm = (r, gg, bl) => {
+      const y = 0.3 * r + 0.59 * gg + 0.11 * bl, far = Math.min(1, cdist([r, gg, bl], o) / 40), mix = (v, q) => { const f = y + (v - y) * 0.7; return v + far * (f * (1 - k) + q * k - v); };
+      return [mix(r, o[0]), mix(gg, o[1]), mix(bl, o[2])];
+    };
+    edit(b.x * s.w, b.y * s.h, (b.x + b.w) * s.w, (b.y + b.h) * s.h, calm);
+    for (const t of s.lines) if (within(boxOf(s, t), b)) { // words on it need a new color to stay readable
+      const bg = calm(...t.bg), was = calm(...t.fg), to = ratio(was, bg) >= 4.6 ? was : ratio([31, 41, 55], bg) >= 4.6 ? [31, 41, 55] : [255, 255, 255];
+      calmed.add(t); words(t, t.bg, bg, to);
+    }
+    did.push('Calmed the part that stole attention');
+  }
+  let dark = 0;
+  for (const q of D.groups) {
+    const to = passing(q.t.fg, q.t.bg, q.need + 0.4); if (!to) continue;
+    for (const t of q.ls) if (!calmed.has(t)) { words(t, t.bg, t.bg, to); dark++; }
+  }
+  if (dark) did.push(dark === 1 ? 'Made faint text easier to read' : `Made ${dark} faint lines of text easier to read`);
+  const restyle = (p, r, fill, fg, k, line) => {
+    // redraw a button at `r`: new color, same words, `line` for an outline
+    const t = p.line, ph = p.y1 - p.y0 + 1;
+    // corner roundness: how far along the diagonal the button's color starts
+    let q = 0; while (q < ph / 2 && cdist(s.at(p.x0 + q, p.y0 + q), p.fill) > 14) q++;
+    const rad = Math.min(ph / 2, Math.max(0, q - 1) / 0.293) * k;
+    // lift the words off the old button
+    const m = document.createElement('canvas'), tx = Math.max(p.x0 + 2, t.x0 - 2), ty = Math.max(p.y0 + 2, t.y0 - 2); m.width = Math.min(p.x1 - 2, t.x1 + 2) - tx + 1; m.height = Math.min(p.y1 - 2, t.y1 + 2) - ty + 1;
+    const mg = m.getContext('2d'), im = mg.createImageData(m.width, m.height), v = t.fg.map((x, i) => x - p.fill[i]), len = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
+    for (let y = 0; y < m.height; y++) for (let x = 0; x < m.width; x++) {
+      const o = s.at(tx + x, ty + y), a = ((o[0] - p.fill[0]) * v[0] + (o[1] - p.fill[1]) * v[1] + (o[2] - p.fill[2]) * v[2]) / len, i = (y * m.width + x) * 4;
+      im.data[i] = fg[0]; im.data[i + 1] = fg[1]; im.data[i + 2] = fg[2]; im.data[i + 3] = 255 * Math.max(0, Math.min(1, a < 0.06 ? 0 : a));
+    }
+    mg.putImageData(im, 0, 0);
+    g.fillStyle = hex(p.out); g.fillRect(p.x0 - 1, p.y0 - 1, p.x1 - p.x0 + 3, ph + 2);
+    const e = line ? s.px : 0;
+    g.fillStyle = hex(fill); g.beginPath(); g.roundRect(r.x + e, r.y + e, r.w - 2 * e, r.h - 2 * e, rad); g.fill();
+    if (line) { g.strokeStyle = hex(line); g.lineWidth = 1.5 * s.px; g.stroke(); }
+    g.imageSmoothingQuality = 'high'; g.drawImage(m, r.x + (tx - p.x0) * k, r.y + (ty - p.y0) * k, m.width * k, m.height * k);
+  };
+  const riv = D.issues.find(i => i.id === 'rivals');
+  if (riv) {
+    let n = 0;
+    for (const p of riv.pills) { const c = passing(p.fill, p.out, 4.6); if (!c) continue; restyle(p, { x: p.x0, y: p.y0, w: p.x1 - p.x0 + 1, h: p.y1 - p.y0 + 1 }, p.out, c, 1, c); n++; }
+    if (n) did.push(n === 1 ? 'Turned the other button into an outline' : `Turned ${n} other buttons into outlines`);
+  }
+  const p = D.button;
+  if (p && ['quiet', 'label', 'small', 'rivals', 'loud'].some(has)) {
+    const t = p.line, pw = p.x1 - p.x0 + 1, ph = p.y1 - p.y0 + 1, vivid = spread(p.fill) >= 60 && ratio(p.fill, p.out) >= 2;
+    // keep a brand color that already stands out, otherwise pick the one least used on this page
+    let fill = p.fill, fg = t.fg;
+    if (!vivid) {
+      const hues = new Float32Array(360), D2 = s.d; for (let i = 0; i < D2.length; i += 4 * 37) { const q = [D2[i], D2[i + 1], D2[i + 2]]; if (spread(q) > 60) hues[Math.floor(toHsl(q)[0]) % 360]++; }
+      const cands = [[29, 78, 216], [194, 65, 12], [4, 120, 87], [126, 34, 206]].map(q => {
+        const hu = toHsl(q)[0]; let used = 0; for (let k = -30; k <= 30; k++) used += hues[(Math.round(hu) + k + 360) % 360];
+        return { q, used, r: ratio(q, p.out) };
+      }).sort((a, b) => (b.r >= 3) - (a.r >= 3) || a.used - b.used);
+      fill = cands[0].q; if (cands[0].r < 3) fill = lumOf(p.out) < 0.2 ? [250, 204, 21] : fill;
+      fg = ratio([255, 255, 255], fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39];
+    } else if (t.ratio < 5) fg = passing(t.fg, p.fill, 5.2) || (ratio([255, 255, 255], p.fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39]);
+    // grow it only into empty space
+    const left = s.lines.some(l => l !== t && Math.abs(l.x0 - p.x0) < 8 * s.px), free = (x0, y0, x1, y1) => {
+      let bad = 0, n = 0; if (x0 < 0 || y0 < 0 || x1 >= s.w || y1 >= s.h) return false;
+      for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) { if (x >= p.x0 - 2 && x <= p.x1 + 2 && y >= p.y0 - 2 && y <= p.y1 + 2) continue; n++; if (cdist(s.at(x, y), p.out) > 18) bad++; }
+      return !n || bad / n < 0.004;
+    };
+    let k = Math.max(1, Math.min(1.45, 56 * s.px / ph)), r = null;
+    for (; k > 1.02; k -= 0.04) {
+      const nw = Math.round(pw * k), nh = Math.round(ph * k), x = left ? p.x0 : Math.round(p.x0 - (nw - pw) / 2), y = Math.round(p.y0 - (nh - ph) / 2), m = Math.round(6 * s.px);
+      if (free(x - (left ? 0 : m), y - m, x + nw + m, y + nh + m)) { r = { x, y, w: nw, h: nh }; break; }
+    }
+    if (!r) { k = 1; r = { x: p.x0, y: p.y0, w: pw, h: ph }; }
+    restyle(p, r, fill, fg, k);
+    if (hex(fill) !== hex(p.fill)) did.push(`Gave the button a color that stands out (${hex(fill)})`); else if (hex(fg) !== hex(t.fg)) did.push('Made the words on the button easier to read');
+    if (k > 1.02) did.push('Made the button bigger');
+    box = { x: r.x / s.w, y: r.y / s.h, w: r.w / s.w, h: r.h / s.h };
+  }
+  return { canvas: c, box, did };
+}
+
 /* ---------- rendering ---------- */
 function layout() {
   const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
@@ -1008,13 +1426,22 @@ function drawOverlay(c, L, opts = {}) {
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
     badge(c, x - 11 * dpr, y - r - 26 * dpr, '?', '#ff5d6c', dpr);
   }
+  drawNewBox(c, L);
+}
+function drawNewBox(c, L) {
+  const { dpr } = L;
   if (state.drag && state.drag.mode === 'new') {
     const d = state.drag, x = L.x + Math.min(d.x0, d.x1) * L.w, y = L.y + Math.min(d.y0, d.y1) * L.h;
-    c.setLineDash([5 * dpr, 4 * dpr]); c.strokeStyle = '#fff'; c.lineWidth = 1.5 * dpr;
+    c.setLineDash([5 * dpr, 4 * dpr]); c.strokeStyle = state.picking ? '#1d4ed8' : '#fff'; c.lineWidth = 1.5 * dpr;
     c.strokeRect(x, y, Math.abs(d.x1 - d.x0) * L.w, Math.abs(d.y1 - d.y0) * L.h); c.setLineDash([]);
   }
 }
-function drawDesign(views, L) {
+function drawDesign(views, L, v = curV()) {
+  if (state.view === 'why' || state.view === 'better') {
+    ctx.drawImage(views.original, L.x, L.y, L.w, L.h); drawWhy(ctx, L, v); drawNewBox(ctx, L);
+    if (state.edit && views === state.views) drawEditUI(L);
+    return;
+  }
   if (state.view === 'heat') {
     ctx.globalAlpha = 0.35; ctx.drawImage(views.gray, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     ctx.drawImage(views.heat, L.x, L.y, L.w, L.h);
@@ -1043,22 +1470,127 @@ function render() {
   $('#compareBtn').classList.toggle('on', otherVersion() >= 0);
   if (!L) return;
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (state.view === 'better' && drawBetter()) return;
   const k = otherVersion();
   if (k < 0) { drawDesign(state.views, L); return; }
   const V = state.versions, o = V[k], half = canvas.width / 2, dpr = L.dpr, top = 34 * dpr;
   const ink = getComputedStyle(document.body).color;
-  const sc = v => v.score === null ? '–' : v.score;
+  const sc = v => (state.view === 'why' ? v.why && v.why.score : v.score) ?? '–';
   // the other version on the left/right, read-only
   const left = k < state.cur, Lo = fit(o.views.original, left ? 0 : half, half, top, dpr);
   L = state.layout = fit(state.views.original, left ? half : 0, half, top, dpr);
   const save = { els: state.els, analysis: state.analysis, gaze: state.gaze, sel: state.sel, drag: state.drag };
   Object.assign(state, { els: o.els || [], analysis: o.analysis || null, gaze: o.gaze, sel: -1, drag: null });
-  drawDesign(o.views, Lo);
+  drawDesign(o.views, Lo, o);
   Object.assign(state, save);
   drawDesign(state.views, L);
   caption(`v${k + 1} · ${o.name} · ${sc(o)}`, left ? 0 : half, half, dpr, ink);
   caption(`v${state.cur + 1} · ${V[state.cur].name} · ${sc(V[state.cur])}  (editing)`, left ? half : 0, half, dpr, ink);
   ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height);
+}
+
+/* what to check by hand: a picture can't show these */
+const ASK = {
+  signup: ['Does the headline say what people get, not just the name?', 'Is it clear what happens after they tap, and if it\'s free?', 'Does the form ask only for what you need? An email is often enough.', 'Is there proof that others use it, like a review or a number?'],
+  buy: ['Are the price and shipping cost easy to see before checkout?', 'Are there real photos and reviews near the button?', 'Do people know what happens if they want to return it?', 'Can they buy without making an account?'],
+  contact: ['Does the page say what you do, where, and for whom?', 'Do people know how fast you reply?', 'Can they choose how to reach you: phone, email or a short form?', 'Is there proof of your work, like photos or reviews?'],
+  book: ['Can people see the price and free times before they start?', 'Is it clear how to cancel or change a booking?', 'Can they finish in a few taps, without an account?', 'Are there reviews or photos near the button?'],
+};
+function whyBox(v) { return v.pick || (v.els || []).find(e => roleOf(e.label || '') === 'button') || null; }
+function whyFold(s, v) { const ar = s.h / s.w; return s.phone ? (ar >= 2.4 ? 1.8 / ar : null) : (v === state.versions[state.cur] ? state.fold : foldFor(v.img)); }
+function runWhy(v) {
+  // reads the page once per picture, then works out the problems for the chosen goal
+  if (!v.scan) v.scan = scanPage(v.img);
+  const s = v.scan; state.lumFor = v.lum;
+  v.why = diagnose(s, v.sal, v.gaze, state.goal, whyBox(v), whyFold(s, v));
+  state.lumFor = null; v.better = null; v.issue = -1;
+}
+function improved(v) {
+  if (!v.scan) runWhy(v); // the picture was just edited
+  if (v.better) return v.better;
+  const b = improvePage(v.scan, v.why), c = b.canvas;
+  if (!b.did.length) return v.better = { ...b, score: v.why.score, left: v.why.issues };
+  // the "after" score comes from running the same check again on the new picture
+  const sal = computeSaliency(c), lum = buildLum(c), keep = state.lum; state.lum = lum; state.lumFor = lum;
+  const D = diagnose(scanPage(c), sal, gazePath(sal), state.goal, b.box, whyFold(v.scan, v));
+  state.lum = keep; state.lumFor = null;
+  if (D.score <= v.why.score) return v.better = { canvas: v.scan.cv, box: v.why.box, did: [], score: v.why.score, left: v.why.issues }; // the changes didn't help, so don't show them
+  return v.better = { ...b, score: D.score, left: D.issues };
+}
+let whyT = 0;
+function queueWhy(delay = 30) {
+  // after the picture is on screen, so a big one doesn't leave the page blank while it's read
+  clearTimeout(whyT); renderWhy();
+  whyT = setTimeout(() => { const v = curV(); if (!v) return; runWhy(v); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); }, delay);
+}
+const grade = n => n >= 80 ? ['var(--good)', 'Looks ready. Only small things left.'] : n >= 55 ? ['var(--warn)', 'A few things are getting in the way.'] : ['var(--bad)', 'Several things are likely stopping people.'];
+function renderWhy() {
+  const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why');
+  document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
+  $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
+  if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
+  if (!W) { box.innerHTML = '<p class="hint" role="status">Checking your page…</p>'; return; }
+  const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
+  const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Now</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
+  box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Now → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
+    ${b ? `<div class="fix ok"><b>${b.did.length ? 'Changed in the preview' : 'Nothing to change automatically'}</b>${b.did.length ? `<ul>${b.did.map(t => `<li>${t}</li>`).join('')}</ul>` : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
+      ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
+    ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
+    ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
+      <p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(sw).join('')}</div>`).join('')}
+    <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
+    <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
+}
+$('#why').addEventListener('click', e => {
+  const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
+  if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  const b = e.target.closest('[data-issue]'); if (!b) return;
+  const v = curV(), i = +b.dataset.issue; v.issue = v.issue === i ? -1 : i;
+  if (state.view !== 'why') setView('why'); else { render(); renderWhy(); }
+  const n = document.querySelector(`[data-issue="${i}"]`); if (n) n.focus({ preventScroll: true });
+  if (v.issue === i && v.why.issues[i].boxes.length) show();
+});
+document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click', () => {
+  state.goal = b.dataset.goal; for (const v of state.versions) if (v.scan) runWhy(v);
+  render(); renderWhy(); renderVersions(); save(); secSummaries();
+}));
+$('#pickBtn').addEventListener('click', () => { state.picking = !state.picking; if (state.view !== 'why') setView('why'); renderWhy(); if (state.picking && innerWidth <= 900) $('#stage').scrollIntoView({ block: 'center' }); });
+function drawWhy(c, L, v) {
+  if (!v || !v.why) return;
+  const { dpr } = L, W = v.why, pin = [];
+  if (W.box) {
+    const b = W.box; c.setLineDash([6 * dpr, 4 * dpr]); c.lineWidth = 2 * dpr; c.strokeStyle = '#4f8cff';
+    c.strokeRect(L.x + b.x * L.w - 5 * dpr, L.y + b.y * L.h - 5 * dpr, b.w * L.w + 10 * dpr, b.h * L.h + 10 * dpr); c.setLineDash([]);
+  }
+  W.issues.forEach((o, i) => {
+    const on = v.issue === i; if (v.issue >= 0 && !on) return;
+    const col = o.cost >= 12 ? '#d42c3c' : '#a86400'; c.strokeStyle = col; c.lineWidth = (on ? 3 : 2) * dpr;
+    o.boxes.forEach((b, k) => {
+      const x = L.x + b.x * L.w - 3 * dpr, y = L.y + b.y * L.h - 3 * dpr, w = b.w * L.w + 6 * dpr, h = b.h * L.h + 6 * dpr;
+      c.fillStyle = col + '1c'; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); if (!k) pin.push([x, y, String(i + 1), col]);
+    });
+  });
+  // numbers last; step sideways when two problems sit on the same spot
+  const used = [];
+  for (const [x0, y0, t, col] of pin) {
+    let x = Math.max(L.x, x0 - 11 * dpr); const y = Math.max(L.y, y0 - 15 * dpr);
+    while (used.some(u => Math.abs(u[0] - x) < 23 * dpr && Math.abs(u[1] - y) < 20 * dpr)) x += 24 * dpr;
+    used.push([x, y]); badge(c, x, y, t, col, dpr);
+  }
+}
+function drawBetter() {
+  // the page and its improved copy, next to each other when there's room
+  const v = curV(); if (!v || !v.why) return false;
+  const b = improved(v), dpr = window.devicePixelRatio || 1, wide = canvas.width / dpr > 620, half = canvas.width / 2, top = 34 * dpr, ink = getComputedStyle(document.body).color;
+  const R = fit(b.canvas, wide ? half : 0, wide ? half : canvas.width, top, dpr);
+  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Now · ${v.why.score}`, 0, half, dpr, ink); }
+  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); caption(`Improved preview · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
+  if (wide) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
+  return true;
+}
+function whyText() {
+  const v = curV(), W = v && v.why; if (!W) return '';
+  return [`Glance page check: ${W.score}/100 (goal: ${GOALS[state.goal].tab.toLowerCase()})`, '', ...W.issues.flatMap((o, i) => [`${i + 1}. ${o.title}`, `   ${o.why}`, `   Fix: ${o.fix.join(' ')}`]), ...(W.issues.length ? [] : ['No problems found.'])].join('\n').replace(/[“”]/g, '"');
 }
 
 /* ---------- side panel ---------- */
@@ -1130,12 +1662,13 @@ function renderResults() {
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
 function secSummaries() {
+  const W = curV()?.why; $('#sumWhy').textContent = W ? `Score ${W.score}` : '';
   const n = state.els.length, A = state.analysis;
   $('#sumMark').textContent = n ? `${n} element${n > 1 ? 's' : ''}` : '';
   $('#sumReads').textContent = A && A.score !== null ? `Score ${A.score}` : '';
   const f = document.querySelectorAll('#fixes .fix.bad').length;
   $('#sumFixes').textContent = A && A.score !== null ? (f ? `${f} to fix` : 'All good') : '';
-  const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].score ?? '–'}` : '';
+  const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
 function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length; $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
@@ -1159,8 +1692,9 @@ function save() {
   saveT = setTimeout(() => {
     if (!state.img) return;
     try {
-      if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL('image/jpeg', 0.82); savedImg = state.img; }
-      localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design' }));
+      if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
+        savedImg = state.img; }
+      localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null }));
     } catch (e) { /* storage full or unavailable: skip */ }
   }, 500);
 }
@@ -1170,7 +1704,8 @@ function restore() {
   if (!data || !data.img) return;
   const img = new Image();
   img.onload = () => {
-    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name });
+    if (GOALS[data.goal]) state.goal = data.goal;
+    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick });
     const r = $('#restored'); r.textContent = 'Restored your last session'; r.style.display = 'inline';
     setTimeout(() => { r.style.display = 'none'; }, 4000);
   };
@@ -1215,18 +1750,18 @@ $('#elList').addEventListener('click', e => {
   const b = e.target.closest('button'), row = e.target.closest('.el');
   if (b) {
     const i = +b.dataset.i, els = state.els;
-    snap();
+    snap(); showBoxes();
     if (b.dataset.act === 'up' && i > 0) { [els[i - 1], els[i]] = [els[i], els[i - 1]]; state.sel = i - 1; }
     if (b.dataset.act === 'down' && i < els.length - 1) { [els[i + 1], els[i]] = [els[i], els[i + 1]]; state.sel = i + 1; }
     if (b.dataset.act === 'del') { els.splice(i, 1); state.sel = -1; }
     update(); return;
   }
-  if (row) { state.sel = +row.dataset.i; render(); document.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', +n.dataset.i === state.sel)); }
+  if (row) { state.sel = +row.dataset.i; showBoxes(); render(); document.querySelectorAll('.el').forEach(n => n.classList.toggle('sel', +n.dataset.i === state.sel)); }
 });
 
 /* ---------- canvas interaction ---------- */
 canvas.addEventListener('wheel', ev => {
-  if (!state.img || otherVersion() >= 0) return;
+  if (!state.img || otherVersion() >= 0 || state.view === 'better') return;
   ev.preventDefault();
   setZoom((state.zoom || 1) * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), { x: ev.clientX, y: ev.clientY });
 }, { passive: false });
@@ -1267,7 +1802,10 @@ canvas.addEventListener('pointerdown', ev => {
   canvas.setPointerCapture(ev.pointerId);
   if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
   if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
-  const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
+  if (state.view === 'better') return;
+  const p = toNorm(ev);
+  if (state.view === 'why') { state.drag = { mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) }; return; }
+  const hnd = handleAt(p, ev), i = hit(p);
   if (!hnd && nearFold(p, ev)) { state.drag = { mode: 'fold' }; return; }
   if (hnd) {
     snap(); const e = state.els[state.sel];
@@ -1285,7 +1823,8 @@ canvas.addEventListener('pointermove', ev => {
   const p = toNorm(ev), d = state.drag;
   if (d && d.mode === 'pan') { state.pan = { x: d.pan.x + ev.clientX - d.sx, y: d.pan.y + ev.clientY - d.sy }; render(); return; }
   if (state.edit && (!d || d.mode[0] === 'l')) { editMove(p, ev); return; }
-  if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); return; }
+  if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); queueWhy(200); return; }
+  if (!d && (state.view === 'why' || state.view === 'better')) { canvas.style.cursor = state.view === 'why' ? 'crosshair' : 'default'; return; }
   if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
     const e = state.els[d.i], x = clamp01(p.x), y = clamp01(p.y), min = 0.01;
@@ -1304,8 +1843,25 @@ canvas.addEventListener('pointerup', () => {
   if (d.mode[0] === 'l') { if (d.moved) refreshLayers(true); return; }
   if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
-    const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
-    if (w > 0.01 && h > 0.01) {
+    const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0), big = w > 0.01 && h > 0.01;
+    if (state.view === 'why') {
+      const v = curV(), at = b => d.x1 >= b.x - 0.005 && d.x1 <= b.x + b.w + 0.005 && d.y1 >= b.y - 0.005 && d.y1 <= b.y + b.h + 0.005;
+      if (state.picking) {
+        // a box, or a tap on something that looks like a button
+        const tap = v.scan && v.scan.pills.map(q => boxOf(v.scan, q)).find(at), b = w > 0.01 && h > 0.004 ? { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h } : tap;
+        if (b) { v.pick = b; state.picking = false; queueWhy(); save(); }
+        render(); renderWhy(); return;
+      }
+      if (!big) {
+        // tap a marked spot to read about it
+        const i = v.why ? v.why.issues.findIndex(o => o.boxes.some(at)) : -1;
+        v.issue = i === v.issue ? -1 : i; render(); renderWhy();
+        const n = i >= 0 && document.querySelector('.fix.why.sel'); if (n) { openSecOf(n); if (innerWidth > 900) n.scrollIntoView({ block: 'nearest' }); }
+        return;
+      }
+      showBoxes();
+    }
+    if (big) {
       snap();
       state.els.push({ x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w, h, label: `Element ${state.nextId++}` });
       state.sel = state.els.length - 1;
@@ -1341,6 +1897,7 @@ document.addEventListener('keydown', ev => {
 function foldFor(img) {
   // first screen of a typical laptop (16:10) when the screenshot is a full-width page
   const ar = img.height / img.width;
+  if (looksLikePhone(img.width, img.height)) return ar >= 2.4 ? 1.8 / ar : null; // one phone screen
   return ar > 0.75 ? 0.625 / ar : null;
 }
 function loadImage(img, preset, opts = {}) {
@@ -1351,26 +1908,27 @@ function loadImage(img, preset, opts = {}) {
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed; state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom();
   state.fold = foldFor(img); state.phone = null;
-  state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
-  state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = [];
-  update(); if (state.edit) { enterEdit(); }
+  state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}`, pick: opts.pick || null, issue: -1 });
+  state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = []; state.picking = false;
+  update(); queueWhy(); if (state.edit) { enterEdit(); }
 }
 function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return;
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
   state.fold = foldFor(v.img); state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
-  state.sel = -1; state.lsel = -1; state.lundo = []; update(); edBar();
+  state.sel = -1; state.lsel = -1; state.lundo = []; update(); edBar(); queueWhy();
 }
 function renderVersions() {
   const box = $('#versions'), V = state.versions;
   if (!V.length) { box.innerHTML = '<p class="hint muted">Each design you load shows up here with its score.</p>'; return; }
+  const sc = v => v.why ? v.why.score : null;
   const color = s => s === null ? 'var(--line)' : s >= 80 ? 'var(--good)' : s >= 50 ? 'var(--warn)' : 'var(--bad)';
   box.innerHTML = V.map((v, k) => {
-    const prev = k > 0 ? V[k - 1].score : null, d = v.score !== null && prev !== null ? v.score - prev : null;
+    const now = sc(v), prev = k > 0 ? sc(V[k - 1]) : null, d = now !== null && prev !== null ? now - prev : null;
     return `<div class="ver ${k === state.cur ? 'cur' : ''}" data-k="${k}" title="Show ${esc(v.name)}">
       <span>v${k + 1}</span>
-      <div><div style="margin-bottom:2px">${esc(v.name)}${v.score !== null ? ` · <b>${v.score}</b>` : ''}</div><div class="bar"><i style="width:${v.score ?? 0}%;background:${color(v.score)}"></i></div></div>
+      <div><div style="margin-bottom:2px">${esc(v.name)}${now !== null ? ` · <b>${now}</b>` : ''}${v.score !== null ? ` <span class="muted">· order ${v.score}</span>` : ''}</div><div class="bar"><i style="width:${now ?? 0}%;background:${color(now)}"></i></div></div>
       <span class="d" style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d === null ? '' : (d > 0 ? '+' : '') + d}</span>
     </div>`;
   }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Demo: original' ? '<button class="primary" id="fixDemo" style="width:100%;margin-top:6px">Load the fixed version of the demo</button>' : '');
@@ -1380,7 +1938,9 @@ $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver
 function loadFile(file) {
   if (!file || !file.type.startsWith('image/')) return;
   const url = URL.createObjectURL(file), img = new Image();
-  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && state.els.length > 0, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); URL.revokeObjectURL(url); };
+  // their own page after the demo is a new design, not the demo's next version
+  if (curV()?.name.startsWith('Demo:')) { state.els = []; state.versions = []; state.cur = -1; }
+  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); URL.revokeObjectURL(url); };
   img.src = url;
 }
 $('#file').addEventListener('change', e => loadFile(e.target.files[0]));
@@ -1393,18 +1953,21 @@ document.addEventListener('paste', e => {
   if (item) loadFile(item.getAsFile());
 });
 const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout'];
+const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
+  if (v !== 'why') state.picking = false;
+  if (v === 'better' && state.edit) exitEdit(); // the improved copy can't be edited
   state.view = v;
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
   sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
-  render(); renderLayoutTips();
+  render(); renderLayoutTips(); renderWhy();
   if (v === 'layout') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-$('#cvd').addEventListener('change', e => setView(e.target.value || 'original'));
+$('#cvd').addEventListener('change', e => setView(e.target.value || 'why'));
 window.addEventListener('resize', render);
 
 /* ---------- demo design ---------- */
@@ -1495,13 +2058,14 @@ $('#glanceBtn').addEventListener('click', () => {
 /* ---------- export ---------- */
 function viewCanvas(view, overlay = true) {
   // one view at full size, with the boxes and numbers drawn on it
-  const v = state.views.original, c = document.createElement('canvas');
+  const v = view === 'better' && curV().why ? improved(curV()).canvas : state.views.original, c = document.createElement('canvas');
+  if (view === 'better') return v;
   c.width = v.width; c.height = v.height;
   const L = { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) };
   const g = c.getContext('2d'); if (view === 'layout') { g.fillStyle = '#fff'; g.fillRect(0, 0, v.width, v.height); g.globalAlpha = 0.4; }
-  g.drawImage(['heat', 'gaze', 'layout'].includes(view) ? v : state.views[view], 0, 0); g.globalAlpha = 1;
+  g.drawImage(['heat', 'gaze', 'layout', 'why'].includes(view) ? v : state.views[view], 0, 0); g.globalAlpha = 1;
   if (view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
-  if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (overlay) drawOverlay(g, L, { export: true });
+  if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (view === 'why') drawWhy(g, L, curV()); else if (overlay) drawOverlay(g, L, { export: true });
   return c;
 }
 
@@ -1570,8 +2134,8 @@ function refreshLayers(full) {
   clearTimeout(fullT);
   state.img = comp; state.views = buildViews(comp); state.sal = computeSaliency(comp); state.lum = buildLum(comp);
   state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
-  Object.assign(v, { img: comp, views: state.views, sal: state.sal, lum: state.lum, gaze: state.gaze });
-  update();
+  Object.assign(v, { img: comp, views: state.views, sal: state.sal, lum: state.lum, gaze: state.gaze, scan: null });
+  update(); queueWhy(200);
 }
 function snapLayers() { state.lundo.push(JSON.stringify(curV().layers)); if (state.lundo.length > 60) state.lundo.shift(); }
 function designPalette(c) {
@@ -1696,11 +2260,11 @@ function reportFixes() {
   return [...belowFold(), ...(comp ? [comp] : []), ...state.els.map((_, i) => adviceFor(i)).filter(f => f.cls !== 'ok')];
 }
 function reportText() {
-  const A = state.analysis;
-  if (!A || A.score === null) return 'Glance: box at least two elements to get a report.';
+  const A = state.analysis, page = whyText();
+  if (!A || A.score === null) return page || 'Glance: add a design to get a report.';
   const L = i => state.els[i].label || 'Untitled';
   const fixes = reportFixes();
-  const lines = [`Glance report: hierarchy match ${A.score}/100`, '',
+  const lines = [...(page ? [page, ''] : []), `Glance report: hierarchy match ${A.score}/100`, '',
     'Intended order: ' + state.els.map((_, i) => `${i + 1}. ${L(i)}`).join('  '),
     'Likely seen as: ' + A.order.map((i, r) => `${r + 1}. ${L(i)}`).join('  '), ''];
   const sh = shares(A); lines.push('Share of attention: ' + A.order.map(i => `${L(i)} ${Math.round(sh[i] * 100)}%`).join(', '), '');
@@ -1733,7 +2297,7 @@ function setPro(v) {
   document.body.classList.toggle('pro', !!pro);
   $('#proBtn').textContent = pro ? '⭐ Pro' : '⭐ Go Pro';
   $('#proBuy').hidden = !!pro; $('#proOn').hidden = !pro;
-  if (!pro && state.view === 'layout') setView('original');
+  if (!pro && state.view === 'layout') setView('why');
 }
 async function checkKey(key) {
   // { ok: true }, { ok: false, reason }, or null when the check itself failed
@@ -1777,18 +2341,21 @@ for (const d of document.querySelectorAll('dialog')) {
 const FREE_TOUR = [
   ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
-  ['#autoBtn', 'Auto-find elements', 'Glance draws boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
+  ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
+  ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
+  ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both.'],
+  ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
-  ['#score', 'Your score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
+  ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
   ['#zoomLbl', 'Zoom', 'Use − and + (or scroll on the design) to get closer to small details. Tap the percentage to fit it back on screen.'],
   ['#undoBtn', 'Undo', 'Takes back your last change to the boxes. Ctrl+Z (⌘+Z) does the same.'],
-  ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. Your boxes stay, and you can see if the score went up.'],
+  ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. You can see if the score went up, and your boxes stay.'],
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
-  ['#copyBtn', 'Copy report', 'Copies your score and fixes as text, ready to paste into a message.'],
+  ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#helpBtn', 'Help', 'Quick how-to and keyboard shortcuts. The Tutorial button next to it replays this walk-through.'],
   ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
@@ -1847,14 +2414,17 @@ $('#reportBtn').addEventListener('click', () => {
   $('#reportDlg').showModal();
 });
 function reportHtml(by, name) {
-  const A = state.analysis, scored = A && A.score !== null;
+  const A = state.analysis, scored = A && A.score !== null, W = curV().why;
   const pic = view => viewCanvas(view).toDataURL('image/jpeg', 0.88);
   const names = idx => idx.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('');
   const fixes = scored ? reportFixes() : [];
-  return `<header><div><h1>${esc(name || 'Design review')}</h1><div>Visual hierarchy report</div></div>
+  return `<header><div><h1>${esc(name || 'Design review')}</h1><div>Page check and visual hierarchy report</div></div>
       <div style="text-align:right"><b>${esc(by)}</b><div>${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}</div></div></header>
     ${scored ? `<div class="top"><div class="num">${A.score}</div><div><b>Hierarchy match, out of 100</b><div>How closely the order people will likely notice things matches the order you intended.</div></div></div>
     <div class="orders"><div><b>Intended order</b><ol>${names(state.els.map((_, i) => i))}</ol></div><div><b>What people will likely see</b><ol>${names(A.order)}</ol></div></div>` : ''}
+    ${W ? `<h2>What may stop people from ${GOALS[state.goal].wait}</h2><div class="top"><div class="num">${W.score}</div><div><b>Page score, out of 100</b><div>${grade(W.score)[1]}</div></div></div>
+    <figure><img src="${pic('why')}" alt=""><figcaption>Numbers match the list below. The dashed blue box is the main button.</figcaption></figure>
+    ${W.issues.map((o, i) => `<div class="item ${o.cost >= 12 ? 'bad' : ''}"><b>${i + 1}. ${o.title}</b><div>${o.why}</div><div>Fix: ${o.fix.join(' ')}</div></div>`).join('') || '<p>No problems found.</p>'}` : ''}
     <h2>The design</h2>
     <figure><img src="${pic('original')}" alt=""><figcaption>Blue numbers: intended order. Orange numbers: predicted order.</figcaption></figure>
     <div class="pair"><figure><img src="${pic('heat')}" alt=""><figcaption>Attention heatmap: red and yellow draw the eye first.</figcaption></figure>
@@ -1943,7 +2513,7 @@ $('#savedList').addEventListener('click', async e => {
       await db('readwrite', s => s.delete(id)); saveMsg('Deleted.'); renderSaved(); return;
     }
     const d = await db('readonly', s => s.get(id)), img = new Image();
-    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name }); state.fold = d.fold; update(); saveMsg(''); };
+    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
     img.src = d.img;
   } catch (err) { saveMsg("Couldn't reach your saved designs."); }
 });
@@ -1961,7 +2531,7 @@ if (new URLSearchParams(location.search).has('pro')) {
   try { history.replaceState(null, '', u); } catch (e) { /* some viewers block this */ }
 }
 
-render(); renderList(); update(); restore();
+render(); renderList(); update(); renderWhy(); restore();
 })();
 </script>
 </body>
