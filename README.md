@@ -108,6 +108,21 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
+### Edit your page
+Open **Edit → Add to picture** to change your design right in Glance and watch the score update as you go. It's free.
+
+- **Text**: headings, body text and ready text styles. Type right on the page, pick from 10 fonts, and set the size, bold, italic, underline, capitals, alignment, spacing, highlight and outline
+- **Buttons, shapes and icons**: 6 button styles, 22 shapes and 40 icons, with any color, two-color blends, outlines, rounded corners, shadows and see-through
+- **Your own pictures**: upload, drop or paste them, then crop them, put them in a shape, and use filters or change the brightness, contrast, color and warmth
+- **Paint**: pen, highlighter, dashed and neon brushes, plus an eraser. Hold **Shift** for a straight line
+- **Change the page itself**: move, remove or blur a part of your screenshot. The gap is filled with the color around it, so it works best on plain backgrounds
+- **Move things like in a design app**: drag, resize, turn and flip. Things snap to the middle, the edges and each other. Pick several at once to line them up, space them evenly or group them
+- **Layers**: see everything you added, change what's in front, and hide or lock things
+- **Copy style**, duplicate, copy and paste, undo and redo
+- **Shortcuts**: **P** pen, **H** highlighter, **E** eraser, **R** box, **C** circle, **L** line, **A** arrow, **S** star, **Y** triangle, **T** text, **B** button, **M** move a part of the page, **V** stop. The full list is under **Help → Shortcuts**
+- **Still editable later**: what you added comes back when you reload or open a saved design. If a design is too big for your browser's storage, it comes back as one flat picture. **Save this design** has more room
+- **Save picture** downloads the clean design, without boxes or heatmap
+
 ### Easy to use
 - **Resizable side panel**: drag the panel's left edge to make it wider or narrower (double-click the edge to reset), and use **A−** / **A+** to make its text smaller or bigger. Glance remembers both
 - **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
@@ -117,7 +132,6 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Private**: your images never leave your device
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
 - **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report, share my score), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
-- **Add to picture**: put text, buttons, boxes and circles right on top of your design. Drag them around, resize them, type the words, and pick colors (including colors taken from your own design). Each thing you add gets a box in your list, so the score updates as you go. **Save picture** downloads the clean design, without boxes or heatmap
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
