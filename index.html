@@ -2194,7 +2194,7 @@ function loadFile(file, link) {
 $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
 
 /* check a link: the website's own server opens the page and sends back a picture */
-const SHOT_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/shot', TALLEST = 6000, linkOf = new WeakMap(); // picture → the page it shows
+const SHOT_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/shot', TALLEST = 2400, linkOf = new WeakMap(); // picture → the page it shows
 const shortLink = u => { const { hostname, pathname } = new URL(u); return (hostname.replace(/^www\./, '') + pathname).replace(/\/$/, ''); };
 const LINK_ERR = {
   address: "That doesn't look like a website address. Try something like yourwebsite.com.",
@@ -2224,7 +2224,7 @@ async function pageShot(url, say, signal) {
     return fetch('data:image/jpeg;base64,' + d.result.screenshot).then(r => r.blob());
   }
 }
-// very long pages are cut: what matters for this check is near the top
+// long pages are cut to their first three screens: the checks are about what people see first, and a taller picture gets too small to read
 async function trimShot(blob) {
   const img = await openPicture(blob); if (img.height <= TALLEST) return blob;
   const c = document.createElement('canvas'); c.width = img.width; c.height = TALLEST; c.getContext('2d').drawImage(img, 0, 0);

@@ -33,7 +33,7 @@ It's made for small business owners, freelancers and students who can't pay for 
 - **Type your website address** and Glance opens the page, takes the picture and checks it. No screenshot needed
 - **Check it again** after a fix with **File → Check a link**, and the new score shows up in **Versions**
 - It works on pages anyone can see without signing in. Some websites block automatic visits. For those, upload a screenshot
-- Common cookie pop-ups are hidden, and very long pages are cut at 6,000 pixels
+- Common cookie pop-ups are hidden, and long pages are cut to their first three screens (2,400 pixels)
 - Link checks are shared by everyone and limited each day. Screenshots always work
 
 ### What's stopping people
