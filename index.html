@@ -138,6 +138,18 @@
   .muted { color: var(--muted); }
   .viewbar { padding-top: 0; border-bottom: 1px solid var(--line); }
   #toolbar { border-bottom: none; }
+  .menu { position: relative; }
+  .mbtn { font-weight: 600; }
+  .mbtn[aria-expanded=true] { background: color-mix(in srgb, var(--accent, #7c5cff) 14%, transparent); }
+  .mlist { display: none; position: fixed; z-index: 60; min-width: 230px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: 0 12px 32px rgba(0,0,0,.28); flex-direction: column; gap: 2px; }
+  .mlist.open { display: flex; }
+  .mlist > button, .mlist > label.btn { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; border-radius: 8px; background: transparent; padding: 9px 12px; cursor: pointer; font: inherit; color: inherit; }
+  .mlist > button:hover:not(:disabled), .mlist > label.btn:hover, .mlist > button:focus-visible { background: color-mix(in srgb, var(--accent, #7c5cff) 14%, transparent); }
+  .mlist > button.gold { background: transparent; color: inherit; }
+  .mlist > button.gold:hover { background: rgba(255, 190, 60, .2); }
+  .mlist small { opacity: .6; font-size: 12px; }
+  .mlist hr { border: none; border-top: 1px solid var(--line); margin: 4px 2px; width: auto; }
+  .mlist > button:disabled { opacity: .45; cursor: default; }
   #stageWrap:not(:has(.has-img)) .viewbar { display: none; }
   .seg { display: inline-flex; }
   .seg > * { border-radius: 0; margin-left: -1px; }
@@ -240,6 +252,7 @@
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; margin: 12px; padding: 24px 8px; } #stage:not(.has-img) #canvas { display: none; }
     .goals button { padding: 8px 9px; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    #toolbar { flex-wrap: wrap; overflow: visible; }
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
     header { flex-wrap: wrap; } header p { font-size: 13px; order: 1; flex: 1 0 100% !important; }
@@ -261,22 +274,49 @@
 <main>
   <section id="stageWrap">
     <div class="toolbar" id="toolbar">
-      <label class="btn" for="file">Upload</label>
       <input type="file" id="file" accept="image/*">
-      <button id="demoBtn">Load demo</button>
-      <button id="autoBtn" title="Find the main elements for you">Auto-find elements</button>
-      <button id="editBtn" title="Add text, buttons and shapes on top of your design">✏️ Add to picture</button>
-      <span class="sep"></span>
-      <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
-      <button id="compareBtn" title="Show this version next to the previous one" disabled>Compare versions</button>
-      <button id="glanceBtn">1-second test</button>
-      <button id="copyBtn">Copy report</button>
-      <button id="exportBtn">Export PNG</button>
-      <button data-view="layout" class="gold" title="Where the header, title and other parts should go">Layout map<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-      <button id="reportBtn" class="gold" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-      <button id="sheetBtn" class="gold" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
-      <button id="tutBtn" title="A step-by-step walk through every button">Tutorial</button>
-      <button id="helpBtn" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts</button>
+      <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
+        <div class="mlist" role="menu" aria-label="File">
+          <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
+          <button id="demoBtn" role="menuitem">Load demo</button>
+          <button id="saveMenuBtn" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
+          <button id="openSavedBtn" role="menuitem">Open saved designs</button>
+          <hr>
+          <button id="exportBtn" role="menuitem">Export PNG</button>
+          <button id="copyBtn" role="menuitem">Copy report</button>
+        </div>
+      </div>
+      <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit ▾</button>
+        <div class="mlist" role="menu" aria-label="Edit">
+          <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
+          <button id="editBtn" role="menuitem" title="Add text, buttons and shapes on top of your design">✏️ Add to picture</button>
+          <button id="autoBtn" role="menuitem" title="Find the main elements for you">Auto-find elements</button>
+        </div>
+      </div>
+      <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check ▾</button>
+        <div class="mlist" role="menu" aria-label="Check">
+          <button id="glanceBtn" role="menuitem">1-second test</button>
+          <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
+        </div>
+      </div>
+      <div class="menu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro ▾</button>
+        <div class="mlist" role="menu" aria-label="Pro">
+          <button data-proxy="#rivalBtn" class="gold" role="menuitem">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button data-proxy="#manyBtn" class="gold" role="menuitem">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button data-proxy="#testBtn" class="gold" role="menuitem">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button data-proxy="#promoBtn" class="gold" role="menuitem">Social pictures<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button data-proxy="#brandBtn" class="gold" role="menuitem">My brand<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button data-view="layout" class="gold" role="menuitem" title="Where the header, title and other parts should go">Layout map<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="reportBtn" class="gold" role="menuitem" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+          <button id="sheetBtn" class="gold" role="menuitem" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+        </div>
+      </div>
+      <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Help ▾</button>
+        <div class="mlist" role="menu" aria-label="Help">
+          <button id="tutBtn" role="menuitem" title="A step-by-step walk through every button">Tutorial</button>
+          <button id="helpBtn" role="menuitem" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts<small>?</small></button>
+        </div>
+      </div>
     </div>
     <div class="toolbar viewbar">
       <div class="seg" role="group" aria-label="View">
@@ -391,7 +431,7 @@
     </details>
 
     <details class="sec" data-sec="saved"><summary><span>Saved designs</span><span class="sum" id="sumSaved"></span></summary>
-    <button id="saveBtn" class="gold" style="width:100%">Save this design<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
+    <button id="saveBtn" style="width:100%">Save this design</button>
     <p class="hint" id="saveMsg" role="status" style="margin:6px 0 0"></p>
     <div id="savedList"></div>
     </details>
@@ -417,7 +457,6 @@
       <li><b>My brand</b>: your logo and colors in your edits, improved pages and reports</li>
       <li><b>Layout map</b>: see where your header, title, button and picture should go</li>
       <li><b>PDF report</b> with your name on it, ready to send to a client</li>
-      <li><b>Saved designs</b>: keep your designs and boxes, and open them again later</li>
       <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
     </ul>
     <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
@@ -440,6 +479,11 @@
   <h2 id="tutOfferTitle">👋 New to Glance?</h2>
   <p>Take a 1-minute tutorial. It shows what each button does, one at a time. You can replay it any time from the <b>Tutorial</b> button.</p>
   <div class="row"><button type="button" id="tutNo" data-close>No thanks</button><button type="button" class="primary" id="tutYes">Start the tutorial</button></div>
+</dialog>
+<dialog id="unsavedDlg" aria-labelledby="unsavedTitle">
+  <h2 id="unsavedTitle">Save your design first?</h2>
+  <p id="unsavedText">You haven't saved this design. Save it so you can open it again later from File, then Open saved designs.</p>
+  <div class="row"><button type="button" id="unsavedCancel">Cancel</button><button type="button" id="unsavedNo">Don't save</button><button type="button" class="primary" id="unsavedYes">Save and upload</button></div>
 </dialog>
 <div id="tourRing"></div>
 <dialog id="tourDlg" aria-labelledby="tourTitle">
@@ -1824,13 +1868,13 @@ function restore() {
   const img = new Image();
   img.onload = () => {
     if (GOALS[data.goal]) state.goal = data.goal;
-    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick });
+    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick }); state.dirty = true;
     const r = $('#restored'); r.textContent = 'Restored your last session'; r.style.display = 'inline';
     setTimeout(() => { r.style.display = 'none'; }, 4000);
   };
   img.src = data.img;
 }
-function snap() { state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
+function snap() { state.dirty = true; state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
 function undo() { if (state.edit && state.lundo.length) { const v = curV(); v.layers = JSON.parse(state.lundo.pop()); state.lsel = -1; syncLayerEls(); refreshLayers(true); edBar(); return; } if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
 $('#undoBtn').addEventListener('click', undo);
 $('#compareBtn').addEventListener('click', () => { state.compare = !state.compare; render(); });
@@ -2029,6 +2073,7 @@ function loadImage(img, preset, opts = {}) {
   state.fold = foldFor(img); state.phone = null;
   state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}`, pick: opts.pick || null, issue: -1 });
   state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = []; state.picking = false;
+  state.dirty = false;
   update(); queueWhy(); if (state.edit) { enterEdit(); }
 }
 function switchVersion(k) {
@@ -2059,18 +2104,18 @@ function loadFile(file) {
   const url = URL.createObjectURL(file), img = new Image();
   // their own page after the demo is a new design, not the demo's next version
   if (curV()?.name.startsWith('Demo:')) { state.els = []; state.versions = []; state.cur = -1; }
-  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); URL.revokeObjectURL(url); };
+  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
   img.src = url;
 }
-$('#file').addEventListener('change', e => loadFile(e.target.files[0]));
+$('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
 const drop = $('#stage');
 drop.addEventListener('dragover', e => { e.preventDefault(); $('#drop').classList.add('hover'); });
 drop.addEventListener('dragleave', () => $('#drop').classList.remove('hover'));
-drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); loadFile(e.dataTransfer.files[0]); });
+drop.addEventListener('drop', e => { e.preventDefault(); $('#drop').classList.remove('hover'); const f = e.dataTransfer.files[0]; askSave(() => loadFile(f), 'continue'); });
 document.addEventListener('paste', e => {
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (!item) return;
-  if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) loadFile(item.getAsFile());
+  if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
 const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
@@ -2151,8 +2196,8 @@ function demo(fixed) {
   };
   img.src = c.toDataURL();
 }
-$('#demoBtn').addEventListener('click', () => demo(false));
-$('#demoBtn2').addEventListener('click', () => demo(false));
+$('#demoBtn').addEventListener('click', () => askSave(() => demo(false), 'continue'));
+$('#demoBtn2').addEventListener('click', () => askSave(() => demo(false), 'continue'));
 
 /* ---------- 1-second glance test ---------- */
 $('#glanceBtn').addEventListener('click', () => {
@@ -2263,7 +2308,7 @@ function refreshLayers(full) {
   Object.assign(v, { img: comp, views: state.views, sal: state.sal, lum: state.lum, gaze: state.gaze, scan: null });
   update(); queueWhy(200);
 }
-function snapLayers() { state.lundo.push(JSON.stringify(curV().layers)); if (state.lundo.length > 60) state.lundo.shift(); }
+function snapLayers() { state.dirty = true; state.lundo.push(JSON.stringify(curV().layers)); if (state.lundo.length > 60) state.lundo.shift(); }
 function designPalette(c) {
   const t = document.createElement('canvas'); t.width = 48; t.height = Math.max(8, Math.round(48 * c.height / c.width));
   const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height);
@@ -2494,8 +2539,9 @@ const FREE_TOUR = [
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
+  ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
-  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report, saved designs and an all-views picture. Everything you just saw stays free.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
   ['#rivalBtn', 'Pro: compare with a competitor', 'Add a screenshot of their page. You see both scores, and what each page does better.'],
@@ -2506,7 +2552,6 @@ const PRO_TOUR = [
   ['#brandBtn', 'Pro: my brand', 'Save your logo and colors once. Then use them in Add to picture, the improved page and PDF reports.'],
   ['[data-view=layout]', 'Pro: layout map', 'Purple boxes show where the header, title, button and picture should go. Arrows show how far each part has to move.'],
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
-  ['#saveBtn', 'Pro: saved designs', 'Keeps this design and its boxes in your browser. Open it again any time from the list that appears here.'],
   ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
 ];
 let TOUR = FREE_TOUR;
@@ -2533,14 +2578,14 @@ function showTour(i) {
   $('#tourCount').textContent = `${i + 1} of ${TOUR.length}`; $('#tourTitle').textContent = title; $('#tourText').textContent = text;
   $('#tourBack').disabled = i === 0; $('#tourNext').textContent = last ? 'Finish' : 'Next'; $('#tourSkip').hidden = last;
   if (!$('#tourDlg').open) $('#tourDlg').showModal();
-  const tgt = document.querySelector(sel) || $('#results'); openSecOf(tgt);
-  tgt.scrollIntoView({ block: 'center', inline: 'center' });
+  const tgt = document.querySelector(sel) || $('#results'); openSecOf(tgt); closeMenus();
+  const menu = tgt.closest('.menu'); if (menu) openMenu(menu); else tgt.scrollIntoView({ block: 'center', inline: 'center' });
   placeTour(); $('#tourNext').focus();
 }
 $('#tourBtn').addEventListener('click', () => { $('#proDlg').close(); startTour(store.get('glance:tutorialDone') ? PRO_TOUR : FREE_TOUR.slice(0, -1).concat(PRO_TOUR)); });
 $('#tourNext').addEventListener('click', () => { if (tourAt === TOUR.length - 1) $('#tourDlg').close(); else showTour(tourAt + 1); });
 $('#tourBack').addEventListener('click', () => showTour(tourAt - 1));
-$('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; if (TOUR.includes(FREE_TOUR[0])) store.set('glance:tutorialDone', true); });
+$('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; closeMenus(); if (TOUR.includes(FREE_TOUR[0])) store.set('glance:tutorialDone', true); });
 $('#tutBtn').addEventListener('click', () => startTour(pro ? FREE_TOUR.slice(0, -1).concat(PRO_TOUR) : FREE_TOUR));
 $('#tutYes').addEventListener('click', () => { $('#tutOffer').close(); startTour(FREE_TOUR); });
 // offer the tutorial once per browser, on the first visit
@@ -3010,8 +3055,8 @@ async function renderSaved() {
     <input value="${esc(d.name)}" maxlength="60" aria-label="Design name"><b>${d.score ?? '–'}</b>
     <button data-act="open">Open</button><button data-act="del" title="Delete" aria-label="Delete ${esc(d.name)}">✕</button></div>`).join('');
 }
-$('#saveBtn').addEventListener('click', async () => {
-  if (needPro('Saving designs')) return;
+$('#saveBtn').addEventListener('click', () => saveDesign());
+async function saveDesign() {
   if (!state.img) { saveMsg('Load a design first.'); return; }
   const img = state.img, v = state.views.original, id = savedIds.get(img);
   const t = document.createElement('canvas'); t.width = 156; t.height = Math.max(1, Math.round(156 * Math.min(1, v.height / v.width)));
@@ -3021,10 +3066,10 @@ $('#saveBtn').addEventListener('click', async () => {
   try {
     const old = id && await db('readonly', s => s.get(id));
     if (old) await db('readwrite', s => s.put({ ...d, id, name: old.name })); else savedIds.set(img, await db('readwrite', s => s.add(d)));
-    saveMsg(old ? 'Updated your saved copy.' : 'Saved in this browser.');
+    saveMsg(old ? 'Updated your saved copy.' : 'Saved in this browser.'); state.dirty = false;
   } catch (e) { saveMsg("Couldn't save. Your browser may be out of space or blocking storage."); }
   renderSaved();
-});
+}
 $('#savedList').addEventListener('change', async e => {
   const id = +e.target.closest('.saved').dataset.id, name = e.target.value.trim() || 'Untitled';
   try { const d = await db('readonly', s => s.get(id)); if (d) await db('readwrite', s => s.put({ ...d, name })); } catch (err) { saveMsg("Couldn't rename it."); }
@@ -3037,6 +3082,7 @@ $('#savedList').addEventListener('click', async e => {
       if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; setTimeout(() => { b.textContent = '✕'; delete b.dataset.sure; }, 3000); return; }
       await db('readwrite', s => s.delete(id)); saveMsg('Deleted.'); renderSaved(); return;
     }
+    if (state.dirty && state.img && !b.dataset.ok) { askSave(() => { b.dataset.ok = '1'; b.click(); delete b.dataset.ok; }, 'continue'); return; }
     const d = await db('readonly', s => s.get(id)), img = new Image();
     img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
     img.src = d.img;
@@ -3084,6 +3130,59 @@ if (new URLSearchParams(location.search).has('pro')) {
   });
   addEventListener('resize', () => { if (pref.w && pref.w > maxW()) { setW(maxW()); store(); } });
 })();
+
+/* ---------- toolbar menus: File, Edit, Check, Pro, Help ---------- */
+function closeMenus() { document.querySelectorAll('.mlist.open').forEach(m => { m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded', 'false'); }); }
+function placeMenu(menu) {
+  const b = menu.querySelector('.mbtn').getBoundingClientRect(), list = menu.querySelector('.mlist');
+  list.style.top = (b.bottom + 4) + 'px';
+  list.style.left = Math.max(6, Math.min(b.left, innerWidth - list.offsetWidth - 6)) + 'px';
+}
+function openMenu(menu) { closeMenus(); const list = menu.querySelector('.mlist'); list.classList.add('open'); menu.querySelector('.mbtn').setAttribute('aria-expanded', 'true'); placeMenu(menu); }
+document.querySelectorAll('.menu').forEach(menu => {
+  const btn = menu.querySelector('.mbtn'), list = menu.querySelector('.mlist');
+  btn.addEventListener('click', e => { e.stopPropagation(); if (list.classList.contains('open') && performance.now() - (menu.hoverAt || 0) > 400) closeMenus(); else openMenu(menu); });
+  btn.addEventListener('mouseenter', () => { if (document.querySelector('.mlist.open') && !list.classList.contains('open')) { openMenu(menu); menu.hoverAt = performance.now(); } });
+  btn.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); openMenu(menu); list.querySelector('button:not(:disabled), label')?.focus(); } });
+  list.addEventListener('keydown', e => {
+    const items = [...list.querySelectorAll('button:not(:disabled), label')], i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length]?.focus(); }
+    if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
+    if (e.key === 'Escape') { e.stopPropagation(); closeMenus(); btn.focus(); }
+  });
+  // picking an item closes the menu (its own action still runs)
+  list.addEventListener('click', e => { if (e.target.closest('button, label') && !$('#tourDlg').open) setTimeout(closeMenus, 0); });
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu') && !$('#tourDlg').open) closeMenus(); });
+addEventListener('resize', closeMenus);
+// the menus are pinned under their buttons, so close them if the toolbar scrolls away (scrolling the side panel is fine)
+addEventListener('scroll', e => { const t = e.target; if (t === document || (t.closest && !t.closest('aside') && t.contains($('#toolbar')))) closeMenus(); }, true);
+document.querySelectorAll('[data-proxy]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.proxy); if (t) { openSecOf(t); t.click(); } }));
+const showSaved = () => { const d = document.querySelector('details[data-sec=saved]'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
+$('#saveMenuBtn').addEventListener('click', () => { showSaved(); $('#saveBtn').click(); });
+$('#openSavedBtn').addEventListener('click', showSaved);
+
+/* ---------- ask before unsaved work is replaced ---------- */
+let afterAsk = null, pendingSave = null;
+function askSave(action, kind) {
+  if (!state.img || !state.dirty) { action(); return; }
+  afterAsk = action;
+  $('#unsavedYes').textContent = kind === 'upload' ? 'Save and upload' : 'Save and continue';
+  $('#unsavedDlg').showModal(); $('#unsavedYes').focus();
+}
+// Upload: the file picker only opens straight from a click, so ask first and open it from the pop-up's buttons
+document.addEventListener('click', e => {
+  const l = e.target.closest('label[for=file]'); if (!l || !state.img || !state.dirty) return;
+  e.preventDefault(); closeMenus(); askSave(() => $('#file').click(), 'upload');
+}, true);
+$('#unsavedCancel').addEventListener('click', () => { afterAsk = null; $('#unsavedDlg').close(); });
+$('#unsavedNo').addEventListener('click', () => { const a = afterAsk; afterAsk = null; $('#unsavedDlg').close(); a && a(); });
+$('#unsavedYes').addEventListener('click', () => {
+  const a = afterAsk; afterAsk = null; $('#unsavedDlg').close();
+  pendingSave = saveDesign().finally(() => { pendingSave = null; });
+  // run the next step in the same click so the file picker can open; a new picture waits for the save to finish
+  a && a();
+});
 render(); renderList(); update(); renderWhy(); restore();
 })();
 </script>
