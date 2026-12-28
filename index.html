@@ -83,6 +83,12 @@
   #edPanel .lay { display: flex; align-items: center; gap: 4px; padding: 3px; margin-bottom: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); } #edPanel .lay.on { border-color: var(--intent); background: var(--on); }
   #edPanel .lay { gap: 0; } #edPanel .lay button { padding: 0; min-width: 25px; min-height: 36px; border-color: transparent; background: transparent; } #edPanel .lay .nm { flex: 1; min-width: 0; padding: 0 6px; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #edPanel .lay.off .nm { opacity: .5; } #edPanel .lay svg { width: 18px; height: 18px; display: block; margin: auto; }
   #edRail kbd, #edPanel kbd { font: 600 11px system-ui, sans-serif; opacity: .65; margin-left: 6px; }
+  #edPanel .side { display: flex; align-items: center; justify-content: space-between; text-align: left; }
+  #edPanel select.full { min-height: 40px; font-size: 14px; } #edPanel input[type=text] { width: 100%; height: 42px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: inherit; font: inherit; }
+  #edPanel .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; } #edPanel .chips button { flex: 1 1 64px; min-width: 0; min-height: 40px; padding: 4px; font: 600 11px ui-monospace, monospace; }
+  #edPanel .try { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; } #edPanel .try b { font-size: 24px; line-height: 1.2; } #edPanel .bigr { margin: 8px 0 4px; font-size: 30px; font-weight: 800; }
+  #edPanel .passrow { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; } #frameOut canvas { display: block; width: 100%; border-radius: 8px; }
+  #blankOut { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; } #blankOut button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; font-size: 14px; } #blankOut i { align-self: center; margin: auto; border: 2px solid var(--intent); border-radius: 4px; } #blankOut button { grid-template-rows: 50px auto auto; } #blankOut span { font-size: 12px; color: var(--muted); }
   #edType { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: #7c5cff; resize: none; overflow: hidden; transform-origin: center; }
   #edType::selection { background: rgba(124,92,255,.35); color: transparent; }
   .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
@@ -328,6 +334,7 @@
           <button id="linkBtn" role="menuitem">Check a link</button>
           <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
           <button id="demoBtn" role="menuitem">Load demo</button>
+          <button id="blankBtn" role="menuitem" title="Start with an empty page, a post, a story or a slide">New blank page</button>
           <button id="saveMenuBtn" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
           <button id="openSavedBtn" role="menuitem">Open saved designs</button>
           <hr>
@@ -475,6 +482,14 @@
 </main>
 <div id="flash"></div>
 <div id="report"></div>
+<dialog id="blankDlg" class="wide" aria-labelledby="blankTitle">
+  <h2 id="blankTitle">New blank page</h2>
+  <p class="hint">Pick a size and start adding text, shapes and pictures.</p>
+  <label class="field">Background color<input type="color" id="blankColor" value="#ffffff"></label>
+  <div id="blankOut"></div>
+  <form id="blankForm" novalidate><div class="row"><label class="field">Width<input type="number" id="blankW" value="1000" min="50" max="5000"></label><label class="field">Height<input type="number" id="blankH" value="1000" min="50" max="5000"></label></div>
+    <p class="hint" id="blankMsg" role="status"></p><div class="row"><button class="primary">Use my own size</button><button type="button" data-close>Cancel</button></div></form>
+</dialog>
 <dialog id="proDlg" aria-labelledby="proTitle">
   <h2 id="proTitle">⭐ Glance Pro</h2>
   <div id="proBuy">
@@ -627,6 +642,8 @@
       <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>Y</kbd></td><td>Add an arrow, star or triangle</td></tr>
       <tr><td><kbd>T</kbd> <kbd>B</kbd></td><td>Add text or a button</td></tr>
       <tr><td><kbd>M</kbd></td><td>Move a part of your page</td></tr>
+      <tr><td><kbd>I</kbd> <kbd>K</kbd></td><td>Pick a color, measure</td></tr>
+      <tr><td><kbd>G</kbd> <kbd>X</kbd></td><td>Show or hide the grid, crop the page</td></tr>
       <tr><td><kbd>V</kbd></td><td>Stop the tool and go back to picking things</td></tr>
       <tr><td><kbd>Ctrl</kbd> + <kbd>C</kbd> <kbd>V</kbd> <kbd>D</kbd></td><td>Copy, paste, duplicate (<kbd>⌘</kbd> on Mac)</td></tr>
       <tr><td><kbd>Ctrl</kbd> + <kbd>G</kbd></td><td>Group. Add <kbd>Shift</kbd> to ungroup</td></tr>
@@ -2748,7 +2765,7 @@ function packEdit(v) {
   if (!v || !v.base || !v.layers.length) return null;
   if (!v.baseUrl) { v.baseUrl = v.base.toDataURL(); if (v.baseUrl.length > 1.8e6) v.baseUrl = v.base.toDataURL('image/jpeg', 0.9); }
   const pics = {}; for (const l of v.layers) if (l.pic) pics[l.pic] = picUrl(l.pic);
-  return { base: v.baseUrl, layers: v.layers, pics };
+  return { base: v.baseUrl, realW: v.realW, layers: v.layers, pics };
 }
 const openUrl = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 async function unpackEdit(e) {
@@ -2758,7 +2775,7 @@ async function unpackEdit(e) {
     const pics = Object.entries(e.pics || {}), [img, ...got] = await Promise.all([openUrl(e.base), ...pics.map(p => openUrl(p[1]))]);
     const base = document.createElement('canvas'); base.width = img.width; base.height = img.height; base.getContext('2d').drawImage(img, 0, 0);
     pics.forEach(([k, url], i) => { logoPics.set(k, got[i]); picUrls.set(k, url); });
-    return { base, layers: e.layers, baseUrl: e.base };
+    return { base, realW: +e.realW > 0 ? +e.realW : img.width, layers: e.layers, baseUrl: e.base };
   } catch (err) { return null; }
 }
 function bringBack(e) {
@@ -2779,7 +2796,7 @@ function designPalette(c) {
   return [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 7).map(hex);
 }
 const PALETTE = ['#ffffff', '#e5e7eb', '#9ca3af', '#4b5563', '#1f2937', '#111111', '#7c2d12', '#ff5a36', '#dc2626', '#e11d48', '#ec4899', '#a21caf', '#7c5cff', '#4338ca', '#2f6bff', '#0ea5e9', '#0d9488', '#12b76a', '#15803d', '#a3e635', '#ffc83d', '#fecaca', '#fed7aa', '#fef3c7', '#dcfce7', '#cffafe', '#dbeafe', '#ede9fe'];
-function startLayers() { const v = curV(); if (!v.base) { v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); } }
+function startLayers() { const v = curV(); if (!v.base) { v.realW = v.img.width; v.src = v.img; v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); } }
 function enterEdit() {
   if (!state.img) return;
   startLayers();
@@ -2800,7 +2817,7 @@ function edBar() {
   const v = curV(), p = state.edit ? picked() : [], l = selLayer(), words = p.length && p.every(isWords); if (!state.edit) return;
   $('#edUndo').disabled = !state.lundo.length; $('#edRedo').disabled = !state.lredo.length; $('#undoBtn').disabled = !state.lundo.length && !state.undo.length;
   const btn = (k, label, title, on) => `<button data-do="${k}" title="${title}" aria-label="${title}"${on === undefined ? '' : ` class="${on ? 'on' : ''}" aria-pressed="${!!on}"`}>${label}</button>`, page = (k, label, title) => btn('page:' + k, label, title, ed.page === k);
-  $('#editBar').innerHTML = !l ? `<span class="hint">${{ pen: 'Draw on your page. Press V to stop.', erase: 'Drag over a drawing to erase it. Press V to stop.', blur: 'Drag around a part of your page to blur it, like a name or an email.', style: 'Now tap the thing that should look the same.', lift: 'Drag around a part of your page to pick it up, or tap a button on it.', cover: 'Drag around a part of your page to remove it.' }[ed.tool] || (v.layers.length ? 'Tap something you added to change it.' : 'Pick something from the panel to add it to your page.')}</span>`
+  $('#editBar').innerHTML = !l ? `<span class="hint">${{ color: 'Tap a color on your page.', measure: 'Drag between two points to measure. Press V to stop.', crop: 'Drag around the part of the page to keep.', pen: 'Draw on your page. Press V to stop.', erase: 'Drag over a drawing to erase it. Press V to stop.', blur: 'Drag around a part of your page to blur it, like a name or an email.', style: 'Now tap the thing that should look the same.', lift: 'Drag around a part of your page to pick it up, or tap a button on it.', cover: 'Drag around a part of your page to remove it.' }[ed.tool] || (v.layers.length ? 'Tap something you added to change it.' : 'Pick something from the panel to add it to your page.')}</span>`
     : (words ? (p.length === 1 ? btn('type', svgOf('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'), 'Change the words (or tap them twice)') : '')
         + `<select data-do="font" aria-label="Font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" style="font-family:${esc(f[1])}"${(l.font || '') === k ? ' selected' : ''}>${f[0]}</option>`).join('')}</select>
         <div class="seg" role="group" aria-label="Text size">${btn('small', '−', 'Smaller text')}<input type="number" data-do="size" min="4" max="600" value="${Math.round(layerFont(l, v.base.height).fs)}" aria-label="Text size">${btn('big', '+', 'Bigger text')}</div>
@@ -2815,7 +2832,7 @@ const edSwatches = () => { const v = curV(); if (!v.pal) v.pal = designPalette(v
 function swatches() { if (state.edit) edPanel(); } // the brand colors changed
 
 /* ----- the panel on the side ----- */
-const TABS = [['text', 'Text', 'M5 6V4h14v2M12 4v16M9 20h6'], ['shapes', 'Shapes', 'M3 11h9v9H3zM16 13a5 5 0 1 0 0-10 5 5 0 0 0-5 5'], ['icons', 'Icons', 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z'], ['pics', 'Pictures', 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M8 8.500h.01'], ['draw', 'Draw', 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'], ['page', 'My page', 'M4 3h16v18H4zM4 8h16M8 12h8v5H8z'], ['layers', 'Layers', 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5']];
+const TABS = [['text', 'Text', 'M5 6V4h14v2M12 4v16M9 20h6'], ['shapes', 'Shapes', 'M3 11h9v9H3zM16 13a5 5 0 1 0 0-10 5 5 0 0 0-5 5'], ['icons', 'Icons', 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.3L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z'], ['pics', 'Pictures', 'M3 4h18v16H3zM3 17l5-5 4 4 4-5 5 5M8 8.500h.01'], ['draw', 'Draw', 'M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'], ['page', 'My page', 'M4 3h16v18H4zM4 8h16M8 12h8v5H8z'], ['layers', 'Layers', 'M12 3l9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5'], ['tools', 'Tools', 'M3 17L17 3l4 4L7 21zM7 13l2 2M10 10l3 3M13 7l2 2']];
 function edRail() {
   $('#edRail').innerHTML = TABS.map(([k, name, d]) => `<button data-tab="${k}">${svgOf(d)}${name}</button>`).join('') + `<button id="edBlocks" class="gold" title="Add a ready-made block, like a review or a price box">${svgOf('M3 3h18v7H3zM3 14h8v7H3zM15 14h6v7h-6z')}Blocks<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`;
 }
@@ -2841,7 +2858,7 @@ const colorGrid = (on, none) => { const s = edSwatches(), dot = c => `<button da
 const key = k => (k ? `<kbd>${k}</kbd>` : '');
 const doBtn = (k, label, cls = '') => `<button data-do="${k}" class="${cls}">${label}</button>`;
 function edPanel() {
-  const box = $('#edPanel'), p = picked(), l = selLayer(), v = curV(), was = box.dataset.at, at = ed.page || ed.tab, top = box.scrollTop; if (!state.edit) return;
+  const box = $('#edPanel'), p = picked(), l = selLayer(), v = curV(), was = box.dataset.at, at = ed.page || ed.tab + (ed.tab === 'tools' ? ed.kit : ''), top = box.scrollTop; if (!state.edit) return;
   document.querySelectorAll('#edRail [data-tab]').forEach(b => b.classList.toggle('on', !ed.page && b.dataset.tab === ed.tab));
   if (!l && ed.page) ed.page = '';
   if (ed.page) {
@@ -2866,7 +2883,7 @@ function edPanel() {
         ${p.length > 1 || l.group ? `<h3>Group</h3>${isGroup(p) ? '' : p.length > 1 ? doBtn('group', 'Group these together', 'full') : ''}${l.group ? doBtn('ungroup', 'Ungroup', 'full') : ''}` : '<p class="hint" style="margin-top:14px">To pick more than one thing, hold Shift and tap, or drag around them.</p>'}`;
     } else if (ed.page === 'photo') {
       const q = p.find(x => x.type === 'pic'), a = q?.adj || {}; if (!q) { ed.page = ''; edPanel(); return; }
-      h = `<h3>Shape</h3><div class="tiles" data-g="mask"></div><h3>Filters</h3><div class="tiles two" data-g="look"></div>
+      h = `${doBtn('clearback', 'Remove a plain background', 'full')}<h3>Shape</h3><div class="tiles" data-g="mask"></div><h3>Filters</h3><div class="tiles two" data-g="look"></div>
         <h3>Adjust</h3>${range('adj-b', 'Brightness', -100, 100, a.b || 0)}${range('adj-c', 'Contrast', -100, 100, a.c || 0)}${range('adj-s', 'Color', -100, 100, a.s || 0)}${range('adj-t', 'Warmth', -100, 100, a.t || 0)}
         <h3>Crop</h3><p class="hint">Drag the handles on the sides of the picture to crop it.</p>${range('pz', 'Zoom', 100, 400, (q.pz || 1) * 100, '%')}${range('px', 'Left and right', 0, 100, (q.px ?? 0.5) * 100)}${range('py', 'Up and down', 0, 100, (q.py ?? 0.5) * 100)}`;
       box.innerHTML = doBtn('page:', '← Back', 'full') + h;
@@ -2876,7 +2893,7 @@ function edPanel() {
     }
     if (h !== null) box.innerHTML = doBtn('page:', '← Back', 'full') + h;
   } else if (ed.tab === 'text') {
-    box.innerHTML = `${WORDS.map(([n, o], i) => `<button class="full" data-do="word:${i}" style="font-size:${[22, 17, 14][i]}px;font-weight:${o.bold ? 700 : 400}">Add ${i === 2 ? 'body text' : i ? 'a subheading' : 'a heading'}</button>`).join('')}<h3>Text styles</h3><div class="tiles two words" data-g="ws"></div><h3>Buttons</h3><div class="tiles two words" data-g="bt"></div>`;
+    box.innerHTML = `${WORDS.map(([n, o], i) => `<button class="full" data-do="word:${i}" style="font-size:${[22, 17, 14][i]}px;font-weight:${o.bold ? 700 : 400}">Add ${i === 2 ? 'body text' : i ? 'a subheading' : 'a heading'}</button>`).join('')}${doBtn('sample', 'Add sample text', 'full')}<h3>Text styles</h3><div class="tiles two words" data-g="ws"></div><h3>Buttons</h3><div class="tiles two words" data-g="bt"></div>`;
     tiles('[data-g=ws]', WORD_STYLES.map((s, i) => ['style:' + i, s[0]]), (_, i) => thumb(wordLayer(WORD_STYLES[i][1], WORD_STYLES[i][0]), 220, 100));
     tiles('[data-g=bt]', BUTTONS.map((s, i) => ['button:' + i, s[0] + ' button']), (_, i) => thumb(wordLayer(BUTTONS[i][1], 'Get started', 'button'), 220, 100));
   } else if (ed.tab === 'shapes') {
@@ -2891,6 +2908,8 @@ function edPanel() {
     const on = ed.tool === 'pen', wipe = ed.tool === 'erase';
     box.innerHTML = `<h3>Paint</h3><div class="tiles two">${Object.entries(BRUSHES).map(([k, b]) => doBtn('pen:' + k, b[0] + key(b[3]), on && ed.pen.kind === k ? 'on' : '')).join('')}</div>${doBtn('tool:erase', 'Eraser' + key('E'), 'full gapped ' + (wipe ? 'on' : ''))}
       <p class="hint">${wipe ? 'Drag over a drawing to erase it.' : on ? 'Draw on your page. Hold Shift for a straight line.' : 'Pick a brush, then draw on your page.'}</p>${on || wipe ? doBtn('tool:', 'Stop' + key('V'), 'full') : ''}${range('penw', 'Thickness', 1, 40, ed.pen.w)}<p class="hint">Keys: ${key('[')} thinner, ${key(']')} thicker</p>${colorGrid(ed.pen.c)}`;
+  } else if (ed.tab === 'tools') {
+    box.innerHTML = kitHtml(); const f = $('#frameOut'); if (f) f.append(framed(ed.kv.frame, ed.kv.back, 420));
   } else if (ed.tab === 'page') {
     box.innerHTML = `<h3>Change what's already there</h3><p class="hint">Glance only has a picture of your page, but you can still take parts of it, move them and remove them.</p>${doBtn('tool:lift', 'Move a part of my page', 'full ' + (ed.tool === 'lift' ? 'on' : ''))}${doBtn('tool:cover', 'Remove a part of my page', 'full ' + (ed.tool === 'cover' ? 'on' : ''))}${doBtn('tool:blur', 'Blur a part of my page', 'full ' + (ed.tool === 'blur' ? 'on' : ''))}<p class="hint">When you move or remove a part, the gap is filled with the color around it, so it works best on plain backgrounds.</p>`;
   } else {
@@ -2964,6 +2983,7 @@ function useStyle() {
 function useBrush(k) { ed.tab = 'draw'; ed.page = ''; ed.tool = 'pen'; ed.pen.kind = k; if (k === 'mark' && ed.pen.c === '#e11d48') ed.pen.c = '#ffc83d'; pick([]); edBar(); render(); }
 /* one key for each tool, while editing. They stay clear of 1 to 9, 0, + and -, which change the view */
 const TOOL_KEYS = { t: () => addLayer('text'), b: () => addLayer('button'), r: () => addLayer('shape', { shape: 'rect' }), c: () => addLayer('shape', { shape: 'ellipse' }), o: () => addLayer('shape', { shape: 'ellipse' }), l: () => addLayer('shape', { shape: 'line' }), a: () => addLayer('shape', { shape: 'arrow' }), s: () => addLayer('shape', { shape: 'star' }), y: () => addLayer('shape', { shape: 'triangle' }), p: () => useBrush('pen'), h: () => useBrush('mark'), e: () => { ed.tab = 'draw'; ed.page = ''; ed.tool = 'erase'; pick([]); edBar(); render(); }, m: () => { ed.tab = 'page'; ed.page = ''; ed.tool = 'lift'; pick([]); edBar(); render(); }, v: () => { ed.tool = ''; edBar(); render(); } };
+Object.assign(TOOL_KEYS, { i: () => openKit('color'), k: () => openKit('measure'), x: () => openKit('crop'), g: () => { const v = ed.kv; v.grid = v.grid ? '' : v.last || 'cols'; edPanel(); render(); } });
 const SHAPE_KEYS = { rect: 'R', ellipse: 'C', triangle: 'Y', star: 'S', arrow: 'A', line: 'L' };
 function copies(ls, dx = 0.02) {
   const g = new Map(), v = curV(), ar = v.base.width / v.base.height, out = ls.map(l => { const o = { ...JSON.parse(JSON.stringify(l)), id: layerId++, lock: false, x: l.x + dx, y: l.y + dx * ar }; if (o.group) { if (!g.has(o.group)) g.set(o.group, 'g' + layerId++); o.group = g.get(o.group); } return o; });
@@ -3035,6 +3055,8 @@ function editDown(p, ev) {
   if (ed.tool === 'pen') { state.drag = { ...base, mode: 'lpen', pts: [[p.x, p.y]] }; return; }
   if (ed.tool === 'erase') { state.drag = { ...base, mode: 'lerase' }; eraseAt(state.drag, p); return; }
   if (ed.tool === 'style') { const to = hitLayer(p); if (to) { pick([to.id]); useStyle(); } ed.tool = ''; edBar(); render(); return; }
+  if (ed.tool === 'color') { gotColor(p); state.drag = { ...base, mode: 'lmeas', idle: true }; return; }
+  if (ed.tool === 'measure') { ed.meas = null; state.drag = { ...base, mode: 'lmeas' }; render(); return; }
   if (ed.tool) { state.drag = { ...base, mode: 'lbox', x1: p.x, y1: p.y }; return; }
   const hd = layerHandle(p, ev); if (hd) { state.drag = { ...base, mode: hd.key === 'turn' ? 'lturn' : 'lsize', hd, B: pickBox(), orig: new Map(picked().map(l => [l.id, { ...l }])) }; return; }
   const l = hitLayer(p), again = l && ed.tap.id === l.id && performance.now() - ed.tap.t < 400 && l.id !== typed; ed.tap = { t: again ? 0 : performance.now(), id: l?.id };
@@ -3048,9 +3070,9 @@ function editDown(p, ev) {
 }
 function snapTo(d, b, dx, dy, L) {
   // pulls a moving thing onto the page's middle and edges, and onto the edges and middles of other things
-  const others = curV().layers.filter(l => !l.hide && !d.orig.has(l.id)).map(boundsOf), tx = 6 * L.dpr / L.w, ty = 6 * L.dpr / L.h; d.gx = d.gy = null;
+  const others = curV().layers.filter(l => !l.hide && !d.orig.has(l.id)).map(boundsOf), tx = 6 * L.dpr / L.w, ty = 6 * L.dpr / L.h, grid = gridLines(); d.gx = d.gy = null;
   const best = (at, size, lines, tol) => { let r = null; for (const g of lines) for (const f of [0, 0.5, 1]) { const off = g - (at + size * f); if (Math.abs(off) <= (r ? Math.abs(r.off) - 1e-9 : tol)) r = { off, g }; } return r; };
-  const x = best(b.x + dx, b.w, [0, 0.5, 1, ...others.flatMap(o => [o.x, o.x + o.w / 2, o.x + o.w])], tx), y = best(b.y + dy, b.h, [0, 0.5, 1, ...others.flatMap(o => [o.y, o.y + o.h / 2, o.y + o.h])], ty);
+  const x = best(b.x + dx, b.w, [0, 0.5, 1, ...grid.x, ...others.flatMap(o => [o.x, o.x + o.w / 2, o.x + o.w])], tx), y = best(b.y + dy, b.h, [0, 0.5, 1, ...grid.y, ...others.flatMap(o => [o.y, o.y + o.h / 2, o.y + o.h])], ty);
   if (x) { dx += x.off; d.gx = x.g; } if (y) { dy += y.off; d.gy = y.g; } return [dx, dy];
 }
 function sizeLayers(d, p, ev) {
@@ -3076,11 +3098,13 @@ function eraseAt(d, p) {
 }
 function editMove(p, ev) {
   const d = state.drag, v = curV(), L = state.layout;
+  if (!d && ed.tool === 'color' && ev.pointerType !== 'touch') { ed.hover = p; render(); }
   if (!d) { const h = ed.tool ? null : layerHandle(p, ev); canvas.style.cursor = ed.tool ? 'crosshair' : h ? (h.key === 'turn' ? 'grab' : ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'][Math.round(((Math.atan2(h.sx, -h.sy) * 180 / Math.PI + (selLayer()?.rot || 0)) % 180 + 180) / 45) % 4]) : hitLayer(p) ? 'move' : 'default'; return; }
   if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 3) return; d.moved = true;
   if (d.mode === 'ltap') return;
   if (d.mode === 'lpen') { if (ev.shiftKey) d.pts = [d.pts[0], [p.x, p.y]]; else d.pts.push([p.x, p.y]); render(); return; }
   if (d.mode === 'lerase') { eraseAt(d, p); return; }
+  if (d.mode === 'lmeas') { if (d.idle) return; let x1 = clamp01(p.x), y1 = clamp01(p.y); if (ev.shiftKey) { if (Math.abs(x1 - d.x0) * L.w > Math.abs(y1 - d.y0) * L.h) y1 = d.y0; else x1 = d.x0; } ed.meas = { x0: d.x0, y0: d.y0, x1, y1 }; render(); return; }
   if (d.mode === 'lbox') { d.x1 = clamp01(p.x); d.y1 = clamp01(p.y); render(); return; }
   if (d.mode === 'lmarq') {
     d.x1 = p.x; d.y1 = p.y; const x0 = Math.min(d.x0, p.x), x1 = Math.max(d.x0, p.x), y0 = Math.min(d.y0, p.y), y1 = Math.max(d.y0, p.y);
@@ -3100,6 +3124,7 @@ function editMove(p, ev) {
 }
 function editUp(d) {
   if (d.mode === 'lerase') { if (d.gone) { snapLayers(d.was); refreshLayers(true); edBar(); } return; }
+  if (d.mode === 'lmeas') return;
   if (d.mode === 'ltap') { if (d.type) startType(d.type); return; }
   const v = curV(), W = v.base.width, H = v.base.height;
   if (d.mode === 'lpen') {
@@ -3108,8 +3133,8 @@ function editUp(d) {
   }
   if (d.mode === 'lbox') {
     const at = { x: Math.min(d.x0, d.x1), y: Math.min(d.y0, d.y1), w: Math.abs(d.x1 - d.x0), h: Math.abs(d.y1 - d.y0) }, m = 3 / W; let b = d.moved && at.w > 0.004 && at.h > 0.004 ? at : null;
-    if (!b && v.scan) { const q = v.scan.pills.map(s => boxOf(v.scan, s)).find(s => d.x0 >= s.x && d.x0 <= s.x + s.w && d.y0 >= s.y && d.y0 <= s.y + s.h); if (q) b = { x: Math.max(0, q.x - m), y: Math.max(0, q.y - m), w: q.w + 2 * m, h: q.h + 2 * m }; } // a tap on a button
-    if (b) { b.x = clamp01(b.x); b.y = clamp01(b.y); if (ed.tool === 'blur') blurPart(b); else liftPart(b, ed.tool === 'lift'); } else render(); return;
+    if (!b && v.scan && ed.tool !== 'crop') { const q = v.scan.pills.map(s => boxOf(v.scan, s)).find(s => d.x0 >= s.x && d.x0 <= s.x + s.w && d.y0 >= s.y && d.y0 <= s.y + s.h); if (q) b = { x: Math.max(0, q.x - m), y: Math.max(0, q.y - m), w: q.w + 2 * m, h: q.h + 2 * m }; } // a tap on a button
+    if (b) { b.x = clamp01(b.x); b.y = clamp01(b.y); if (ed.tool === 'crop') cropTo({ x: b.x, y: b.y, w: Math.min(b.w, 1 - b.x), h: Math.min(b.h, 1 - b.y) }); else if (ed.tool === 'blur') blurPart(b); else liftPart(b, ed.tool === 'lift'); } else render(); return;
   }
   if (d.mode === 'lmarq') { edBar(); render(); return; }
   if (!d.moved) { if (d.narrow) { pick([...d.narrow]); edBar(); } render(); return; }
@@ -3118,7 +3143,7 @@ function editUp(d) {
 function drawEditUI(L) {
   const dpr = L.dpr, d = state.drag, v = curV(), k = L.w / v.base.width, p = picked(), c = ctx, frame = (l, dash) => {
     c.save(); c.translate(L.x + (l.x + l.w / 2) * L.w, L.y + (l.y + l.h / 2) * L.h); c.rotate((l.rot || 0) * Math.PI / 180); const w = l.w * L.w + 6 * dpr, h = l.h * L.h + 6 * dpr; c.setLineDash(dash ? [4 * dpr, 4 * dpr] : []); c.strokeRect(-w / 2, -h / 2, w, h); c.restore(); };
-  c.save(); c.strokeStyle = '#7c5cff';
+  drawGrid(c, L); c.save(); c.strokeStyle = '#7c5cff';
   c.lineWidth = dpr; if (p.length > 1) p.forEach(l => frame(l, true)); else if (p[0]?.group) frame(around(together(p[0])), true);
   c.lineWidth = 2 * dpr; if (p.length) frame(p.length === 1 ? p[0] : around(p));
   if (d && (d.mode === 'lmove') && d.moved) {
@@ -3131,7 +3156,7 @@ function drawEditUI(L) {
     if (h.key === 'turn') { c.arc(...h.p, 9 * dpr, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(...h.p, 4 * dpr, 0.9, 5.4); c.lineWidth = 1.5 * dpr; { const x = h.p[0] + 4 * dpr * Math.cos(5.4), y = h.p[1] + 4 * dpr * Math.sin(5.4); c.moveTo(x + 1.5 * dpr, y - 3.5 * dpr); c.lineTo(x + 0.5 * dpr, y + dpr); c.lineTo(x - 3.5 * dpr, y); } } else if (h.key.length === 1) { const a = pickBox().rot; c.save(); c.translate(...h.p); c.rotate(a + (h.sy ? Math.PI / 2 : 0)); c.roundRect(-3 * dpr, -9 * dpr, 6 * dpr, 18 * dpr, 3 * dpr); c.restore(); c.fill(); } else { c.arc(...h.p, 6 * dpr, 0, 7); c.fill(); }
     c.stroke();
   }
-  c.restore(); placeType(L);
+  c.restore(); drawKit(c, L); placeType(L);
 }
 
 /* ----- buttons, sliders and keys ----- */
@@ -3153,7 +3178,9 @@ const hasColor = k => l => TARGETS.some(t => t[0] === k && t[2](l));
 function paint(c) { const k = ed.tgt; change(l => { l[k] = c; if (k === 'fill' && c === 'none') { delete l.fill2; if (!l.sw) { l.sw = 2; l.stroke = l.ink && isWords(l) ? '#1b1b1f' : '#2f6bff'; } if (l.type === 'button' && l.ink === '#ffffff') l.ink = l.stroke; } }, hasColor(k)); }
 function edDo(what) {
   const i = what.indexOf(':'), k = i < 0 ? what : what.slice(0, i), a = i < 0 ? '' : what.slice(i + 1), l = selLayer();
+  if (kitDo(k, a)) return;
   if (k === 'word') { const o = WORDS[+a]; addLayer('text', { ...o[1], text: ['Your heading', 'Your subheading', 'Write something here'][+a] }); }
+  else if (k === 'sample') { addLayer('text', { s: 20, wrap: true, w: 0.36, text: 'This is sample text. Use it to see how your page looks before you write the real words. Swap it for something short and clear when you are ready.' }); stopType(); }
   else if (k === 'style') addLayer('text', { ...WORD_STYLES[+a][1], text: 'Your text here' }); else if (k === 'button') addLayer('button', BUTTONS[+a][1]);
   else if (k === 'shape') addLayer('shape', { shape: a }); else if (k === 'icon') addLayer('icon', { icon: a });
   else if (k === 'page') { ed.page = ed.page === a ? '' : a; edBar(); }
@@ -3171,12 +3198,13 @@ function edDo(what) {
   else if (k === 'mark') { const on = l.mark ? '' : '#fde047'; change(x => { x.mark = on; }, x => x.type === 'text'); } else if (k === 'hollow') { const on = !l.hollow; change(x => { x.hollow = on; if (on && !x.sw) x.sw = 2; if (on) x.stroke = x.stroke || x.ink; else if (x.stroke === x.ink) x.sw = 0; }, x => x.type === 'text'); }
   else if (k === 'blend') { const on = !l.fill2; change(x => { if (on) { x.fill2 = '#ec4899'; x.ga = x.ga || 0; } else delete x.fill2; }, x => hasColor('fill')(x) && x.fill !== 'none'); }
   else if (k === 'flipx' || k === 'flipy') change(x => { const f = k === 'flipx' ? 'fx2' : 'fy2'; x[f] = !x[f]; }, x => !isWords(x) && x.type !== 'logo');
+  else if (k === 'clearback') change(x => { x.pic = clearBack(x); delete x.adj; }, x => x.type === 'pic');
   else if (k === 'mask') change(x => { x.mask = a; const b = curV().base; if (a && x.h * b.height > 0 && ['ellipse', 'heart', 'star', 'hexagon'].includes(a)) { const s = Math.min(x.w * b.width, x.h * b.height), cx = x.x + x.w / 2, cy = x.y + x.h / 2; x.w = s / b.width; x.h = s / b.height; x.x = cx - x.w / 2; x.y = cy - x.h / 2; } }, x => x.type === 'pic');
   else if (k === 'look') change(x => { x.adj = { ...LOOKS[a] }; }, x => x.type === 'pic');
 }
 let slideWas = null; // how things were before a slider or color started moving
 function edSlide(t) {
-  const k = t.dataset.do, n = +t.value; if (k === 'penw') { ed.pen.w = n; t.previousElementSibling.textContent = n; return; } if (k === 'paint' && !ed.page) { ed.pen.c = t.value; return; }
+  const k = t.dataset.do, n = +t.value; if (k.startsWith('kit-')) { kitSet(k, t); return; } if (k === 'penw') { ed.pen.w = n; t.previousElementSibling.textContent = n; return; } if (k === 'paint' && !ed.page) { ed.pen.c = t.value; return; }
   slideWas ??= JSON.stringify(curV().layers); if (t.type === 'range') t.previousElementSibling.textContent = Math.round(n) + (t.dataset.unit || '');
   for (const l of picked()) {
     if (k === 'op') l.op = 1 - n / 100; else if (k === 'round') l.round = n / 100; else if (k === 'sw' && l.type !== 'logo' && l.type !== 'icon') { l.sw = n; if (l.type !== 'draw' && !l.stroke) l.stroke = l.type === 'text' ? '#ffffff' : '#111111'; } else if (k === 'iw') l.iw = n / 10;
@@ -3190,12 +3218,12 @@ $('#editBtn').addEventListener('click', () => state.edit ? exitEdit() : enterEdi
 $('#edDone').addEventListener('click', exitEdit);
 $('#edUndo').addEventListener('click', () => stepLayers(state.lundo, state.lredo));
 $('#edRedo').addEventListener('click', () => stepLayers(state.lredo, state.lundo));
-$('#edRail').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; ed.tab = b.dataset.tab; ed.page = ''; ed.tool = ed.tab === 'draw' ? 'pen' : ''; if (ed.tool) pick([]); edBar(); render(); });
+$('#edRail').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; ed.tab = b.dataset.tab; ed.page = ''; ed.kit = ''; ed.meas = ed.hover = null; ed.tool = ed.tab === 'draw' ? 'pen' : ''; if (ed.tool) pick([]); edBar(); render(); });
 for (const at of ['#editBar', '#edPanel']) {
   $(at).addEventListener('click', e => { const b = e.target.closest('button[data-do]'); if (b) edDo(b.dataset.do); });
   $(at).addEventListener('input', e => { if (e.target.matches('[type=range], [type=color]')) edSlide(e.target); });
   $(at).addEventListener('change', e => {
-    const t = e.target, k = t.dataset.do; if (!k) return; t.blur();
+    const t = e.target, k = t.dataset.do; if (!k) return; if (k.startsWith('kit-')) { kitSet(k, t); if (t.type !== 'text') edPanel(); return; } t.blur();
     if (k === 'font') change(l => { l.font = t.value; }, isWords); else if (k === 'size') { if (+t.value) change(l => setSize(l, +t.value), isWords); }
     else if (slideWas) { if (slideWas !== JSON.stringify(curV().layers)) snapLayers(slideWas); slideWas = null; refreshLayers(true); edBar(); } else edPanel();
   });
@@ -3235,7 +3263,161 @@ function editPaste(e) {
   if (!state.edit || inField()) return false; const f = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'))?.getAsFile(); if (f) { addPics([f]); return true; }
   const t = (e.clipboardData?.getData('text/plain') || '').trim().slice(0, 600); if (t === CLIP) { if (ed.clip.length) { copies(ed.clip); ed.clip = JSON.parse(JSON.stringify(picked())); } return true; } if (t) { addLayer('text', { s: 24, text: t }); stopType(); return true; } return false;
 }
-$('#edSave').addEventListener('click', () => { stopType(); if (state.img) download(state.views.original, 'glance-design.png'); });
+/* ----- tools for designers: colors, grids, measuring, sizes, frames, QR codes, downloads ----- */
+Object.assign(ed, { kit: '', got: '', probe: 'got', con: { fg: '#6b7280', bg: '#ffffff' }, meas: null, hover: null, kv: { grid: '', cols: 12, margin: 40, gutter: 20, cell: 40, base: 16, ratio: 1.25, frame: 'browser', back: '#dbeafe', qr: '', type: 'png', size: 1, clear: false } });
+const KIT = [['color', 'Pick a color', 'I'], ['contrast', 'Check contrast', ''], ['palette', 'Color palette', ''], ['grid', 'Grid', 'G'], ['measure', 'Measure', 'K'], ['crop', 'Crop the page', 'X'], ['sizes', 'Text sizes', ''], ['qr', 'QR code', ''], ['frame', 'Put it in a frame', ''], ['save', 'Download as', ''], ['blank', 'New blank page', '']];
+const KIT_TOOLS = { color: 'color', measure: 'measure', crop: 'crop' };
+const realW = () => curV().realW || curV().base.width, isHex = t => /^#[0-9a-f]{6}$/i.test(t);
+function toHsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; }
+function fromHsl(h, s, l) { h = ((h % 360) + 360) % 360; s = Math.min(100, Math.max(0, s)) / 100; l = Math.min(100, Math.max(0, l)) / 100; const f = n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); }
+function passing(fg, bg, need) {
+  // the closest darker or lighter version of a color that can be read on the background
+  const a = rgb(fg), b = rgb(bg); for (let t = 0; t <= 1.001; t += 0.02) for (const end of [0, 255]) { const c = a.map(v => Math.round(v + (end - v) * t)); if (ratio(c, b) >= need) return hex(c); } return null;
+}
+const copyChip = c => `<button data-do="hex:${c}" title="Copy ${c}" aria-label="Copy ${c}" style="background:${c};color:${hex(inkOn(rgb(c)))}">${c}</button>`;
+const chips = list => `<div class="chips">${list.map(copyChip).join('')}</div>`;
+const pageColor = p => { const c = state.views.original, d = c.getContext('2d').getImageData(Math.max(0, Math.min(c.width - 1, Math.floor(p.x * c.width))), Math.max(0, Math.min(c.height - 1, Math.floor(p.y * c.height))), 1, 1).data; return hex([d[0], d[1], d[2]]); };
+function gotColor(p) {
+  const c = pageColor(p); if (ed.probe !== 'got') { ed.con[ed.probe] = c; ed.tool = ''; } else { ed.got = c; edSwatches(); const v = curV(); v.pal = [c, ...v.pal.filter(x => x !== c)].slice(0, 14); }
+  edBar(); render();
+}
+function gridLines() {
+  // where the grid's lines are, as fractions of the page
+  const k = ed.kv, v = curV(), W = realW(), H = W * v.base.height / v.base.width, x = [], y = [];
+  if (k.grid === 'cols') { const w = (W - 2 * k.margin - (k.cols - 1) * k.gutter) / k.cols; if (w > 1) for (let i = 0; i < k.cols; i++) { const a = k.margin + i * (w + k.gutter); x.push(a / W, (a + w) / W); } }
+  else if (k.grid === 'cells') { for (let a = k.cell; a < W; a += k.cell) x.push(a / W); for (let a = k.cell; a < H; a += k.cell) y.push(a / H); } else if (k.grid === 'thirds') { x.push(1 / 3, 2 / 3); y.push(1 / 3, 2 / 3); }
+  return { x, y };
+}
+function drawGrid(c, L) {
+  const k = ed.kv, { x, y } = gridLines(), d = L.dpr; if (!k.grid) return; c.save();
+  if (k.grid === 'cols') { c.fillStyle = 'rgba(236,72,153,.14)'; for (let i = 0; i < x.length; i += 2) c.fillRect(L.x + x[i] * L.w, L.y, (x[i + 1] - x[i]) * L.w, L.h); }
+  else { c.strokeStyle = 'rgba(236,72,153,.55)'; c.lineWidth = d; c.beginPath(); for (const a of x) { c.moveTo(L.x + a * L.w, L.y); c.lineTo(L.x + a * L.w, L.y + L.h); } for (const a of y) { c.moveTo(L.x, L.y + a * L.h); c.lineTo(L.x + L.w, L.y + a * L.h); } c.stroke(); }
+  c.restore();
+}
+function tagAt(c, text, x, y, d) { c.font = `600 ${12 * d}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; const w = c.measureText(text).width + 12 * d; x = Math.max(w / 2, Math.min(canvas.width - w / 2, x)); y = Math.max(10 * d, Math.min(canvas.height - 10 * d, y)); c.fillStyle = '#111827'; c.beginPath(); c.roundRect(x - w / 2, y - 10 * d, w, 20 * d, 5 * d); c.fill(); c.fillStyle = '#fff'; c.fillText(text, x, y + d * 0.5); }
+function drawKit(c, L) {
+  const d = L.dpr, W = realW(), H = W * curV().base.height / curV().base.width, D = state.drag; c.save(); c.setLineDash([]);
+  if (D?.moved && (D.mode === 'lmove' || D.mode === 'lsize')) { const p = picked(), b = p.length === 1 ? { ...p[0] } : around(p), o = around(p); tagAt(c, `${Math.round(b.w * W)} × ${Math.round(b.h * H)}`, L.x + (o.x + o.w / 2) * L.w, L.y + (o.y + o.h) * L.h + 18 * d, d); }
+  if (D?.moved && D.mode === 'lbox' && ed.tool === 'crop') tagAt(c, `${Math.round(Math.abs(D.x1 - D.x0) * W)} × ${Math.round(Math.abs(D.y1 - D.y0) * H)}`, L.x + (D.x0 + D.x1) / 2 * L.w, L.y + Math.max(D.y0, D.y1) * L.h + 18 * d, d);
+  const m = ed.tool === 'measure' && ed.meas;
+  if (m) {
+    const [x0, y0, x1, y1] = [L.x + m.x0 * L.w, L.y + m.y0 * L.h, L.x + m.x1 * L.w, L.y + m.y1 * L.h], w = Math.round(Math.abs(m.x1 - m.x0) * W), h = Math.round(Math.abs(m.y1 - m.y0) * H);
+    c.strokeStyle = '#ec4899'; c.lineWidth = 1.5 * d; c.setLineDash([4 * d, 3 * d]); c.strokeRect(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); c.setLineDash([]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+    tagAt(c, `${w} × ${h} px`, (x0 + x1) / 2, Math.max(y0, y1) + 18 * d, d); if (w > 3 && h > 3) tagAt(c, `${Math.round(Math.hypot(w, h))} px`, (x0 + x1) / 2, (y0 + y1) / 2, d);
+  }
+  if (ed.tool === 'color' && ed.hover) {
+    // a magnifying glass, so single dots can be picked
+    const src = state.views.original, sx = Math.floor(ed.hover.x * src.width), sy = Math.floor(ed.hover.y * src.height), r = 46 * d, x = L.x + ed.hover.x * L.w, y0 = L.y + ed.hover.y * L.h, y = y0 - 70 * d < r ? y0 + 70 * d : y0 - 70 * d, z = 2 * r / 11;
+    if (sx >= 0 && sy >= 0 && sx < src.width && sy < src.height) { c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip(); c.fillStyle = '#888'; c.fillRect(x - r, y - r, 2 * r, 2 * r); c.imageSmoothingEnabled = false; c.drawImage(src, sx - 5, sy - 5, 11, 11, x - r, y - r, 2 * r, 2 * r); c.restore(); c.lineWidth = 3 * d; c.strokeStyle = '#111827'; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.lineWidth = 1.5 * d; c.strokeStyle = '#fff'; c.strokeRect(x - z / 2, y - z / 2, z, z); tagAt(c, pageColor(ed.hover), x, y + r + 6 * d, d); }
+  }
+  c.restore();
+}
+
+/* QR codes: the standard byte format with medium error correction, up to 213 letters */
+function qrDots(text) {
+  const data = [...new TextEncoder().encode(text)], EC = [0, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26], NB = [0, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5];
+  const raw = v => { let r = (16 * v + 128) * v + 64; if (v > 1) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v > 6) r -= 36; } return Math.floor(r / 8); }, room = v => raw(v) - EC[v] * NB[v];
+  let v = 1; while (v <= 10 && data.length * 8 + 4 + (v < 10 ? 8 : 16) > room(v) * 8) v++; if (v > 10) return null;
+  const bits = [], put = (n, len) => { for (let i = len - 1; i >= 0; i--) bits.push(n >> i & 1); }; put(4, 4); put(data.length, v < 10 ? 8 : 16); data.forEach(b => put(b, 8));
+  const cap = room(v) * 8; put(0, Math.min(4, cap - bits.length)); while (bits.length % 8) bits.push(0); for (let p = 236; bits.length < cap; p ^= 236 ^ 17) put(p, 8);
+  const words = []; for (let i = 0; i < bits.length; i += 8) words.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  // error correction, worked out in the number field QR codes use
+  const mul = (a, b) => { let z = 0; for (let i = 7; i >= 0; i--) { z = z << 1 ^ (z >> 7) * 0x11d; z ^= (b >> i & 1) * a; } return z; }, ec = EC[v], gen = Array(ec).fill(0); gen[ec - 1] = 1;
+  for (let i = 0, root = 1; i < ec; i++) { for (let j = 0; j < ec; j++) { gen[j] = mul(gen[j], root); if (j + 1 < ec) gen[j] ^= gen[j + 1]; } root = mul(root, 2); }
+  const fix = d => { const r = Array(ec).fill(0); for (const b of d) { const f = b ^ r.shift(); r.push(0); gen.forEach((g, i) => { r[i] ^= mul(g, f); }); } return r; };
+  const nb = NB[v], total = raw(v), short = nb - total % nb, len = Math.floor(total / nb) - ec, blocks = []; for (let i = 0, k = 0; i < nb; i++) { const d = words.slice(k, k += len + (i < short ? 0 : 1)); blocks.push([d, fix(d)]); }
+  const out = []; for (let i = 0; i <= len; i++) for (const [d] of blocks) if (i < d.length) out.push(d[i]); for (let i = 0; i < ec; i++) for (const [, e] of blocks) out.push(e[i]);
+  const n = v * 4 + 17, m = Array.from({ length: n }, () => Array(n).fill(0)), fixed = Array.from({ length: n }, () => Array(n).fill(false)), set = (x, y, b) => { if (x >= 0 && y >= 0 && x < n && y < n) { m[y][x] = b ? 1 : 0; fixed[y][x] = true; } };
+  for (let i = 0; i < n; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  for (const [cx, cy] of [[3, 3], [n - 4, 3], [3, n - 4]]) for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const r = Math.max(Math.abs(x), Math.abs(y)); set(cx + x, cy + y, r !== 2 && r !== 4); }
+  if (v > 1) { const k = Math.floor(v / 7) + 2, step = Math.ceil((v * 4 + 4) / (k * 2 - 2)) * 2, at = [6]; for (let p = n - 7; at.length < k; p -= step) at.splice(1, 0, p); at.forEach((cy, i) => at.forEach((cx, j) => { if ((i === 0 && j === 0) || (i === 0 && j === k - 1) || (i === k - 1 && j === 0)) return; for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) set(cx + x, cy + y, Math.max(Math.abs(x), Math.abs(y)) !== 1); })); }
+  const format = mask => { let r = mask; for (let i = 0; i < 10; i++) r = r << 1 ^ (r >> 9) * 0x537; const b = (mask << 10 | r) ^ 0x5412, g = i => b >> i & 1; for (let i = 0; i < 6; i++) set(8, i, g(i)); set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8)); for (let i = 9; i < 15; i++) set(14 - i, 8, g(i)); for (let i = 0; i < 8; i++) set(n - 1 - i, 8, g(i)); for (let i = 8; i < 15; i++) set(8, n - 15 + i, g(i)); set(8, n - 8, 1); };
+  format(0); if (v > 6) { let r = v; for (let i = 0; i < 12; i++) r = r << 1 ^ (r >> 11) * 0x1f25; const b = v << 12 | r; for (let i = 0; i < 18; i++) { const x = n - 11 + i % 3, y = Math.floor(i / 3); set(x, y, b >> i & 1); set(y, x, b >> i & 1); } }
+  let k = 0; for (let right = n - 1; right > 0; right -= 2) { if (right === 6) right = 5; for (let t = 0; t < n; t++) for (let j = 0; j < 2; j++) { const x = right - j, y = (right + 1 & 2) === 0 ? n - 1 - t : t; if (!fixed[y][x] && k < out.length * 8) { m[y][x] = out[k >> 3] >> 7 - (k & 7) & 1; k++; } } }
+  const MASK = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2, (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  const flip = f => { for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!fixed[y][x] && !f(x, y)) m[y][x] ^= 1; };
+  const cost = () => { let c = 0, dark = 0; for (let a = 0; a < n; a++) for (const g of [i => m[a][i], i => m[i][a]]) for (let i = 0, run = 0, was = -1; i <= n; i++) { const b = i < n ? g(i) : -2; if (b === was) run++; else { if (run >= 5) c += run - 2; run = 1; was = b; } } for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { dark += m[y][x]; if (x && y && m[y][x] === m[y - 1][x] && m[y][x] === m[y][x - 1] && m[y][x] === m[y - 1][x - 1]) c += 3; } return c + Math.floor(Math.abs(dark * 20 / (n * n) - 10)) * 10; };
+  let best = 0, low = Infinity; MASK.forEach((f, i) => { flip(f); format(i); const c = cost(); if (c < low) { low = c; best = i; } flip(f); }); flip(MASK[best]); format(best); return m;
+}
+function addQr() {
+  const text = ed.kv.qr.trim(), m = text && qrDots(text); if (!m) { $('#qrMsg').textContent = text ? 'That is too long for a QR code. Try a shorter link.' : 'Type a link or some words first.'; return; }
+  const n = m.length + 8, s = Math.ceil(400 / n), c = document.createElement('canvas'); c.width = c.height = n * s; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#111111'; m.forEach((r, y) => r.forEach((b, x) => { if (b) g.fillRect((x + 4) * s, (y + 4) * s, s, s); }));
+  const { width: W, height: H } = curV().base; putLayer({ type: 'pic', pic: keepPic(c).key, name: 'QR code', w: 0.18, h: 0.18 * W / H });
+}
+
+/* finished pictures: any size, any type, in a frame */
+function finished(scale = 1, onlyMine = false) {
+  // draws the design again at the size asked for, so words and shapes stay sharp
+  const v = curV(), k = Math.min(1, 8000 / (Math.max(1, v.base.height / v.base.width) * realW() * scale)), W = Math.round(realW() * scale * k), H = Math.round(W * v.base.height / v.base.width), c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (!onlyMine) g.drawImage(v.src || v.base, 0, 0, W, H); for (const l of v.layers) if (!onlyMine || l.name !== 'Cover-up') drawLayer(g, l, W, H); return c;
+}
+function saveAs(c, type, name) {
+  let o = c; if (type === 'jpg') { o = document.createElement('canvas'); o.width = c.width; o.height = c.height; const g = o.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height); g.drawImage(c, 0, 0); }
+  const url = o.toDataURL({ png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }[type], 0.92), end = /^data:image\/(\w+)/.exec(url)?.[1]; if (!end) return false; const a = document.createElement('a'); a.download = `${name}.${end === 'jpeg' ? 'jpg' : end}`; a.href = url; a.click(); return true;
+}
+function framed(kind, back, max = 1600) {
+  const pic = finished(Math.min(1, max / realW())), W = pic.width, H = kind === 'phone' ? Math.min(pic.height, W * 2.16) : pic.height, u = W / (kind === 'phone' ? 390 : 1280), bar = kind === 'browser' ? 44 * u : 0, edge = { phone: 12, tablet: 26 }[kind] * u || 0, r = { phone: 48, tablet: 30, browser: 12, plain: 12 }[kind] * u, pad = W * 0.09, c = document.createElement('canvas');
+  c.width = Math.round(W + 2 * edge + 2 * pad); c.height = Math.round(H + bar + 2 * edge + 2 * pad); const g = c.getContext('2d'), w = W + 2 * edge, h = H + bar + 2 * edge; g.fillStyle = back; g.fillRect(0, 0, c.width, c.height);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 50 * u; g.shadowOffsetY = 20 * u; g.fillStyle = edge ? '#16181d' : '#ffffff'; g.beginPath(); g.roundRect(pad, pad, w, h, r); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.roundRect(pad + edge, pad + edge, W, H + bar, Math.max(0, r - edge)); g.clip(); if (bar) { g.fillStyle = '#e8eaee'; g.fillRect(pad, pad, W, bar); g.fillStyle = '#b6bbc5'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(pad + (24 + i * 20) * u, pad + bar / 2, 6 * u, 0, 7); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.roundRect(pad + 110 * u, pad + 9 * u, W - 220 * u, bar - 18 * u, 13 * u); g.fill(); }
+  g.drawImage(pic, 0, 0, W, H, pad + edge, pad + edge + bar, W, H); g.restore(); return c;
+}
+function cropTo(b) { const W = realW(), f = finished(1), k = f.width / W, x = Math.round(b.x * f.width), y = Math.round(b.y * f.height), w = Math.round(b.w * f.width), h = Math.round(b.h * f.height); if (w < 20 * k || h < 20 * k) { render(); return; } const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(f, x, y, w, h, 0, 0, w, h); curV().els = JSON.parse(JSON.stringify(state.els)); loadImage(c, [], { keepHistory: true, name: 'Cropped page' }); state.dirty = true; }
+function clearBack(l) {
+  // makes the plain color around a picture see-through, working in from its edges
+  const src = picOf(l), W = src.width, H = src.height, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, W, H), d = im.data, seen = new Uint8Array(W * H), todo = [];
+  const at = i => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2]], tally = new Map(), edge = []; for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
+  for (const i of edge) { const k = at(i).map(q => q >> 4).join(); const t = tally.get(k) || [0, i]; t[0]++; tally.set(k, t); } const back = at([...tally.values()].sort((a, b) => b[0] - a[0])[0][1]), far = i => Math.max(...at(i).map((q, j) => Math.abs(q - back[j])));
+  for (const i of edge) if (!seen[i] && far(i) < 34) { seen[i] = 1; todo.push(i); }
+  while (todo.length) { const i = todo.pop(), x = i % W; for (const j of [x ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) if (j >= 0 && j < W * H && !seen[j] && far(j) < 34) { seen[j] = 1; todo.push(j); } }
+  for (let i = 0; i < W * H; i++) if (seen[i]) d[i * 4 + 3] = 0; else { const x = i % W; if ((x && seen[i - 1]) || (x < W - 1 && seen[i + 1]) || seen[i - W] || seen[i + W]) d[i * 4 + 3] = Math.min(d[i * 4 + 3], Math.max(90, Math.min(255, far(i) * 3))); } // softer edges
+  g.putImageData(im, 0, 0); return keepPic(c).key;
+}
+const PAGES = [['Web page', 1280, 800], ['Phone screen', 390, 844], ['Square post', 1080, 1080], ['Portrait post', 1080, 1350], ['Story', 1080, 1920], ['Slide', 1920, 1080], ['Video thumbnail', 1280, 720], ['Link preview', 1200, 630], ['Poster', 1200, 1800], ['Business card', 1050, 600]];
+function openBlank() { $('#blankOut').innerHTML = PAGES.map(([n, w, h], i) => `<button type="button" data-page="${i}"><i style="width:${Math.round(44 * Math.min(1, w / h))}px;height:${Math.round(44 * Math.min(1, h / w))}px"></i><b>${n}</b><span>${w} × ${h}</span></button>`).join(''); $('#blankMsg').textContent = ''; $('#blankDlg').showModal(); }
+function makeBlank(name, w, h) {
+  const c = document.createElement('canvas'), back = $('#blankColor').value; c.width = w; c.height = h; const g = c.getContext('2d'); g.fillStyle = back; g.fillRect(0, 0, w, h); $('#blankDlg').close();
+  askSave(() => { loadImage(c, [], { name }); ed.tab = 'text'; enterEdit(); setView('original'); }, 'continue');
+}
+$('#blankBtn').addEventListener('click', openBlank);
+$('#blankOut').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) makeBlank(...PAGES[+b.dataset.page]); });
+$('#blankForm').addEventListener('submit', e => { e.preventDefault(); const w = Math.round(+$('#blankW').value), h = Math.round(+$('#blankH').value); if (!(w >= 50 && h >= 50 && w <= 5000 && h <= 5000)) { $('#blankMsg').textContent = 'Use sizes from 50 to 5000 pixels.'; return; } makeBlank('Blank page', w, h); });
+
+/* what the Tools tab shows */
+function kitHtml() {
+  const k = ed.kv, on = t => ed.tool === t, sel = (key, list) => `<select class="full" data-do="kit-${key}" aria-label="${key}">${list.map(([v, n]) => `<option value="${v}"${String(k[key]) === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
+  if (!ed.kit) return `<h3>Tools for designers</h3>${KIT.map(([id, n, key0]) => doBtn('kit:' + id, n + key(key0), 'full side')).join('')}`;
+  const top = doBtn('kit:', '← All tools', 'full'), go = (t, start, stop) => doBtn('tool:' + t, on(t) ? stop : start, 'full ' + (on(t) ? 'on' : 'primary'));
+  if (ed.kit === 'color') { const c = ed.got, [h, s, l] = c ? toHsl(rgb(c)) : []; return `${top}<h3>Pick a color</h3>${go('color', 'Pick from my page', 'Stop picking')}${c ? `${chips([c])}<div class="tiles two">${[`rgb(${rgb(c).join(', ')})`, `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`].map(t => doBtn('say:' + t, t)).join('')}</div><p class="hint">Tap a value to copy it. The color is also saved under From your design.</p>` : '<p class="hint">Point at your page and tap the color you want.</p>'}<p class="hint" id="kitMsg" role="status"></p>`; }
+  if (ed.kit === 'contrast') {
+    const { fg, bg } = ed.con, r = ratio(rgb(fg), rgb(bg)), row = (n, need) => `<div class="passrow"><span>${n}</span><b class="${r >= need ? 'yes' : 'no'}">${r >= need ? 'Pass' : 'Fail'}</b></div>`, better = r < 4.5 && passing(fg, bg, 4.5);
+    return `${top}<h3>Check contrast</h3><div class="try" style="background:${bg};color:${fg}"><b>Large text</b><span>Normal text looks like this.</span></div><div class="bigr">${Math.floor(r * 100) / 100}:1</div>${row('Normal text (AA)', 4.5)}${row('Large text (AA)', 3)}${row('Normal text (AAA)', 7)}
+      ${['fg', 'bg'].map(w => `<h3>${w === 'fg' ? 'Text color' : 'Background'}</h3><input type="color" data-do="kit-${w}" value="${ed.con[w]}" aria-label="${w === 'fg' ? 'Text color' : 'Background color'}">${doBtn('probe:' + w, on('color') && ed.probe === w ? 'Tap the color on your page' : 'Pick it from my page', 'full gapped')}`).join('')}${better ? `<h3>Closest color that passes</h3>${chips([better])}${doBtn('usefg:' + better, 'Use it', 'full gapped')}` : ''}<p class="hint" id="kitMsg" role="status"></p>`;
+  }
+  if (ed.kit === 'palette') { const b = ed.got || edSwatches().mine[0] || '#2f6bff', [h, s, l] = toHsl(rgb(b)), t = d => fromHsl(h + d, s, l); return `${top}<h3>Your page's colors</h3>${chips(edSwatches().mine)}${doBtn('css', 'Copy all as CSS', 'full gapped')}<h3>Start from</h3><input type="color" data-do="kit-got" value="${b}" aria-label="Color to match"><h3>Lighter and darker</h3>${chips([94, 82, 68, 54, 42, 30, 18].map(x => fromHsl(h, s, x)))}<h3>Opposite</h3>${chips([b, t(180)])}<h3>Neighbors</h3>${chips([t(-30), b, t(30)])}<h3>Three-way</h3>${chips([b, t(120), t(240)])}<p class="hint">Tap a color to copy its code.</p><p class="hint" id="kitMsg" role="status"></p>`; }
+  if (ed.kit === 'grid') return `${top}<h3>Grid</h3><div class="tiles two">${[['', 'Off'], ['cols', 'Columns'], ['cells', 'Squares'], ['thirds', 'Thirds']].map(([v, n]) => doBtn('gridkind:' + v, n, k.grid === v ? 'on' : '')).join('')}</div>${k.grid === 'cols' ? range('kit-cols', 'Columns', 1, 24, k.cols) + range('kit-margin', 'Space at the sides', 0, 300, k.margin, ' px') + range('kit-gutter', 'Space between', 0, 100, k.gutter, ' px') : k.grid === 'cells' ? range('kit-cell', 'Square size', 8, 200, k.cell, ' px') : ''}<p class="hint">Things snap to the grid when you move them. It isn't part of the picture you download.</p>`;
+  if (ed.kit === 'measure') return `${top}<h3>Measure</h3>${go('measure', 'Start measuring', 'Stop measuring')}<p class="hint">Drag between two points to see the distance in pixels. Hold Shift for a straight line. Your page is ${realW()} pixels wide in this picture.</p>`;
+  if (ed.kit === 'crop') return `${top}<h3>Crop the page</h3>${go('crop', 'Choose what to keep', 'Stop cropping')}<p class="hint">Drag around the part to keep. It opens as a new version, and the page as it is now stays under Versions.</p>`;
+  if (ed.kit === 'sizes') { const sz = [4, 3, 2, 1, 0, -1].map(i => Math.round(k.base * k.ratio ** i)); return `${top}<h3>Text sizes that go together</h3>${range('kit-base', 'Body text', 10, 32, k.base, ' px')}<h3>How fast they grow</h3>${sel('ratio', [[1.125, 'Calm (1.125)'], [1.2, 'Gentle (1.2)'], [1.25, 'Balanced (1.25)'], [1.333, 'Strong (1.333)'], [1.5, 'Bold (1.5)'], [1.618, 'Golden (1.618)']])}${sz.map((p, i) => `<button class="full side" data-do="addsize:${p}"><span style="font-size:${Math.min(38, p)}px;line-height:1.15;font-weight:${i < 4 ? 700 : 400}">${['Title', 'Heading', 'Subheading', 'Small heading', 'Body', 'Caption'][i]}</span><kbd>${p} px</kbd></button>`).join('')}<p class="hint">Tap one to add text at that size.</p>${doBtn('sizecss', 'Copy as CSS', 'full')}<p class="hint" id="kitMsg" role="status"></p>`; }
+  if (ed.kit === 'qr') return `${top}<h3>QR code</h3><input type="text" data-do="kit-qr" maxlength="213" value="${esc(k.qr)}" placeholder="https://yourwebsite.com" aria-label="Link or words for the QR code">${doBtn('addqr', 'Add QR code', 'full primary gapped')}<p class="hint" id="qrMsg" role="status">It's made on your device and never expires. Keep it at least 2 cm wide in print.</p>`;
+  if (ed.kit === 'frame') return `${top}<h3>Put it in a frame</h3><div class="tiles two">${[['browser', 'Browser'], ['phone', 'Phone'], ['tablet', 'Tablet'], ['plain', 'Just a shadow']].map(([v, n]) => doBtn('frame:' + v, n, k.frame === v ? 'on' : '')).join('')}</div><h3>Background</h3><input type="color" data-do="kit-back" value="${k.back}" aria-label="Background color"><h3>Preview</h3><div id="frameOut"></div>${doBtn('saveframe', 'Download', 'full primary gapped')}`;
+  const { width: bw, height: bh } = curV().base; return `${top}<h3>Download as</h3>${sel('type', [['png', 'PNG, sharpest'], ['jpg', 'JPG, small file'], ['webp', 'WebP, for websites']])}<h3>Size</h3>${sel('size', [0.5, 1, 2, 3].map(z => [z, `${z}x (${Math.round(realW() * z)} × ${Math.round(realW() * z * bh / bw)})`]))}${doBtn('onlymine', k.clear ? 'Only what I added, no page behind' : 'My page and what I added', 'full gapped ' + (k.clear ? 'on' : ''))}${doBtn('savepic', 'Download', 'full primary')}<p class="hint">Text and shapes are redrawn at the bigger size, so they stay sharp. A picture of a page can't get sharper than it was. Very tall pages stop at 8000 pixels.</p><p class="hint" id="kitMsg" role="status"></p>`;
+}
+const kitSay = async text => { const ok = await copyText(text), m = $('#kitMsg'); if (m) m.textContent = ok ? `Copied ${text.length > 40 ? 'it all' : text}` : "Couldn't copy it. Your browser blocked it."; };
+function openKit(id) { ed.tab = 'tools'; ed.page = ''; ed.kit = id; ed.tool = KIT_TOOLS[id] || ''; ed.probe = 'got'; ed.meas = ed.hover = null; pick([]); edBar(); render(); }
+function kitDo(k, a) {
+  // true when the button belongs to the Tools tab
+  const v = ed.kv, z = curV();
+  if (k === 'kit') { if (a === 'blank') openBlank(); else openKit(a); } else if (k === 'hex' || k === 'say') kitSay(a);
+  else if (k === 'probe') { const same = ed.tool === 'color' && ed.probe === a; ed.probe = a; ed.tool = same ? '' : 'color'; edBar(); render(); } else if (k === 'usefg') { ed.con.fg = a; edPanel(); }
+  else if (k === 'css') kitSay(':root {\n' + edSwatches().mine.map((c, i) => `  --color-${i + 1}: ${c};`).join('\n') + '\n}'); else if (k === 'sizecss') kitSay(':root {\n' + ['title', 'heading', 'subheading', 'small-heading', 'body', 'caption'].map((n, i) => `  --size-${n}: ${Math.round(v.base * v.ratio ** (4 - i))}px;`).join('\n') + '\n}');
+  else if (k === 'gridkind') { v.grid = a; if (a) v.last = a; edPanel(); render(); } else if (k === 'addsize') addLayer('text', { s: +a / realW() * 1000 / (looksLikePhone(z.base.width, z.base.height) ? 1.8 : 1), bold: +a > v.base * 1.05 }); else if (k === 'addqr') addQr();
+  else if (k === 'frame') { v.frame = a; edPanel(); } else if (k === 'saveframe') saveAs(framed(v.frame, v.back), 'png', 'glance-frame'); else if (k === 'onlymine') { v.clear = !v.clear; edPanel(); }
+  else if (k === 'savepic') { if (!saveAs(finished(+v.size, v.clear), v.clear && v.type === 'jpg' ? 'png' : v.type, 'glance-design')) $('#kitMsg').textContent = 'That size is too big for this browser. Try a smaller one.'; } else return false;
+  return true;
+}
+function kitSet(k, t) { const n = k.slice(4); if (n === 'fg' || n === 'bg') ed.con[n] = t.value; else if (n === 'got') ed.got = t.value; else ed.kv[n] = ['back', 'qr', 'type'].includes(n) ? t.value : +t.value; if (t.type === 'range') t.previousElementSibling.textContent = Math.round(t.value) + (t.dataset.unit || ''); render(); }
+$('#edSave').addEventListener('click', () => { stopType(); if (state.img) saveAs(finished(1), 'png', 'glance-design'); });
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
 $('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
 
