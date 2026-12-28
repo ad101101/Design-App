@@ -1,0 +1,54 @@
+// Opens a public web page in Cloudflare's hosted browser and returns a picture of it.
+// POST { "url": "https://..." } → Cloudflare's snapshot JSON: { result: { screenshot (base64 JPEG) }, meta: { status, title, finalUrl } }.
+// Errors: { error: "address" | "unreachable" | "busy" | "limit" | "unavailable" }. Nothing is saved here.
+const SITE = /^https:\/\/([a-z0-9-]+\.)?glance-design\.pages\.dev$/;
+// cookie pop-ups cover the page, so the common ones are hidden
+const POPUPS = '#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#usercentrics-root,#usercentrics-cmp-ui,#didomi-host,#truste-consent-track,.truste_overlay,.truste_box_overlay,.qc-cmp2-container,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#iubenda-cs-banner,.osano-cm-window,#cmplz-cookiebanner-container,.cc-window.cc-banner,#shopify-pc__banner,#hs-eu-cookie-confirmation,#termly-code-snippet-support{display:none!important}';
+
+// a downloaded copy of index.html sends the origin "null"
+const allowed = o => o === 'null' || SITE.test(o);
+const headers = origin => ({
+  'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
+  ...(allowed(origin) && { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }),
+});
+
+// only public websites on the usual ports: no IP addresses, local names or sign-in details
+export function publicUrl(text) {
+  let u; try { u = new URL(text); } catch (e) { return null; }
+  const h = u.hostname.replace(/\.$/, '');
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password || u.port || u.href.length > 2000) return null;
+  if (!/^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$/.test(h) || /\.(local|localhost|internal|lan|home|corp|test|invalid|onion|arpa)$/.test(h)) return null;
+  u.hash = ''; return u.href;
+}
+
+export const onRequestOptions = ({ request }) => new Response(null, { status: 204, headers: headers(request.headers.get('Origin') || '') });
+
+export async function onRequestPost({ request, env }) {
+  const origin = request.headers.get('Origin') || '';
+  const fail = (error, status, extra) => new Response(JSON.stringify({ error, ...extra }), { status, headers: headers(origin) });
+  if (!allowed(origin)) return fail('unavailable', 403);
+  let url = null;
+  try { url = publicUrl(String((await request.json()).url || '').trim()); } catch (e) { /* not JSON: treated as a bad address */ }
+  if (!url) return fail('address', 400);
+  if (!env.BROWSER) return fail('unavailable', 503);
+  let res;
+  try {
+    res = await env.BROWSER.quickAction('snapshot', {
+      url,
+      formats: ['screenshot'],
+      viewport: { width: 1280, height: 800 },
+      screenshotOptions: { type: 'jpeg', quality: 85, fullPage: true },
+      gotoOptions: { waitUntil: 'load', timeout: 15000 },
+      bestAttempt: true, // a slow page still gives a picture
+      scrollPage: true, // loads pictures further down
+      waitForTimeout: 800,
+      actionTimeout: 20000,
+      addStyleTag: [{ content: POPUPS }],
+    });
+  } catch (e) { console.error('snapshot failed', e.message); return fail('unavailable', 502); }
+  // passed straight through: reading a big picture here would go over the free CPU limit
+  if (res.ok) return new Response(res.body, { headers: headers(origin) });
+  const why = await res.text(); console.error('snapshot', res.status, why.slice(0, 300));
+  if (res.status === 429) return /time limit/i.test(why) ? fail('limit', 429) : fail('busy', 429, { wait: Math.min(30, +res.headers.get('Retry-After') || 10) });
+  return res.status === 422 ? fail('unreachable', 422) : fail('unavailable', 502);
+}

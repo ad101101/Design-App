@@ -18,7 +18,7 @@
 
 ## What is Glance?
 
-**People visit your page but don't sign up or buy, and you don't know why.** Glance is a free website that helps you find out. All you need is a screenshot: no account, no plugin, nothing to install.
+**People visit your page but don't sign up or buy, and you don't know why.** Glance is a free website that helps you find out. All you need is a link to your page or a screenshot: no account, no plugin, nothing to install.
 
 1. **Pick the goal**: sign up, buy, contact me or book.
 2. **See what's likely stopping people**: a page score from 0 to 100 and a list of problems, worst first, each with a clear fix.
@@ -28,6 +28,13 @@
 It's made for small business owners, freelancers and students who can't pay for a designer or user testing.
 
 ## Features
+
+### Check a page by its link
+- **Type your website address** and Glance opens the page, takes the picture and checks it. No screenshot needed
+- **Check it again** after a fix with **File → Check a link**, and the new score shows up in **Versions**
+- It works on pages anyone can see without signing in. Some websites block automatic visits. For those, upload a screenshot
+- Common cookie pop-ups are hidden, and very long pages are cut at 6,000 pixels
+- Link checks are shared by everyone and limited each day. Screenshots always work
 
 ### What's stopping people
 Glance finds your main button and text by itself, then looks for these problems:
@@ -138,10 +145,10 @@ Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn
 
 1. Open **[Glance](https://glance-design.pages.dev/)**, or download `index.html` and open it in your browser.
 2. Pick what people should do on your page.
-3. Take a screenshot of your page and paste it in, or tap **Upload**.
+3. Type your website address and tap **Check my page**, or add a screenshot.
 4. Read **What's stopping people** and start with number 1.
 5. Tap **Show me an improved page** to see what the fixes could look like.
-6. Change your page, paste the new screenshot, and watch the score in **Versions**.
+6. Change your page, check it again, and watch the score in **Versions**.
 7. To go deeper, tap **✨ Auto-find elements** or box the important parts yourself, put them in the order you want people to notice them, and read the **match score**.
 8. Tap **Copy report** to share the results.
 
@@ -149,7 +156,7 @@ Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn
 
 ## How it works
 
-Glance is a single web page with no account. Your designs are never sent anywhere. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
+Glance is a single web page with no account. The screenshots you add are never sent anywhere. If you check a link, the address is sent to Cloudflare so its browser can take the picture. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
 
 - **Reading the page**: Glance traces edges in the full-size picture, joins them into letters and lines, and measures each line's color, background and size. A shape with straight sides around a line is treated as a button. Text on top of photos and gradients usually can't be measured, so check that by eye
 - **Page score**: starts at 100 and loses points for each problem, more for the ones most likely to stop people. The points are a judgment, not a statistic, and the score can't promise more sign-ups or sales
@@ -159,7 +166,8 @@ Glance is a single web page with no account. Your designs are never sent anywher
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
 - **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
-- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save are kept there too (IndexedDB). Your designs aren't sent anywhere
+- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save are kept there too (IndexedDB). They aren't sent anywhere
+- **Checking a link**: `functions/api/shot.js` is a small Cloudflare Pages Function that opens the page in Cloudflare Browser Run on a 1280 × 800 screen and passes the picture back. It doesn't save anything. The free plan allows 10 minutes of browser time a day and about one page every 10 seconds, so Glance waits its turn when it's busy
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model
 - **Sizes** are worked out from the picture's width, so they are estimates. Passing the contrast check doesn't mean a page meets every accessibility rule
