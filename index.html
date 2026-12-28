@@ -1260,8 +1260,8 @@ function scanPage(src) {
   const pills = [];
   for (const t of lines) { const p = shapeAround(t, at, w, h); if (p && !pills.some(q => Math.abs(q.x0 - p.x0) < 4 && Math.abs(q.y0 - p.y0) < 4)) { t.pill = p; pills.push(p); } }
   joinWords(lines, pills);
-  // a space between words in a menu isn't a button: its sides are other words, not an edge
-  const beside = p => lines.some(t => t !== p.line && t.y0 < p.y1 && t.y1 > p.y0 && (Math.abs(t.x0 - p.x1) < 5 || Math.abs(t.x1 - p.x0) < 5));
+  // a space between words in a menu isn't a button: its sides are other words, and the same background goes on behind them
+  const beside = p => lines.some(t => t !== p.line && t.y0 < p.y1 && t.y1 > p.y0 && (Math.abs(t.x0 - p.x1) < 5 || Math.abs(t.x1 - p.x0) < 5) && cdist(at((t.x0 + t.x1) >> 1, p.y0 + 4), p.fill) < 24);
   for (const p of pills.filter(beside)) { p.line.pill = null; pills.splice(pills.indexOf(p), 1); }
   return { w, h, px, phone, cv, d, at, lines, pills };
 }
@@ -2337,10 +2337,10 @@ async function pageShot(url, say, signal) {
     return fetch('data:image/jpeg;base64,' + d.result.screenshot).then(r => r.blob());
   }
 }
-// long pages are cut to their first three screens: the checks are about what people see first, and a taller picture gets too small to read
+// parts hanging off the side are cut, and long pages are cut to their first three screens: the checks are about what people see first, and a taller picture gets too small to read
 async function trimShot(blob) {
-  const img = await openPicture(blob); if (img.height <= TALLEST) return blob;
-  const c = document.createElement('canvas'); c.width = img.width; c.height = TALLEST; c.getContext('2d').drawImage(img, 0, 0);
+  const img = await openPicture(blob); if (img.height <= TALLEST && img.width <= 1280) return blob;
+  const c = document.createElement('canvas'); c.width = Math.min(1280, img.width); c.height = Math.min(TALLEST, img.height); c.getContext('2d').drawImage(img, 0, 0);
   return new Promise(r => c.toBlob(r)); // PNG: squeezing it twice as JPEG hides button edges from the check
 }
 let linkJob = null;

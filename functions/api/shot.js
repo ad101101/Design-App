@@ -12,9 +12,12 @@ const WAKE = `(async () => {
   for (let k = 0; k < 2; k++) {
     await new Promise(r => setTimeout(r, 500));
     for (const e of document.querySelectorAll('body *')) {
+      const set = (a, b) => e.style.setProperty(a, b, 'important'), sh = e.shadowRoot;
+      if (sh && /cookie/i.test(sh.textContent) && [...sh.querySelectorAll('*')].some(x => getComputedStyle(x).position === 'fixed')) { set('display', 'none'); continue; }
       const p = getComputedStyle(e).position; if (p !== 'fixed' && p !== 'sticky') continue;
-      const t = e.innerText || '', set = (a, b) => e.style.setProperty(a, b, 'important');
+      const t = e.innerText || '', r = e.getBoundingClientRect();
       if (p === 'fixed' && t.length < 1500 && /cookie|consent/i.test(t) && e.querySelector('button, a, input')) set('display', 'none');
+      else if (p === 'fixed' && (r.left >= innerWidth - 2 || r.right <= 2 || r.top >= innerHeight - 2 || r.bottom <= 2)) set('display', 'none'); // a closed drawer waiting off screen
       else if (p === 'sticky') { set('position', 'relative'); set('top', 'auto'); set('bottom', 'auto'); }
       else set('position', 'absolute');
     }
