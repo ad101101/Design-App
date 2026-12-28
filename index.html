@@ -1259,7 +1259,20 @@ function scanPage(src) {
   // 4. shapes with straight sides around a line: buttons, fields, labels
   const pills = [];
   for (const t of lines) { const p = shapeAround(t, at, w, h); if (p && !pills.some(q => Math.abs(q.x0 - p.x0) < 4 && Math.abs(q.y0 - p.y0) < 4)) { t.pill = p; pills.push(p); } }
+  joinWords(lines, pills);
+  // a space between words in a menu isn't a button: its sides are other words, not an edge
+  const beside = p => lines.some(t => t !== p.line && t.y0 < p.y1 && t.y1 > p.y0 && (Math.abs(t.x0 - p.x1) < 5 || Math.abs(t.x1 - p.x0) < 5));
+  for (const p of pills.filter(beside)) { p.line.pill = null; pills.splice(pills.indexOf(p), 1); }
   return { w, h, px, phone, cv, d, at, lines, pills };
+}
+// widely spaced letters split a button's label into words, each with its own shape that ends at the next word: join them again
+function joinWords(lines, pills) {
+  for (let k = 0; k < pills.length; k++) {
+    const p = pills[k], a = p.line, q = pills.find(q => q !== p && q.x0 > p.x0 && q.x0 <= p.x1 && q.x1 > p.x1 && Math.abs(q.y0 - p.y0) < 4 && Math.abs(q.y1 - p.y1) < 4 && cdist(p.fill, q.fill) < 8 && cdist(a.fg, q.line.fg) < 40 && q.line.x0 - a.x1 < (a.y1 - a.y0) * 3);
+    if (!q) continue;
+    const b = q.line; p.x1 = q.x1; a.x1 = b.x1; a.y0 = Math.min(a.y0, b.y0); a.y1 = Math.max(a.y1, b.y1); a.n += b.n;
+    pills.splice(pills.indexOf(q), 1); lines.splice(lines.indexOf(b), 1); k = -1;
+  }
 }
 function splitRows(l, edge, w) {
   // tails and tall letters can touch and join two rows of text: cut at the thin part between two thick bands
@@ -1440,6 +1453,7 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   const groups = [];
   for (const t of read) {
     const need = t.size >= 24 ? 3 : 4.5; if (t === label || t.ratio >= need - 0.05) continue;
+    if (t.ratio < 3 && t.x1 - t.x0 < t.size * s.px * 2.5) continue; // a short faint speck is more likely part of a photo than a word
     const q = groups.find(q => q.need === need && cdist(q.t.fg, t.fg) < 16 && cdist(q.t.bg, t.bg) < 8);
     if (!q) groups.push({ t, need, ls: [t] }); else { q.ls.push(t); if (t.ratio > q.t.ratio) q.t = t; }
   }

@@ -4,8 +4,22 @@
 const SITE = /^https:\/\/([a-z0-9-]+\.)?glance-design\.pages\.dev$/;
 // cookie pop-ups cover the page, so the common ones are hidden
 const POPUPS = '#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#usercentrics-root,#usercentrics-cmp-ui,#didomi-host,#truste-consent-track,.truste_overlay,.truste_box_overlay,.qc-cmp2-container,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#iubenda-cs-banner,.osano-cm-window,#cmplz-cookiebanner-container,.cc-window.cc-banner,#shopify-pc__banner,#hs-eu-cookie-confirmation,#termly-code-snippet-support,.shopify-pc__banner__dialog,.shopify-pc__banner__wrapper{display:none!important}html{scroll-behavior:auto!important}';
-// scrolls down the first three screens so pictures there load, then back up so a sticky header is drawn at the top
-const WAKE = '(async()=>{for(let y=0;y<=2400;y+=600){scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}scrollTo(0,0)})()';
+// Scrolls down the first three screens so pictures there load, and goes back up. Then it hides other cookie pop-ups, and
+// unpins headers and floating parts, because a full-page picture can draw those halfway down the page.
+const WAKE = `(async () => {
+  for (let y = 0; y <= 2400; y += 600) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(r => setTimeout(r, 120)); }
+  scrollTo({ top: 0, behavior: 'instant' });
+  for (let k = 0; k < 2; k++) {
+    await new Promise(r => setTimeout(r, 500));
+    for (const e of document.querySelectorAll('body *')) {
+      const p = getComputedStyle(e).position; if (p !== 'fixed' && p !== 'sticky') continue;
+      const t = e.innerText || '', set = (a, b) => e.style.setProperty(a, b, 'important');
+      if (p === 'fixed' && t.length < 1500 && /cookie|consent/i.test(t) && e.querySelector('button, a, input')) set('display', 'none');
+      else if (p === 'sticky') { set('position', 'relative'); set('top', 'auto'); set('bottom', 'auto'); }
+      else set('position', 'absolute');
+    }
+  }
+})()`;
 
 // a downloaded copy of index.html sends the origin "null"
 const allowed = o => o === 'null' || SITE.test(o);
@@ -43,7 +57,7 @@ export async function onRequestPost({ request, env }) {
       gotoOptions: { waitUntil: 'load', timeout: 15000 },
       bestAttempt: true, // a slow page still gives a picture
       addScriptTag: [{ content: WAKE }],
-      waitForTimeout: 1800,
+      waitForTimeout: 2000,
       actionTimeout: 20000,
       addStyleTag: [{ content: POPUPS }],
     });
