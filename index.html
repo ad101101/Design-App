@@ -387,6 +387,7 @@
         <button data-view="original" title="The order people notice things">Boxes</button>
         <button data-view="heat">Heatmap</button>
         <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
+        <button data-view="thumb" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
         <button data-view="squint">Squint</button>
         <button data-view="gray">Grayscale</button>
         <select id="cvd" aria-label="Color blindness view" title="See it the way people with color blindness do">
@@ -433,6 +434,12 @@
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
     <div class="textsize" role="group" aria-label="Panel text size">Text size <button id="aSmaller" title="Smaller text" aria-label="Smaller text">A−</button><span id="aSize">100%</span><button id="aBigger" title="Bigger text" aria-label="Bigger text">A+</button></div>
+    <div id="thumbPanel" hidden>
+      <h3>Thumb reach</h3>
+      <p class="hint">Most people hold their phone in one hand and tap with their thumb. <b style="color:#12b76a">Green</b> is easy to reach, <b style="color:#d99a00">yellow</b> takes a stretch, <b style="color:#ff4d5e">red</b> needs a second hand or a change of grip.</p>
+      <div class="seg" role="group" aria-label="Which hand" style="display:flex;margin-bottom:10px"><button data-hand="right" style="flex:1">Right thumb</button><button data-hand="left" style="flex:1">Left thumb</button><button data-hand="both" style="flex:1">Either</button></div>
+      <div id="thumbTips"></div>
+    </div>
     <div id="layoutPanel" hidden>
       <h3>Layout map</h3>
       <p class="hint">Purple boxes show where each part should go, based on your order and common page layouts. It's a starting point, not a rule.</p>
@@ -1731,6 +1738,8 @@ function drawDesign(views, L, v = curV()) {
   } else if (state.view === 'gaze') {
     ctx.globalAlpha = 0.55; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawGaze(ctx, L, state.gazeT ?? 1); return;
+  } else if (state.view === 'thumb') {
+    ctx.drawImage(views.original, L.x, L.y, L.w, L.h); drawThumb(ctx, L, views); return;
   } else if (state.view === 'layout') {
     ctx.fillStyle = '#fff'; ctx.fillRect(L.x, L.y, L.w, L.h);
     ctx.globalAlpha = 0.4; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
@@ -2059,7 +2068,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2426,7 +2435,7 @@ document.addEventListener('paste', e => {
   if (!item) return;
   if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
@@ -2437,8 +2446,8 @@ function setView(v) {
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
   sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
-  render(); renderLayoutTips(); renderWhy();
-  if (v === 'layout') $('aside').scrollTop = 0;
+  render(); renderLayoutTips(); renderWhy(); renderThumb();
+  if (v === 'layout' || v === 'thumb') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('#cvd').addEventListener('change', e => setView(e.target.value || 'why'));
@@ -3598,6 +3607,7 @@ const FREE_TOUR = [
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
+  ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
   ['#zoomLbl', 'Zoom', 'Use − and + (or scroll on the design) to get closer to small details. Tap the percentage to fit it back on screen.'],
   ['#undoBtn', 'Undo', 'Takes back your last change to the boxes. Ctrl+Z (⌘+Z) does the same.'],
   ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. You can see if the score went up, and your boxes stay.'],
@@ -4268,6 +4278,90 @@ $('#unsavedYes').addEventListener('click', () => {
   // run the next step in the same click so the file picker can open; a new picture waits for the save to finish
   a && a();
 });
+
+/* ---------- thumb reach: what a one-handed phone user can tap ---------- */
+// Zones follow the common one-handed grip: the thumb pivots near the lower corner of the phone.
+// Distances are in screen widths, measured on the first screen (a 390 × 844 phone).
+state.hand = localStorage.getItem('glance:hand') || 'right';
+const PHONE_AR = 844 / 390;
+function thumbPhone(v) { v = v || curV(); if (!v) return false; const o = v.views.original; return !!(v.scan && v.scan.phone) || isPhone() || o.width / o.height < 0.7; }
+function reachAt(nx, ny, hand) {
+  // nx in screen widths (0..1), ny in screen heights (0..1) → 0 easy, 1 stretch, 2 hard
+  const one = px => { const dx = (px - nx), dy = (1.02 - ny) * PHONE_AR, d = Math.hypot(dx, dy); return d < 0.78 ? 0 : d < 1.12 ? 1 : 2; };
+  const r = one(0.96), l = one(0.04);
+  return hand === 'left' ? l : hand === 'both' ? Math.min(r, l) : r;
+}
+const ZONE = [['Easy', '18,183,106'], ['Stretch', '255,196,0'], ['Hard to reach', '255,77,94']];
+let thumbCache = null;
+function thumbLayer(W, H, hand) {
+  const key = `${W}x${H}:${hand}`; if (thumbCache && thumbCache.key === key) return thumbCache;
+  const sh = Math.min(H, W * PHONE_AR), w = 180, h = Math.max(1, Math.round(w * H / W)), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), img = g.createImageData(w, h), d = img.data, hs = h * sh / H;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (y >= hs) { d[i] = d[i + 1] = d[i + 2] = 20; d[i + 3] = 110; continue; } // below the first screen: needs a scroll first
+    const z = reachAt((x + 0.5) / w, (y + 0.5) / hs, hand), [r, gg, b] = ZONE[z][1].split(',').map(Number);
+    d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = z === 0 ? 70 : z === 1 ? 66 : 84;
+  }
+  g.putImageData(img, 0, 0); return thumbCache = { key, c, foldN: sh / H };
+}
+function drawThumb(c, L, views) {
+  const o = views.original, dpr = L.dpr;
+  if (!thumbPhone()) {
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(L.x, L.y, L.w, L.h);
+    c.fillStyle = '#fff'; c.font = `600 ${15 * dpr}px system-ui, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('Thumb reach is for phone designs.', L.x + L.w / 2, L.y + L.h / 2 - 12 * dpr);
+    c.font = `${13 * dpr}px system-ui, sans-serif`; c.fillText('Upload a phone screenshot to see what a thumb can reach.', L.x + L.w / 2, L.y + L.h / 2 + 12 * dpr);
+    return;
+  }
+  const t = thumbLayer(o.width, o.height, state.hand);
+  c.save(); c.imageSmoothingEnabled = true; c.drawImage(t.c, L.x, L.y, L.w, L.h);
+  if (t.foldN < 0.97) { // where the first screen ends
+    const y = L.y + t.foldN * L.h; c.setLineDash([6 * dpr, 5 * dpr]); c.strokeStyle = '#fff'; c.lineWidth = 2 * dpr;
+    c.beginPath(); c.moveTo(L.x, y); c.lineTo(L.x + L.w, y); c.stroke(); c.setLineDash([]);
+    tag(c, 'End of the first screen', L.x + 8 * dpr, y + 6 * dpr, dpr);
+  }
+  const b = thumbButton();
+  if (b) {
+    const x = L.x + b.x * L.w, y = L.y + b.y * L.h, w = b.w * L.w, h = b.h * L.h;
+    c.lineWidth = 3 * dpr; c.strokeStyle = '#fff'; c.strokeRect(x - 3 * dpr, y - 3 * dpr, w + 6 * dpr, h + 6 * dpr);
+    c.lineWidth = 1.5 * dpr; c.strokeStyle = '#111'; c.strokeRect(x - 3 * dpr, y - 3 * dpr, w + 6 * dpr, h + 6 * dpr);
+    const r = thumbReport(); if (r) tag(c, `${r.name}: ${r.zone}`, x, Math.max(L.y + 4 * dpr, y - 26 * dpr), dpr, L.x + L.w);
+  }
+  c.restore(); renderThumb();
+}
+function tag(c, text, x, y, dpr, maxX = Infinity) {
+  c.font = `700 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top';
+  const w = c.measureText(text).width + 12 * dpr; x = Math.max(0, Math.min(x, maxX - w)); c.fillStyle = 'rgba(17,17,17,.85)'; c.fillRect(x, y, w, 20 * dpr);
+  c.fillStyle = '#fff'; c.fillText(text, x + 6 * dpr, y + 4 * dpr);
+}
+function thumbButton() { const v = curV(); return v && v.why && v.why.box ? v.why.box : null; }
+function thumbReport() {
+  const v = curV(), b = thumbButton(); if (!v || !b || !thumbPhone(v)) return null;
+  const o = v.views.original, foldN = Math.min(1, o.width * PHONE_AR / o.height), cy = b.y + b.h / 2;
+  const G = GOALS[state.goal] || GOALS.signup, name = G.tab.replace(' me', '');
+  if (cy > foldN) return { name, zone: 'needs a scroll', z: 3, foldN };
+  const hs = foldN, z = reachAt(b.x + b.w / 2, cy / hs, state.hand);
+  const pts = b.h * o.height / (o.width / 390); // its height in phone points
+  return { name, zone: ZONE[z][0].toLowerCase(), z, pts, G };
+}
+function renderThumb() {
+  const on = state.view === 'thumb' && !!state.img; $('#thumbPanel').hidden = !on; if (!on) return;
+  document.querySelectorAll('[data-hand]').forEach(b => b.classList.toggle('on', b.dataset.hand === state.hand));
+  const box = $('#thumbTips');
+  if (!thumbPhone()) { box.innerHTML = '<div class="fix"><b>This looks like a computer screen</b>Thumb reach only matters on phones. Upload a phone screenshot of your page to check it.</div>'; return; }
+  const r = thumbReport();
+  if (!r) { box.innerHTML = `<div class="fix"><b>No main button found</b>Pick your goal in <b>What's stopping people</b>, or tap <b>Wrong button? Choose it</b> to show Glance which button matters.</div>`; return; }
+  const noun = (GOALS[state.goal] || GOALS.signup).noun, tips = [];
+  if (r.z === 0) tips.push(['ok', `Your ${noun} is easy to reach`, 'It sits where a thumb rests naturally, so people can tap it without moving their hand.']);
+  if (r.z === 1) tips.push(['', `Your ${noun} takes a stretch`, 'Most people can reach it, but some will have to shift their grip. Moving it lower on the screen makes it easier to tap.']);
+  if (r.z === 2) tips.push(['bad', `Your ${noun} is hard to reach`, "It's in a corner a thumb can't reach while holding the phone. People need a second hand or a change of grip, and some won't bother. Move it into the lower half of the screen, or add a second button there."]);
+  if (r.z === 3) tips.push(['bad', `People have to scroll to reach your ${noun}`, 'It is below the first screen on a phone. Add a copy of the button higher up, or a bar that stays at the bottom of the screen.']);
+  if (r.pts && r.pts < 44) tips.push(['bad', `Your ${noun} is small to tap`, `It's about ${Math.round(r.pts)} points tall on a phone. Apple and Google suggest at least 44 to 48, so fingers don't miss it.`]);
+  else if (r.pts) tips.push(['ok', 'Big enough to tap', `About ${Math.round(r.pts)} points tall, above the 44-point minimum.`]);
+  box.innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b>${esc(why)}</div>`).join('');
+}
+document.querySelectorAll('[data-hand]').forEach(b => b.addEventListener('click', () => { state.hand = b.dataset.hand; try { localStorage.setItem('glance:hand', state.hand); } catch (e) {} render(); renderThumb(); }));
 render(); renderList(); update(); renderWhy(); restore(); openShared();
 })();
 </script>
