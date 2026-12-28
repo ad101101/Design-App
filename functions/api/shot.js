@@ -3,7 +3,9 @@
 // Errors: { error: "address" | "unreachable" | "busy" | "limit" | "unavailable" }. Nothing is saved here.
 const SITE = /^https:\/\/([a-z0-9-]+\.)?glance-design\.pages\.dev$/;
 // cookie pop-ups cover the page, so the common ones are hidden
-const POPUPS = '#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#usercentrics-root,#usercentrics-cmp-ui,#didomi-host,#truste-consent-track,.truste_overlay,.truste_box_overlay,.qc-cmp2-container,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#iubenda-cs-banner,.osano-cm-window,#cmplz-cookiebanner-container,.cc-window.cc-banner,#shopify-pc__banner,#hs-eu-cookie-confirmation,#termly-code-snippet-support{display:none!important}';
+const POPUPS = '#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#usercentrics-root,#usercentrics-cmp-ui,#didomi-host,#truste-consent-track,.truste_overlay,.truste_box_overlay,.qc-cmp2-container,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#iubenda-cs-banner,.osano-cm-window,#cmplz-cookiebanner-container,.cc-window.cc-banner,#shopify-pc__banner,#hs-eu-cookie-confirmation,#termly-code-snippet-support,.shopify-pc__banner__dialog,.shopify-pc__banner__wrapper{display:none!important}html{scroll-behavior:auto!important}';
+// scrolls down the first three screens so pictures there load, then back up so a sticky header is drawn at the top
+const WAKE = '(async()=>{for(let y=0;y<=2400;y+=600){scrollTo(0,y);await new Promise(r=>setTimeout(r,120))}scrollTo(0,0)})()';
 
 // a downloaded copy of index.html sends the origin "null"
 const allowed = o => o === 'null' || SITE.test(o);
@@ -40,8 +42,8 @@ export async function onRequestPost({ request, env }) {
       screenshotOptions: { type: 'jpeg', quality: 92, fullPage: true },
       gotoOptions: { waitUntil: 'load', timeout: 15000 },
       bestAttempt: true, // a slow page still gives a picture
-      scrollPage: true, // loads pictures further down
-      waitForTimeout: 800,
+      addScriptTag: [{ content: WAKE }],
+      waitForTimeout: 1800,
       actionTimeout: 20000,
       addStyleTag: [{ content: POPUPS }],
     });
