@@ -35,7 +35,7 @@ export async function onRequestPost({ request, env }) {
   try {
     res = await env.BROWSER.quickAction('snapshot', {
       url,
-      formats: ['screenshot'],
+      formats: ['screenshot', 'links'], // it wants at least two, and links are the smallest
       viewport: { width: 1280, height: 800 },
       screenshotOptions: { type: 'jpeg', quality: 85, fullPage: true },
       gotoOptions: { waitUntil: 'load', timeout: 15000 },
