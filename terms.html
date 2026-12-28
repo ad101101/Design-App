@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- "Don't count my visits" (Help menu). Cloudflare adds its visit counter to the page by itself, so in browsers where the switch is on this only lets the site's own scripts run. A script from any other site must be added to the list here too. -->
+<!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
 <script>try { if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Terms and Conditions · Glance</title>
 <meta name="description" content="The rules for using Glance and Glance Pro.">

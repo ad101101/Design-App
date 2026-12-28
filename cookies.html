@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- "Don't count my visits" (Help menu). Cloudflare adds its visit counter to the page by itself, so in browsers where the switch is on this only lets the site's own scripts run. A script from any other site must be added to the list here too. -->
+<!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
 <script>try { if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
 <title>Cookie Policy · Glance</title>
 <meta name="description" content="Glance sets no cookies. See what it saves in your browser instead, and how to delete it.">
@@ -35,14 +35,14 @@
       <tr><td><code>glance:by</code><br>local storage</td><td>The name or studio you put on PDF reports, so you don't have to type it again</td><td>When you make a PDF report or save My brand</td></tr>
       <tr><td><code>glance:tutorialOffered</code><br><code>glance:tutorialDone</code><br>local storage</td><td>That you've been offered or taken the tutorial, so it's only offered once</td><td>When the tutorial is offered or closed</td></tr>
       <tr><td><code>glance:sections</code><br><code>glance:panel</code><br>local storage</td><td>How you set up the side panel, such as its size and which sections are open</td><td>When you change the side panel</td></tr>
-      <tr><td><code>glance:nocount</code><br>local storage</td><td>That you asked not to be counted in the visit statistics</td><td>When you turn on Don't count my visits. Turning it off deletes it</td></tr>
+      <tr><td><code>glance:nocount</code><br>local storage</td><td>That this browser is left out of the visit statistics. I use it for my own test visits</td><td>Only when Glance is opened with a special link</td></tr>
       <tr><td><code>glance</code><br>IndexedDB</td><td>The designs you save with Save this design, with the problems you ticked off and the result of the version before</td><td>When you tap Save this design</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:12px">They have no expiry date. They stay until you delete them or your browser clears them.</p>
 
   <h2>Visit statistics</h2>
-  <p>Glance counts visits with Cloudflare Web Analytics, which Cloudflare says doesn't use cookies or local storage. The <a href="/privacy">Privacy Policy</a> explains what it reports and how to opt out.</p>
+  <p>Glance counts visits with Cloudflare Web Analytics, which Cloudflare says doesn't use cookies or local storage. The <a href="/privacy">Privacy Policy</a> explains what it reports and how to block it.</p>
 
   <h2>Other websites</h2>
   <p>Cloudflare, which hosts Glance, may set a cookie of its own if it needs to check that a visitor is not a bot or an attack. The <b>Buy now</b> button opens Gumroad, which sets its own cookies under <a href="https://gumroad.com/privacy" rel="noopener">its own policy</a>.</p>
