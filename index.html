@@ -116,8 +116,8 @@
   .fix ul { margin: 4px 0 0; padding-left: 18px; color: var(--tip); }
   aside h3.deeper { margin: 18px 0 4px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
   #why h4 { margin: 16px 0 8px; font-size: 15px; }
-  #why .score { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--panel2); border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; }
-  #why .num { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; } #why .num.arrow { font-size: 22px; color: var(--muted); }
+  #why .score, #sharedDlg .score { display: flex; align-items: center; gap: 12px; padding: 12px; background: var(--panel2); border-radius: 12px; border: 1px solid var(--line); margin-top: 10px; }
+  #why .num, #sharedDlg .num { font-size: 38px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; } #why .num.arrow { font-size: 22px; color: var(--muted); }
   #why .fix.ok { margin-top: 10px; }
   .fix.why p { margin: 4px 0 0; } .fix.why.sel { outline: 2px solid var(--intent); }
   .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
@@ -289,6 +289,7 @@
           <hr>
           <button id="exportBtn" role="menuitem">Export PNG</button>
           <button id="copyBtn" role="menuitem">Copy report</button>
+          <button id="shareBtn" role="menuitem" title="Make a link to your score and fixes that anyone can open" disabled>Share my score</button>
         </div>
       </div>
       <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit ▾</button>
@@ -558,6 +559,20 @@
     <p class="hint">Your print window opens next. Choose <b>Save as PDF</b> there.</p>
     <div class="row"><button type="button" data-close>Cancel</button><button class="primary">Make the report</button></div>
   </form>
+</dialog>
+<dialog id="shareDlg" aria-labelledby="shareTitle">
+  <h2 id="shareTitle">Share my score</h2>
+  <p style="margin:0">Anyone with this link can see your <b id="shareNum"></b> score, the problems and how to fix them. No account needed.</p>
+  <label class="field">Name of the page (optional) <input id="shareName" maxlength="60" autocomplete="off" placeholder="So people know which page it is"></label>
+  <label class="field">Your link <input id="shareUrl" readonly></label>
+  <p class="hint" style="margin:0">🔒 Your picture isn't in the link. The score, fixes and name are written into the link itself, so nothing is uploaded or saved online. A link you've sent can't be taken back.</p>
+  <p class="hint" id="shareMsg" role="status" style="margin:8px 0 0"></p>
+  <div class="row"><button type="button" data-close>Close</button><button type="button" id="shareSend" hidden>Send…</button><button type="button" class="primary" id="shareCopy">Copy link</button></div>
+</dialog>
+<dialog id="sharedDlg" aria-labelledby="sharedTitle">
+  <h2 id="sharedTitle"></h2>
+  <div id="sharedOut"></div>
+  <div class="row" style="position:sticky;bottom:-20px;background:var(--panel);padding:10px 0 20px;margin-bottom:-20px"><button type="button" class="primary" data-close>Check my own page</button></div>
 </dialog>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
@@ -1322,9 +1337,36 @@ function findButton(s, sal) {
   for (const p of best ? s.pills : []) if (p.x0 < best.x0 && Math.abs(p.y0 - best.y0) < 6 * s.px && Math.abs(p.y1 - best.y1) < 6 * s.px && pull(p) > pull(best) * 0.8) best = p;
   return best;
 }
+// What each problem says. Built only from the goal, whole numbers and color swaps, so a shared link can carry those instead of the words.
+const SAY = {
+  none: G => ({ title: `I can't find a clear ${G.noun}`, why: `Nothing on the page looks like a button. If I can't spot it, visitors may not either.`,
+    fix: [`Add one solid, brightly colored button that says what happens next.`, `Already have one? Tap “Choose the button” above and draw a box around it.`] }),
+  fold: G => ({ title: `People have to scroll to find your ${G.noun}`, why: `It sits below the first screen, and many visitors never scroll that far.`,
+    fix: [`Put a button right under your headline. Keep this one too if the page is long.`] }),
+  quiet: (G, [faded, n]) => ({ title: `Your ${G.noun} is easy to miss`,
+    why: faded ? `It's almost the same color as the page around it.${n > 1 ? ` About ${n} other things will likely be noticed first.` : ''}` : `In the first few seconds, eyes will likely land on other things and skip it.`,
+    fix: [faded ? `Give it a solid, vivid color that nothing else on the page uses.` : `Make it bigger, or give it a stronger color and more empty space around it.`] }),
+  loud: (G, [x, y]) => ({ title: `Something else steals the attention`, why: `The colorful part in the ${where(x / 100, y / 100)} pulls much harder than your ${G.noun}.`,
+    fix: [`Use calmer colors there, or make it smaller, so the button wins.`] }),
+  label: (G, [r, need], swaps) => ({ title: `The words on your button are hard to read`, why: `Their contrast is ${(r / 10).toFixed(1)}:1. It should be at least ${need / 10}:1.`, fix: [swapFix(swaps[0])] }),
+  small: (G, [h, narrow]) => ({ title: `Your ${G.noun} is small`, why: `It's about ${h} pixels tall. That's hard to tap with a thumb and easy to overlook.`,
+    fix: [`Make it at least 44 pixels tall.${narrow ? ' Make it wider too.' : ''}`] }),
+  rivals: (G, [n]) => ({ title: n === 1 ? `Two buttons compete with each other` : `${n + 1} buttons compete with each other`, why: `When several buttons look equally important, people hesitate or pick the wrong one.`,
+    fix: [`Keep the strong color for your ${G.noun} only. Make the ${n === 1 ? 'other one' : 'others'} an outline or a plain link.`] }),
+  head: (G, [size, phone]) => ({ title: `There's no headline that stands out`, why: size ? `The biggest text on the first screen is about ${size} pixels, so nothing quickly says what this page is for.` : `I couldn't find any large, plain text on the first screen. Visitors decide in seconds whether a page is for them.`,
+    fix: [`Add one short headline that says what people get. Make it ${phone ? '28 to 36' : '40 to 60'} pixels tall.`] }),
+  faint: (G, [n, low, pairs], swaps) => ({ title: n === 1 ? 'Some text is too faint' : `${n} lines of text are too faint`,
+    why: `The faintest has a contrast of ${(low / 10).toFixed(1)}:1. Normal text should be at least 4.5:1 and large text 3:1, or people skip it, especially on a phone in sunlight.`,
+    fix: [pairs === 1 || !swaps.length ? swapFix(swaps[0]) : 'Use clearer colors: ' + swaps.map(q => q.fg0 !== q.fg1 ? `${q.fg0} to ${q.fg1}` : `${q.bg0} to ${q.bg1} behind the text`).join(', ') + '.'] }),
+  tiny: (G, [n, min]) => ({ title: `Some text is very small`, why: `${n} lines are about ${min} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`] }),
+  much: (G, [n]) => ({ title: `There's a lot to read before people can act`, why: `The first screen has about ${n} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`] }),
+};
+const swapFix = q => !q ? `Use a darker text color or a lighter background.` : q.fg0 !== q.fg1 ? `Change the text color to ${q.fg1}.` : `Change the color behind it to ${q.bg1}.`;
+const issue = (goal, id, cost, nums, swaps = []) => ({ id, cost, nums, swaps, ...SAY[id](GOALS[goal], nums, swaps) });
+const scoreOf = issues => Math.max(5, 100 - issues.reduce((n, o) => n + o.cost, 0));
 function diagnose(s, sal, gaze, goal, picked, fold) {
-  // → { issues: [{ id, cost, title, why, fix, boxes, swaps }], score, button, box }
-  const G = GOALS[goal], out = [], add = o => out.push(o), css = v => Math.round(v / s.px);
+  // → { issues: [{ id, cost, nums, swaps, title, why, fix, boxes }], score, button, box }
+  const out = [], add = (id, cost, nums, boxes, swaps, more) => out.push({ ...issue(goal, id, cost, nums, swaps), boxes, ...more });
   const tb = new Map(s.lines.map(t => [t, boxOf(s, t)]));
   let button = null, box = picked || null;
   if (picked) button = s.pills.filter(p => within(boxOf(s, p), picked) && (p.x1 - p.x0) / s.w <= picked.w * 1.3).sort((a, b) => (b.x1 - b.x0) - (a.x1 - a.x0))[0] || null;
@@ -1340,11 +1382,9 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   const parts = autoFind(sal, state.lumFor || state.lum, [], 8).filter(b => !fold || b.y < fold);
   let loud = null;
 
-  if (!box) add({ id: 'none', cost: 35, title: `I can't find a clear ${G.noun}`, why: `Nothing on the page looks like a button. If I can't spot it, visitors may not either.`,
-    fix: [`Add one solid, brightly colored button that says what happens next.`, `Already have one? Tap “Choose the button” above and draw a box around it.`], boxes: [] });
+  if (!box) add('none', 35, [], []);
   else {
-    if (fold && box.y + box.h / 2 > fold) add({ id: 'fold', cost: 25, title: `People have to scroll to find your ${G.noun}`, why: `It sits below the first screen, and many visitors never scroll that far.`,
-      fix: [`Put a button right under your headline. Keep this one too if the page is long.`], boxes: [box] });
+    if (fold && box.y + box.h / 2 > fold) add('fold', 25, [], [box]);
     const st = regionStats(sal, box), blend = button ? ratio(button.fill, button.out) : 21, seen = gaze.findIndex(p => p.x > box.x - 0.03 && p.x < box.x + box.w + 0.03 && p.y > box.y - 0.03 && p.y < box.y + box.h + 0.03);
     const rivals = parts.filter(b => !within(box, b) && !within(b, box, 0.01)).map(b => ({ b, st: regionStats(sal, b) })).sort((a, b) => b.st.score - a.st.score);
     const isWords = b => s.lines.some(t => t.size >= 20 && within(tb.get(t), b, 0.005) && tb.get(t).w > b.w * 0.5);
@@ -1352,27 +1392,21 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
     const faded = button && blend < 1.6 && spread(button.fill) < 60;
     if (faded || seen < 0) {
       const n = rivals.filter(r => r.st.score > st.score).length;
-      add({ id: 'quiet', cost: faded ? 24 : 14, title: `Your ${G.noun} is easy to miss`,
-        why: faded ? `It's almost the same color as the page around it.${n > 1 ? ` About ${n} other things will likely be noticed first.` : ''}` : `In the first few seconds, eyes will likely land on other things and skip it.`,
-        fix: [faded ? `Give it a solid, vivid color that nothing else on the page uses.` : `Make it bigger, or give it a stronger color and more empty space around it.`], boxes: [box] });
+      add('quiet', faded ? 24 : 14, [+!!faded, n], [box]);
     }
-    if (loud) add({ id: 'loud', cost: 10, title: `Something else steals the attention`, why: `The colorful part in the ${where(loud.b.x + loud.b.w / 2, loud.b.y + loud.b.h / 2)} pulls much harder than your ${G.noun}.`,
-      fix: [`Use calmer colors there, or make it smaller, so the button wins.`], boxes: [loud.b] });
+    if (loud) add('loud', 10, [Math.round((loud.b.x + loud.b.w / 2) * 100), Math.round((loud.b.y + loud.b.h / 2) * 100)], [loud.b]);
     if (label) {
       const need = label.size >= 24 ? 3 : 4.5;
-      if (label.ratio < need - 0.05) add({ id: 'label', cost: label.ratio < 3 ? 16 : 8, title: `The words on your button are hard to read`, why: `Their contrast is ${label.ratio.toFixed(1)}:1. It should be at least ${need}:1.`, ...one(swapFor(label, need)), boxes: [box] });
+      if (label.ratio < need - 0.05) add('label', label.ratio < 3 ? 16 : 8, [Math.round(label.ratio * 10), need * 10], [box], [swapFor(label, need)].filter(Boolean));
     }
     const bh = box.h * s.h / s.px, bw = box.w * s.w / s.px;
-    if (button && bh < 40) add({ id: 'small', cost: bh < 32 ? 12 : 7, title: `Your ${G.noun} is small`, why: `It's about ${Math.round(bh)} pixels tall. That's hard to tap with a thumb and easy to overlook.`,
-      fix: [`Make it at least 44 pixels tall.${bw < 120 ? ' Make it wider too.' : ''}`], boxes: [box] });
+    if (button && bh < 40) add('small', bh < 32 ? 12 : 7, [Math.round(bh), +(bw < 120)], [box]);
     if (button) {
       const same = s.pills.filter(p => p !== button && Math.abs(p.y0 - button.y0) < s.w * 0.6 && (p.y1 - p.y0) / s.px >= 24 && (p.y1 - p.y0) <= (button.y1 - button.y0) * 1.8 && ratio(p.fill, p.out) > 1.4 && pull(p) >= pull(button) * 0.8);
-      if (same.length) add({ id: 'rivals', cost: Math.min(14, 8 + 2 * same.length), title: same.length === 1 ? `Two buttons compete with each other` : `${same.length + 1} buttons compete with each other`, why: `When several buttons look equally important, people hesitate or pick the wrong one.`,
-        fix: [`Keep the strong color for your ${G.noun} only. Make the ${same.length === 1 ? 'other one' : 'others'} an outline or a plain link.`], boxes: same.slice(0, 5).map(p => boxOf(s, p)), pills: same });
+      if (same.length) add('rivals', Math.min(14, 8 + 2 * same.length), [same.length], same.slice(0, 5).map(p => boxOf(s, p)), [], { pills: same });
     }
   }
-  if (!headOk) add({ id: 'head', cost: 14, title: `There's no headline that stands out`, why: head ? `The biggest text on the first screen is about ${Math.round(head.size)} pixels, so nothing quickly says what this page is for.` : `I couldn't find any large, plain text on the first screen. Visitors decide in seconds whether a page is for them.`,
-    fix: [`Add one short headline that says what people get. Make it ${s.phone ? '28 to 36' : '40 to 60'} pixels tall.`], boxes: hb ? [hb] : [] });
+  if (!headOk) add('head', 14, [head ? Math.round(head.size) : 0, +!!s.phone], hb ? [hb] : []);
   // faint text, one entry per color pair
   const groups = [];
   for (const t of s.lines) {
@@ -1383,25 +1417,21 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   const chars = q => q.ls.reduce((n, t) => n + t.x1 - t.x0, 0);
   groups.sort((a, b) => chars(b) / b.t.ratio - chars(a) / a.t.ratio);
   if (groups.length) {
-    const n = groups.reduce((v, q) => v + q.ls.length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3).map(q => swapFor(q.t, q.need));
-    add({ id: 'faint', cost: Math.min(12, (low < 3 ? 7 : 4) + groups.length), title: n === 1 ? 'Some text is too faint' : `${n} lines of text are too faint`,
-      why: `The faintest has a contrast of ${low.toFixed(1)}:1. Normal text should be at least 4.5:1 and large text 3:1, or people skip it, especially on a phone in sunlight.`,
-      fix: top.length === 1 ? top[0].fix : ['Use clearer colors: ' + top.map(q => q.swap ? (q.swap.fg0 !== q.swap.fg1 ? `${q.swap.fg0} to ${q.swap.fg1}` : `${q.swap.bg0} to ${q.swap.bg1} behind the text`) : null).filter(Boolean).join(', ') + '.'],
-      swaps: top.map(q => q.swap).filter(Boolean), boxes: groups.flatMap(q => q.ls.map(t => tb.get(t))) });
+    const n = groups.reduce((v, q) => v + q.ls.length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3);
+    add('faint', Math.min(12, (low < 3 ? 7 : 4) + groups.length), [n, Math.round(low * 10), top.length], groups.flatMap(q => q.ls.map(t => tb.get(t))), top.map(q => swapFor(q.t, q.need)).filter(Boolean));
   }
   const tiny = s.lines.filter(t => t.size < 11.5);
-  if (tiny.length > 1) add({ id: 'tiny', cost: tiny.length > 5 ? 8 : 5, title: `Some text is very small`, why: `${tiny.length} lines are about ${Math.round(Math.min(...tiny.map(t => t.size)))} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`], boxes: tiny.map(t => tb.get(t)) });
+  if (tiny.length > 1) add('tiny', tiny.length > 5 ? 8 : 5, [tiny.length, Math.round(Math.min(...tiny.map(t => t.size)))], tiny.map(t => tb.get(t)));
   const many = s.phone ? 22 : 38;
-  if (above.length > many) add({ id: 'much', cost: 8, title: `There's a lot to read before people can act`, why: `The first screen has about ${above.length} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`], boxes: [] });
+  if (above.length > many) add('much', 8, [above.length], []);
   out.sort((a, b) => b.cost - a.cost);
-  return { issues: out, score: Math.max(5, 100 - out.reduce((n, o) => n + o.cost, 0)), button, box, label, groups: groups.slice(0, 12), loud: loud && loud.b, head };
+  return { issues: out, score: scoreOf(out), button, box, label, groups: groups.slice(0, 12), loud: loud && loud.b, head };
 }
-const one = q => ({ fix: q.fix, swaps: q.swap ? [q.swap] : [] });
 function swapFor(t, need) {
   const fg = passing(t.fg, t.bg, need + 0.1); // a little extra, so rounding can't drop it below the line
-  if (fg) return { fix: [`Change the text color to ${hex(fg)}.`], swap: { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(fg), bg1: hex(t.bg), r: ratio(fg, t.bg) } };
+  if (fg) return { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(fg), bg1: hex(t.bg), r: ratio(fg, t.bg) };
   const bg = passing(t.bg, t.fg, need + 0.1);
-  return bg ? { fix: [`Change the color behind it to ${hex(bg)}.`], swap: { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(t.fg), bg1: hex(bg), r: ratio(t.fg, bg) } } : { fix: [`Use a darker text color or a lighter background.`] };
+  return bg ? { fg0: hex(t.fg), bg0: hex(t.bg), fg1: hex(t.fg), bg1: hex(bg), r: ratio(t.fg, bg) } : null;
 }
 
 /* Draws the fixes onto a copy of the page. Only changes that can be made from a picture: colors, size, and calming a loud part. */
@@ -1700,11 +1730,13 @@ function queueWhy(delay = 30) {
   whyT = setTimeout(() => { const v = curV(); if (!v) return; runWhy(v); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); }, delay);
 }
 const grade = n => n >= 80 ? ['var(--good)', 'Looks ready. Only small things left.'] : n >= 55 ? ['var(--warn)', 'A few things are getting in the way.'] : ['var(--bad)', 'Several things are likely stopping people.'];
+const swapHtml = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
 function renderWhy() {
   const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why');
   document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
   $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
   $('#unpickBtn').hidden = !v || !v.pick || !!W?.notPage;
+  $('#shareBtn').disabled = !canShare();
   if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
   if (!W) { box.innerHTML = '<p class="hint" role="status">Checking your page…</p>'; return; }
   if (W.notPage) {
@@ -1716,14 +1748,14 @@ function renderWhy() {
     return;
   }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
-  const sw = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
   box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
     ${b ? '' : `<button class="gold" id="whyRival" style="width:100%${n ? '' : ';margin-top:10px'}">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
+    ${b ? '' : '<button id="whyShare" style="width:100%;margin-top:10px">Share my score</button>'}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
-      <p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(sw).join('')}</div>`).join('')}
+      <p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${o.swaps.map(swapHtml).join('')}</div>`).join('')}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
 }
@@ -1737,6 +1769,7 @@ $('#why').addEventListener('click', e => {
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  if (e.target.closest('#whyShare')) { openShare(); return; }
   if (e.target.closest('#whyRival')) { $('#rivalBtn').click(); return; }
   if (e.target.closest('#backBtn')) { setView('why'); show(); return; }
   const b = e.target.closest('[data-issue]'); if (!b) return;
@@ -2524,15 +2557,92 @@ function reportText() {
   if (state.versions.length > 1) lines.push('', 'Versions: ' + state.versions.map((v, k) => `v${k + 1} ${v.name} ${v.score ?? '–'}`).join(' → '));
   return lines.join('\n');
 }
-$('#copyBtn').addEventListener('click', async () => {
-  const text = reportText(), b = $('#copyBtn');
-  let ok = false;
-  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
-    const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select();
-    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } t.remove();
+async function copyText(text, home = document.body) { // `home`: an open dialog, because nothing outside it can be selected
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {
+    const t = document.createElement('textarea'); t.value = text; home.appendChild(t); t.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (e2) { ok = false; } t.remove(); return ok;
   }
+}
+$('#copyBtn').addEventListener('click', async () => {
+  const b = $('#copyBtn'), ok = await copyText(reportText());
   b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy report'; }, 1600);
 });
+
+/* ---------- share my score: the whole result is written after the # in the link, so nothing is uploaded ---------- */
+// #n=<name>&r=1.<goal>.<id>-<cost>-<numbers>-<color swaps>. … .<check>
+const NUMS = { none: 0, fold: 0, quiet: 2, loud: 2, label: 2, small: 2, rivals: 1, head: 2, faint: 3, tiny: 2, much: 1 }; // how many numbers each problem has
+const canShare = () => { const W = curV()?.why; return !!W && !W.notPage; };
+const packSwap = q => (q.fg0 !== q.fg1 ? 't' + q.fg0 + q.bg0 + q.fg1 : 'b' + q.fg0 + q.bg0 + q.bg1).replace(/#/g, '');
+function unpackSwap(t) {
+  const m = /^([tb])([0-9a-f]{6})([0-9a-f]{6})([0-9a-f]{6})$/.exec(t); if (!m) return null;
+  const [fg0, bg0, to] = m.slice(2).map(c => '#' + c), fg1 = m[1] === 't' ? to : fg0, bg1 = m[1] === 'b' ? to : bg0;
+  const rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  return { fg0, bg0, fg1, bg1, r: ratio(rgb(fg1), rgb(bg1)) };
+}
+const checkOf = t => ([...t].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 46656, 7) + 46656).toString(36).slice(-3); // catches links that lost their end
+function packResult(goal, issues) {
+  const t = ['1', goal, ...issues.map(o => [o.id, o.cost, ...o.nums, ...o.swaps.map(packSwap)].join('-'))].join('.');
+  return `${t}.${checkOf(t)}`;
+}
+function unpackResult(text) {
+  // → { goal, issues }, or null. Links can be cut off or edited, so only known problems, whole numbers and colors get through
+  const end = text.lastIndexOf('.'), body = text.slice(0, end), [ver, goal, ...rest] = body.split('.');
+  if (end < 0 || text.slice(end + 1) !== checkOf(body) || ver !== '1' || !Object.hasOwn(GOALS, goal)) return null;
+  const issues = [], seen = new Set();
+  for (const part of rest) {
+    const [id, ...a] = part.split('-'); if (!Object.hasOwn(NUMS, id) || seen.has(id)) return null;
+    seen.add(id);
+    const nums = a.slice(0, NUMS[id] + 1), swaps = a.slice(NUMS[id] + 1).map(unpackSwap);
+    if (nums.length !== NUMS[id] + 1 || !nums.every(n => /^\d{1,5}$/.test(n)) || swaps.length > 3 || swaps.includes(null)) return null;
+    const [cost, ...n] = nums.map(Number); if (cost < 1 || cost > 35) return null;
+    issues.push(issue(goal, id, cost, n, swaps));
+  }
+  return { goal, issues };
+}
+const cleanName = t => t.replace(/\s+/g, ' ').trim().slice(0, 60);
+function shareLink() {
+  // copies opened from a file or a preview still need a link that works for other people
+  const home = /(^|\.)glance-design\.pages\.dev$|^localhost$/.test(location.hostname) ? location.origin : 'https://glance-design.pages.dev';
+  const q = new URLSearchParams(), name = cleanName($('#shareName').value);
+  if (name) q.set('n', name);
+  q.set('r', packResult(state.goal, curV().why.issues));
+  return `${home}/#${q}`;
+}
+function openShare() {
+  if (!canShare()) return;
+  $('#shareNum').textContent = `${curV().why.score}/100`; $('#shareName').value = ''; $('#shareMsg').textContent = '';
+  $('#shareUrl').value = shareLink(); $('#shareSend').hidden = !navigator.share;
+  $('#shareDlg').showModal();
+}
+$('#shareBtn').addEventListener('click', openShare);
+$('#shareName').addEventListener('input', () => { $('#shareUrl').value = shareLink(); $('#shareMsg').textContent = ''; });
+$('#shareUrl').addEventListener('focus', e => e.target.select());
+$('#shareCopy').addEventListener('click', async () => {
+  const ok = await copyText($('#shareUrl').value, $('#shareDlg'));
+  $('#shareMsg').textContent = ok ? 'Copied! Paste it anywhere.' : "Couldn't copy it for you. Tap the link above and copy it yourself.";
+});
+$('#shareSend').addEventListener('click', async () => {
+  try { await navigator.share({ title: 'My Glance score', text: `My page scored ${curV().why.score}/100 on Glance`, url: $('#shareUrl').value }); } catch (e) { /* they closed the share menu */ }
+});
+function openShared() {
+  // someone opened a shared link: show the result on top, and leave their own work alone
+  const q = new URLSearchParams(location.hash.slice(1)); if (!q.has('r')) return;
+  const R = unpackResult(q.get('r')), name = cleanName(q.get('n') || ''), out = $('#sharedOut');
+  $('#sharedTitle').textContent = !R ? "This link doesn't work" : name ? `Score for “${name}”` : 'Someone shared their page score';
+  if (!R) out.innerHTML = '<p>Part of it may be missing. Ask the person who sent it to copy the whole link again.</p>';
+  else {
+    const score = scoreOf(R.issues), [col, say] = grade(score), G = GOALS[R.goal];
+    out.innerHTML = `<div class="score"><div class="num" style="color:${col}">${score}</div><div><b>Page score, out of 100</b><div class="muted">${say}</div></div></div>
+      ${R.issues.length ? `<h4>What may stop people from ${G.wait}</h4>` : '<div class="fix ok" style="margin-top:10px"><b>Glance found nothing that gets in the way</b></div>'}
+      ${R.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''}"><div class="wbtn"><span class="n">${i + 1}</span>${o.title}</div>
+        <p>${o.why}</p><p><strong>Fix:</strong> ${o.id === 'none' ? o.fix[0] : o.fix.join(' ')}</p>${o.swaps.map(swapHtml).join('')}</div>`).join('')}
+      <p class="hint" style="margin-top:12px">Glance is a free tool that checks a screenshot of a page and predicts what may stop visitors. The page's picture isn't part of this link.</p>`;
+  }
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  $('#sharedDlg').showModal(); $('#sharedDlg').scrollTop = 0;
+}
+$('#sharedDlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* some viewers block this */ } });
+addEventListener('hashchange', openShared);
 
 /* ---------- Glance Pro ---------- */
 const PRO_KEY = 'glance:pro', DAY = 864e5;
@@ -2609,6 +2719,7 @@ const FREE_TOUR = [
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
+  ['#shareBtn', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
@@ -3255,7 +3366,7 @@ $('#unsavedYes').addEventListener('click', () => {
   // run the next step in the same click so the file picker can open; a new picture waits for the save to finish
   a && a();
 });
-render(); renderList(); update(); renderWhy(); restore();
+render(); renderList(); update(); renderWhy(); restore(); openShared();
 })();
 </script>
 </body>
