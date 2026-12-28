@@ -99,6 +99,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Easy to use
+- **Resizable side panel**: drag the panel's left edge to make it wider or narrower (double-click the edge to reset), and use **A−** / **A+** to make its text smaller or bigger. Glance remembers both
 - **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
