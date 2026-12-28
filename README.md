@@ -47,8 +47,9 @@ Glance finds your main button and text by itself, then looks for these problems:
 
 - **Colors that work**: for hard-to-read text, Glance gives you the closest color that passes, with a before and after sample
 - **Tap a problem** to see where it is on your page, or tap a marked spot to read about it
-- **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. It lists what it changed and what is still up to you, like writing a headline. Tap **← Back to my page** or **✕ Close**, or press **Esc**, to go back
-- **Wrong button? Choose it**: tap the right button or draw a box around it
+- **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **← Back to my page** or **✕ Close**, or press **Esc**, to go back
+- **Not a web page?** If a picture has no text or buttons, like a drawing or a photo, Glance says so and points to the tools that work on any picture
+- **Wrong button? Choose it**: tap the right button or draw a box around it. To remove your box, tap its **✕**, **Remove my box** or the empty space around the picture, or press **Delete**. **Undo** works too
 - **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
 
 ### Go deeper: hierarchy check
