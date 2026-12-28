@@ -96,6 +96,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: pick from the **Color blindness…** menu to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
+- **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
@@ -107,7 +108,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images never leave your device
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report, share my score), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
 - **Add to picture**: put text, buttons, boxes and circles right on top of your design. Drag them around, resize them, type the words, and pick colors (including colors taken from your own design). Each thing you add gets a box in your list, so the score updates as you go. **Save picture** downloads the clean design, without boxes or heatmap
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
