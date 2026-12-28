@@ -123,6 +123,14 @@
   .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
   .wbtn .n { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #a86400; color: #fff; font-size: 12px; display: grid; place-items: center; } .fix.bad .wbtn .n { background: #d42c3c; }
   #rivalPick[hidden] { display: none !important; }
+  .whead { display: flex; gap: 10px; align-items: flex-start; } .whead .wbtn { flex: 1; min-width: 0; }
+  .tick { flex: none; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 4px; font-size: 13px; cursor: pointer; } .tick input { width: 20px; height: 20px; margin: 0; accent-color: #0b7a4b; cursor: pointer; }
+  .fix.why.done { border-color: var(--good); } .fix.why.done .t { text-decoration: line-through; color: var(--muted); } .fix.why.done .wbtn .n { background: #0b7a4b; }
+  .fixbar { padding: 12px; margin-bottom: 10px; background: var(--panel2); border: 1px solid var(--line); border-radius: 12px; }
+  .fixbar .meter { height: 8px; margin: 8px 0; border-radius: 4px; background: var(--line); overflow: hidden; } .fixbar .meter i { display: block; height: 100%; background: var(--good); }
+  .fixbar .btn, .fixbar button { display: block; width: 100%; text-align: center; } .fixbar .hint { margin: 0 0 8px; }
+  .again { font-size: 13px; color: var(--warn); font-weight: 600; }
+  .recheck { margin-top: 10px; } .recheck b { font-size: 15px; } .recheck h5 { margin: 8px 0 2px; font-size: 13px; } .recheck ul { margin: 0; } .recheck .gone { list-style: none; padding: 0; } .recheck button { margin-top: 10px; font-size: 13px; }
   .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
   .tryit { display: grid; gap: 8px; } .tryit button { text-align: left; padding: 8px 12px; font-size: 15px; line-height: 1.35; } .tryit span { display: block; font-size: 13px; color: var(--muted); }
@@ -264,7 +272,7 @@
     #proBtn { margin-left: auto; }
     aside { border-left: none; border-top: 1px solid var(--line); }
     #asideGrip { display: none; }
-    button, .btn { min-height: 48px; }
+    button, .btn { min-height: 48px; } .tick { min-height: 48px; padding: 2px 8px; }
     .el button, .saved button { min-width: 40px; min-height: 40px; }
     .el { gap: 4px; }
   }
@@ -280,6 +288,7 @@
   <section id="stageWrap">
     <div class="toolbar" id="toolbar">
       <input type="file" id="file" accept="image/*">
+      <input type="file" id="recheckFile" accept="image/*">
       <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">File ▾</button>
         <div class="mlist" role="menu" aria-label="File">
           <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
@@ -594,7 +603,7 @@
       <li>Paste, drop or upload a screenshot of your page, and pick what people should do there.</li>
       <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
       <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
-      <li>Fix your page, load the new screenshot, and check <b>Versions</b>.</li>
+      <li>Tick <b>Fixed</b> next to each problem as you fix it on your page. Then tap <b>Upload my new screenshot</b> to see your new score and which problems are gone.</li>
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
     </ol>
@@ -1727,8 +1736,45 @@ let whyT = 0;
 function queueWhy(delay = 30) {
   // after the picture is on screen, so a big one doesn't leave the page blank while it's read
   clearTimeout(whyT); renderWhy();
-  whyT = setTimeout(() => { const v = curV(); if (!v) return; runWhy(v); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); }, delay);
+  whyT = setTimeout(() => { const v = curV(); if (!v) return; if (v.prev && !v.prev.why) runWhy(v.prev); runWhy(v); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); if (state.rechecked) showRecheck(); }, delay);
 }
+/* fix checklist: tick problems off, then compare with the next screenshot */
+const isDone = (v, id) => !!v.done && v.done.includes(id);
+function snapshot(v) { // what the next version, or the next visit, needs to know about this one
+  return v.why && !v.why.notPage ? { goal: state.goal, score: v.why.score, issues: v.why.issues.map(({ id, title }) => ({ id, title })), done: v.done || [], picked: !!v.pick } : null;
+}
+function beforeOf(v) {
+  const B = v.prev ? snapshot(v.prev) : v.before;
+  return B && B.goal === state.goal ? B : null; // scores for different goals can't be compared
+}
+function validBefore(b) { return b && typeof b.score === 'number' && Array.isArray(b.issues) && Array.isArray(b.done) ? b : null; } // saved data may be old or damaged
+function recheckCard(v) {
+  const B = beforeOf(v), W = v.why; if (!B) return '';
+  const d = W.score - B.score, has = (X, id) => X.issues.some(i => i.id === id);
+  const gone = B.issues.filter(i => passes(W, i.id) === true), unsure = B.issues.filter(i => passes(W, i.id) === null), fresh = W.issues.filter(i => !has(B, i.id)), still = W.issues.filter(i => has(B, i.id));
+  const list = (t, L, cls = '', m = '') => (L.length ? `<h5>${t}</h5><ul class="${cls}">${L.map(i => `<li>${m}${esc(i.title)}</li>`).join('')}</ul>` : '');
+  return `<div class="fix recheck ${d > 0 ? 'ok' : d < 0 ? 'bad' : ''}" role="status"><b>${d ? `${Math.abs(d)} point${Math.abs(d) === 1 ? '' : 's'} ${d > 0 ? 'higher' : 'lower'} than your last version` : 'Same score as your last version'}</b><div>${B.score} → ${W.score}</div>
+    ${list('No longer a problem', gone, 'gone', '<span class="yes">✓</span> ')}${list('Still there', still)}${list('New in this version', fresh)}${list("Can't tell without a button", unsure)}
+    ${B.picked && !v.pick ? '<p class="hint" style="margin:8px 0 0">You chose the button yourself last time. If Glance picked the wrong one here, choose it again above.</p>' : ''}
+    <button type="button" id="otherPage">This is a different page</button></div>`;
+}
+function fixBar(v) {
+  const L = v.why.issues, n = L.length, k = L.filter(i => isDone(v, i.id)).length; if (!n) return '';
+  const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Demo: original';
+  return `<div class="fixbar"><b>${k} of ${n} fixed</b><div class="meter" aria-hidden="true"><i style="width:${k / n * 100}%"></i></div>
+    <p class="hint">${k === n ? 'All ticked off. Add a new screenshot to see your new score.' : k ? 'Your score updates when you add a new screenshot.' : 'Tick each problem as you fix it on your page, then add a new screenshot to see your new score.'}</p>
+    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed version of the demo</button>` : `<label class="btn ${k ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
+}
+function showRecheck() { state.rechecked = false; openSecOf($('#why')); const c = $('.recheck') || $('#why'); c.scrollIntoView({ block: 'center' }); }
+$('#why').addEventListener('change', e => {
+  const id = e.target.dataset.tick, v = curV(); if (!id || !v) return;
+  v.done = (v.done || []).filter(x => x !== id); if (e.target.checked) v.done.push(id);
+  state.dirty = true; render(); renderWhy(); secSummaries(); save();
+  document.querySelector(`[data-tick="${id}"]`)?.focus({ preventScroll: true });
+});
+$('#why').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.btn')) { e.preventDefault(); e.target.click(); } });
+$('#recheckFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, true); });
+
 const grade = n => n >= 80 ? ['var(--good)', 'Looks ready. Only small things left.'] : n >= 55 ? ['var(--warn)', 'A few things are getting in the way.'] : ['var(--bad)', 'Several things are likely stopping people.'];
 const swapHtml = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
 function renderWhy() {
@@ -1747,15 +1793,18 @@ function renderWhy() {
       <p class="hint" style="margin-top:12px">Want the page check? Add a screenshot of a website or app.</p><button data-go="force" style="width:100%">It is a web page, check it anyway</button>`;
     return;
   }
-  const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length;
+  const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v);
   box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
+    ${b ? '' : recheckCard(v)}
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
     ${b ? '' : `<button class="gold" id="whyRival" style="width:100%${n ? '' : ';margin-top:10px'}">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
     ${b ? '' : '<button id="whyShare" style="width:100%;margin-top:10px">Share my score</button>'}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
-    ${W.issues.map((o, i) => `<div class="fix why ${o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${i + 1}</span>${o.title}</button>
-      <p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${o.swaps.map(swapHtml).join('')}</div>`).join('')}
+    ${b ? '' : fixBar(v)}
+    ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
+      <label class="tick"><input type="checkbox" data-tick="${o.id}" ${done ? 'checked' : ''} aria-label="Fixed: ${esc(o.title)}">Fixed</label></div>
+      ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}`}</div>`; }).join('')}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
 }
@@ -1766,6 +1815,8 @@ $('#why').addEventListener('click', e => {
     if (innerWidth <= 900 && go !== 'force') $('#stage').scrollIntoView({ block: 'start' });
     return;
   }
+  if (e.target.closest('#recheckDemo')) { recheck(() => demo(true)); return; }
+  if (e.target.closest('#otherPage')) { const v = curV(); v.prev = v.before = null; state.versions = [v]; state.cur = 0; state.undo = state.undo.filter(u => u[0] === '['); state.compare = false; update(); renderWhy(); return; }
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
@@ -1801,11 +1852,11 @@ function drawWhy(c, L, v) {
     if (mine && c === ctx && v === curV()) state.unpickAt = { x: x + tw - 26 * dpr, y, w: 26 * dpr, h: th };
   }
   W.issues.forEach((o, i) => {
-    const on = v.issue === i; if (v.issue >= 0 && !on) return;
-    const col = o.cost >= 12 ? '#d42c3c' : '#a86400'; c.strokeStyle = col; c.lineWidth = (on ? 3 : 2) * dpr;
+    const on = v.issue === i, done = isDone(v, o.id); if (v.issue >= 0 && !on) return;
+    const col = done ? '#0b7a4b' : o.cost >= 12 ? '#d42c3c' : '#a86400'; c.strokeStyle = col; c.lineWidth = (on ? 3 : 2) * dpr;
     o.boxes.forEach((b, k) => {
       const x = L.x + b.x * L.w - 3 * dpr, y = L.y + b.y * L.h - 3 * dpr, w = b.w * L.w + 6 * dpr, h = b.h * L.h + 6 * dpr;
-      c.fillStyle = col + '1c'; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); if (!k) pin.push([x, y, String(i + 1), col]);
+      if (!done) { c.fillStyle = col + '1c'; c.fillRect(x, y, w, h); } c.strokeRect(x, y, w, h); if (!k) pin.push([x, y, done ? '✓' : String(i + 1), col]);
     });
   });
   drawPins(c, L, pin);
@@ -1845,7 +1896,7 @@ function drawBetter() {
 }
 function whyText() {
   const v = curV(), W = v && v.why; if (!W || W.notPage) return '';
-  return [`Glance page check: ${W.score}/100 (goal: ${GOALS[state.goal].tab.toLowerCase()})`, '', ...W.issues.flatMap((o, i) => [`${i + 1}. ${o.title}`, `   ${o.why}`, `   Fix: ${o.fix.join(' ')}`]), ...(W.issues.length ? [] : ['No problems found.'])].join('\n').replace(/[“”]/g, '"');
+  return [`Glance page check: ${W.score}/100 (goal: ${GOALS[state.goal].tab.toLowerCase()})`, '', ...W.issues.flatMap((o, i) => [`${i + 1}. ${o.title}${isDone(v, o.id) ? ' (ticked as fixed)' : ''}`, `   ${o.why}`, `   Fix: ${o.fix.join(' ')}`]), ...(W.issues.length ? [] : ['No problems found.'])].join('\n').replace(/[“”]/g, '"');
 }
 
 /* ---------- side panel ---------- */
@@ -1917,7 +1968,7 @@ function renderResults() {
   fx.innerHTML = sorted.map(f => `<div class="fix ${f.cls}"><b>${f.title}</b>${f.tips.length ? `<ul>${f.tips.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}</div>`).join('');
 }
 function secSummaries() {
-  const W = curV()?.why; $('#sumWhy').textContent = W ? (W.notPage ? 'Not a web page' : `Score ${W.score}`) : '';
+  const W = curV()?.why; $('#sumWhy').textContent = W ? (W.notPage ? 'Not a web page' : `Score ${W.score}${curV().done?.length ? ` · ${W.issues.filter(i => isDone(curV(), i.id)).length} of ${W.issues.length} fixed` : ''}`) : '';
   const n = state.els.length, A = state.analysis;
   $('#sumMark').textContent = n ? `${n} element${n > 1 ? 's' : ''}` : '';
   $('#sumReads').textContent = A && A.score !== null ? `Score ${A.score}` : '';
@@ -1943,16 +1994,18 @@ function autoOpenVersions() {
 }
 const KEY = 'glance:v1'; let saveT = 0, savedImg = null, savedUrl = '';
 function save() {
-  clearTimeout(saveT);
-  saveT = setTimeout(() => {
-    if (!state.img) return;
-    try {
-      if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
-        savedImg = state.img; }
-      localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null }));
-    } catch (e) { /* storage full or unavailable: skip */ }
-  }, 500);
+  clearTimeout(saveT); saveT = setTimeout(saveNow, 500);
 }
+function saveNow() {
+  clearTimeout(saveT); saveT = 0; if (!state.img) return;
+  try {
+    if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
+      savedImg = state.img; }
+    localStorage.setItem(KEY, JSON.stringify({ img: savedUrl, els: state.els, name: state.versions[state.cur]?.name || 'Restored design', goal: state.goal, pick: curV()?.pick || null, ...ticks(curV()) }));
+  } catch (e) { /* storage full or unavailable: skip */ }
+}
+addEventListener('pagehide', () => { if (saveT) saveNow(); }); // don't lose a tick made just before leaving
+const ticks = v => ({ done: v?.done || [], before: v ? (v.prev ? snapshot(v.prev) : v.before) : null }); // the checklist part of a saved design
 function restore() {
   let data = null;
   try { data = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { data = null; }
@@ -1960,7 +2013,7 @@ function restore() {
   const img = new Image();
   img.onload = () => {
     if (GOALS[data.goal]) state.goal = data.goal;
-    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick }); state.dirty = true;
+    loadImage(img, Array.isArray(data.els) ? data.els : [], { name: data.name, pick: data.pick, done: data.done, before: data.before }); state.dirty = true;
     const r = $('#restored'); r.textContent = 'Restored your last session'; r.style.display = 'inline';
     setTimeout(() => { r.style.display = 'none'; }, 4000);
   };
@@ -2175,7 +2228,8 @@ function loadImage(img, preset, opts = {}) {
   if (!keep) { state.els = preset || []; state.nextId = state.els.length + 1; state.undo = []; }
   state.sel = -1; state.demoFixed = !!opts.demoFixed; state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom();
   state.fold = foldFor(img); state.phone = null;
-  state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}`, pick: opts.pick || null, issue: -1 });
+  const prev = state.versions[state.versions.length - 1] || null;
+  state.versions.push({ prev, done: Array.isArray(opts.done) ? opts.done : [], before: validBefore(opts.before), img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}`, pick: opts.pick || null, issue: -1 });
   state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = []; state.picking = false;
   state.dirty = false;
   update(); queueWhy(); if (state.edit) { enterEdit(); }
@@ -2203,12 +2257,14 @@ function renderVersions() {
   const fb = $('#fixDemo'); if (fb) fb.onclick = () => demo(true);
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
-function loadFile(file) {
+function recheck(load) { state.rechecked = true; if (state.edit) exitEdit(); setView('why'); load(); } // show the result once the new version is checked
+function loadFile(file, again) {
   if (!file || !file.type.startsWith('image/')) return;
   const url = URL.createObjectURL(file), img = new Image();
   // their own page after the demo is a new design, not the demo's next version
   if (curV()?.name.startsWith('Demo:')) { state.els = []; state.versions = []; state.cur = -1; }
-  img.onload = () => { loadImage(img, null, { keepHistory: $('#keepBoxes').checked && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
+  const load = () => { loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '').slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
+  img.onload = () => (again ? recheck(load) : load());
   img.src = url;
 }
 $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
@@ -2706,6 +2762,7 @@ const FREE_TOUR = [
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
+  ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then add a new screenshot to see your new score and which problems are gone.'],
   ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
@@ -3244,7 +3301,7 @@ async function saveDesign() {
   const img = state.img, v = state.views.original, id = savedIds.get(img);
   const t = document.createElement('canvas'); t.width = 156; t.height = Math.max(1, Math.round(156 * Math.min(1, v.height / v.width)));
   t.getContext('2d').drawImage(v, 0, 0, t.width, 156 * v.height / v.width);
-  const d = { name: state.versions[state.cur].name, score: state.analysis?.score ?? null, els: JSON.parse(JSON.stringify(state.els)), fold: state.fold,
+  const d = { name: state.versions[state.cur].name, score: state.analysis?.score ?? null, els: JSON.parse(JSON.stringify(state.els)), fold: state.fold, ...ticks(curV()),
     img: v.toDataURL('image/jpeg', 0.9), thumb: t.toDataURL('image/jpeg', 0.8) };
   try {
     const old = id && await db('readonly', s => s.get(id));
@@ -3267,7 +3324,7 @@ $('#savedList').addEventListener('click', async e => {
     }
     if (state.dirty && state.img && !b.dataset.ok) { askSave(() => { b.dataset.ok = '1'; b.click(); delete b.dataset.ok; }, 'continue'); return; }
     const d = await db('readonly', s => s.get(id)), img = new Image();
-    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
+    img.onload = () => { savedIds.set(img, id); loadImage(img, d.els, { name: d.name, done: d.done, before: d.before }); state.fold = d.fold; update(); queueWhy(); saveMsg(''); };
     img.src = d.img;
   } catch (err) { saveMsg("Couldn't reach your saved designs."); }
 });

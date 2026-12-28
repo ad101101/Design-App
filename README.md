@@ -23,7 +23,7 @@
 1. **Pick the goal**: sign up, buy, contact me or book.
 2. **See what's likely stopping people**: a page score from 0 to 100 and a list of problems, worst first, each with a clear fix.
 3. **See an improved page**: your page next to a copy with fixes drawn in, both scored by the same check.
-4. **Fix it and check again**: add the new screenshot and watch the score change.
+4. **Fix it and check again**: tick off each problem as you fix it, then add a new screenshot to see your new score.
 
 It's made for small business owners, freelancers and students who can't pay for a designer or user testing.
 
@@ -50,6 +50,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **← Back to my page** or **✕ Close**, or press **Esc**, to go back
 - **Not a web page?** If a picture has no text or buttons, like a drawing or a photo, Glance says so and points to the tools that work on any picture
 - **Wrong button? Choose it**: tap the right button or draw a box around it. To remove your box, tap its **✕**, **Remove my box** or the empty space around the picture, or press **Delete**. **Undo** works too
+- **Fix checklist**: tick **Fixed** next to each problem as you fix it on your page, then tap **Upload my new screenshot**. Glance shows your old and new score, which problems are gone, which are still there and which are new. If you ticked something off but Glance still sees it, it tells you. Your ticks are still there when you come back later
 - **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
 
 ### Go deeper: hierarchy check
@@ -112,7 +113,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Add to picture**: put text, buttons, boxes and circles right on top of your design. Drag them around, resize them, type the words, and pick colors (including colors taken from your own design). Each thing you add gets a box in your list, so the score updates as you go. **Save picture** downloads the clean design, without boxes or heatmap
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
-- **Remembers your work**: close the tab or reload, and your design and boxes come back
+- **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
 - **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
 - **Light and dark mode**: follows your phone or computer's setting
