@@ -2577,7 +2577,7 @@ function marked(src, why) {
 function rivalPics(R) { return [marked(state.views.original, curV().why), marked(R.pic, R.why)]; }
 const rivalTable = q => `<table class="vs"><tr><th>Check</th><th>You</th><th>Them</th></tr>${q.rows.map(([t, a, b]) => `<tr><td>${t}</td><td>${mark(a)}</td><td>${mark(b)}</td></tr>`).join('')}</table>`;
 const rivalLists = (q, box = 'fix') => `${q.learn.length ? `<h4>What they do better, and how to catch up</h4>${q.learn.map(i => `<div class="${box} ${i.cost >= 12 ? 'bad' : ''}"><b>${i.title}</b><div>${i.fix.join(' ')}</div></div>`).join('')}` : '<h4>They don\'t beat you on any of these checks</h4>'}
-  ${q.ahead.length ? `<h4>Where you're ahead</h4><ul>${q.ahead.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}`;
+  ${q.ahead.length ? `<h4>What they missed, and you got right</h4><ul>${q.ahead.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}`;
 function renderRival() {
   const R = curV() && state.rival; $('#rivalSave').hidden = !R; $('#rivalPick').textContent = R ? 'Use a different screenshot' : 'Add their screenshot';
   if (!R) { $('#rivalOut').innerHTML = ''; return; }
@@ -2607,16 +2607,41 @@ $('#rivalBtn').addEventListener('click', () => {
 });
 $('#rivalFile').addEventListener('change', e => { runRival(e.target.files[0]); e.target.value = ''; });
 dropOn($('#rivalDlg'), f => runRival(f[0]));
-$('#rivalSave').addEventListener('click', () => {
-  const R = state.rival, [a, b] = rivalPics(R), w = 800, gap = 30, top = 80, H = Math.max(...[a, b].map(c => c.height * w / c.width));
-  const c = document.createElement('canvas'); c.width = 2 * w + 3 * gap; c.height = Math.min(8000, Math.round(H + top + gap));
-  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high';
-  [[a, 'Your page', curV().why.score], [b, R.name, R.why.score]].forEach(([p, n, score], i) => {
-    const x = gap + i * (w + gap); g.font = '700 32px system-ui, sans-serif'; g.fillStyle = '#161a22'; g.fillText(`${n} · ${score}`, x, 52, w);
-    g.drawImage(p, x, top, w, p.height * w / p.width); g.strokeStyle = '#d9dde5'; g.strokeRect(x, top, w, p.height * w / p.width);
-  });
-  download(c, 'glance-comparison.png');
-});
+function rivalPicture(R) {
+  // both pages, then the same checklist and advice the window shows
+  const q = rivalSides(R), pics = rivalPics(R), w = 800, gap = 30, W = 2 * w + 3 * gap, F = 'system-ui, -apple-system, "Segoe UI", sans-serif', plain = t => t.replace(/<[^>]+>/g, '');
+  const pic = document.createElement('canvas'), draw = g => {
+    // runs twice: first to measure how tall it gets, then to draw
+    let y = gap; const put = (t, x, size, color, bold) => { g.font = `${bold ? 700 : 400} ${size}px ${F}`; g.fillStyle = color; g.fillText(t, x, y); };
+    const para = (t, x, max, size, color, bold) => {
+      g.font = `${bold ? 700 : 400} ${size}px ${F}`; let line = '';
+      for (const word of t.split(' ')) { const n = line ? line + ' ' + word : word; if (line && g.measureText(n).width > max) { put(line, x, size, color, bold); y += size * 1.4; line = word; } else line = n; }
+      put(line, x, size, color, bold); y += size * 1.4;
+    };
+    g.textBaseline = 'top'; g.imageSmoothingQuality = 'high';
+    para(verdictOf(q.mine.score, q.theirs.score), gap, W - 2 * gap, 38, '#161a22', true); y += 14;
+    const top = y; let end = y;
+    [[pics[0], 'Your page', q.mine.score], [pics[1], R.name, q.theirs.score]].forEach(([p, n, score], i) => {
+      const x = gap + i * (w + gap), h = Math.min(2400, p.height * w / p.width); y = top; g.font = `700 30px ${F}`; g.fillStyle = '#161a22'; g.fillText(`${n} · ${score}`, x, y, w); y += 46;
+      g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(p, x, y, w, p.height * w / p.width); g.restore(); g.strokeStyle = '#d9dde5'; g.lineWidth = 2; g.strokeRect(x, y, w, h); end = Math.max(end, y + h);
+    });
+    y = end + 44; const you = W - gap - 330, them = W - gap - 110;
+    const cells = (a, b) => [[a, you], [b, them]].forEach(([v, x]) => { g.textAlign = 'center'; put(v === null ? '–' : v === true ? '✓' : v === false ? '✕' : v, x, 28, v === true ? '#15803d' : v === false ? '#c81e2d' : '#161a22', true); g.textAlign = 'left'; });
+    put('Check', gap, 28, '#161a22', true); cells('You', 'Them'); y += 48;
+    for (const [t, a, b] of q.rows) { g.fillStyle = '#e3e6ec'; g.fillRect(gap, y - 6, W - 2 * gap, 2); y += 8; put(t, gap, 28, '#161a22'); cells(a, b); y += 44; }
+    y += 30; para(q.learn.length ? 'What they do better, and how to catch up' : "They don't beat you on any of these checks", gap, W - 2 * gap, 32, '#161a22', true); y += 10;
+    for (const o of q.learn) {
+      const y0 = y, body = () => { y = y0 + 18; para(plain(o.title), gap + 28, W - 2 * gap - 56, 28, '#161a22', true); para(plain(o.fix.join(' ')), gap + 28, W - 2 * gap - 56, 26, '#4b5563'); y += 10; };
+      body(); g.fillStyle = '#f3f4f7'; g.fillRect(gap, y0, W - 2 * gap, y - y0); g.fillStyle = o.cost >= 12 ? '#c81e2d' : '#b45309'; g.fillRect(gap, y0, 6, y - y0); body(); y += 14;
+    }
+    if (q.ahead.length) { y += 20; para('What they missed, and you got right', gap, W - 2 * gap, 32, '#161a22', true); y += 6; for (const t of q.ahead) para('✓ ' + t, gap, W - 2 * gap, 28, '#15803d'); }
+    y += 20; para(`Checked with Glance for the goal “${GOALS[state.goal].tab}”. This compares the two pictures only.`, gap, W - 2 * gap, 22, '#6b7280');
+    return Math.ceil(y + gap - 10);
+  };
+  pic.width = W; pic.height = 10; const H = draw(pic.getContext('2d')); pic.height = H;
+  const g = pic.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); draw(g); return pic;
+}
+$('#rivalSave').addEventListener('click', () => download(rivalPicture(state.rival), 'glance-comparison.png'));
 
 /* check many pages */
 let pages = [], manyRun = 0;
