@@ -39,6 +39,15 @@
   main { display: grid; grid-template-columns: 1fr 430px; flex: 1; min-height: 0; }
   #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--line); align-items: center; }
+  .editbar { background: color-mix(in srgb, var(--accent, #7c5cff) 7%, transparent); }
+  .editbar[hidden] { display: none; }
+  .editbar input[type=text] { width: 190px; padding: 7px 9px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: inherit; font: inherit; }
+  .editbar .clr { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; }
+  .editbar input[type=color] { width: 30px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+  .editbar input:disabled, .editbar button:disabled { opacity: .45; cursor: default; }
+  .editbar .sw { display: inline-flex; gap: 3px; }
+  .editbar .sw button { width: 22px; height: 22px; min-width: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(128,128,128,.5); }
+  #editBtn.on { outline: 2px solid var(--accent, #7c5cff); }
   .toolbar .sep { width: 1px; height: 22px; background: var(--line); margin: 0 4px; }
   button, .btn { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
     padding: 10px 16px; min-height: 46px; font: inherit; font-size: 16px; line-height: 1.5; cursor: pointer; }
@@ -205,6 +214,7 @@
       <input type="file" id="file" accept="image/*">
       <button id="demoBtn">Load demo</button>
       <button id="autoBtn" title="Find the main elements for you">Auto-find elements</button>
+      <button id="editBtn" title="Add text, buttons and shapes on top of your design">✏️ Add to picture</button>
       <span class="sep"></span>
       <button id="undoBtn" title="Undo (Ctrl/⌘+Z)">Undo</button>
       <button id="compareBtn" title="Show this version next to the previous one" disabled>Compare versions</button>
@@ -237,6 +247,25 @@
         <button id="zoomLbl" title="Fit to screen">100%</button>
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
       </div>
+    </div>
+    <div class="toolbar editbar" id="editBar" hidden>
+      <div class="seg" role="group" aria-label="Add">
+        <button data-add="text" title="Add a line of text">+ Text</button>
+        <button data-add="button" title="Add a button">+ Button</button>
+        <button data-add="rect" title="Add a rectangle">+ Box</button>
+        <button data-add="ellipse" title="Add a circle">+ Circle</button>
+      </div>
+      <span class="sep"></span>
+      <input id="edText" type="text" maxlength="80" placeholder="Pick text or a button to type" aria-label="Text" disabled>
+      <button id="edBold" title="Bold" aria-label="Bold" disabled><b>B</b></button>
+      <label class="clr" title="Fill color">Fill <input type="color" id="edFill" disabled></label>
+      <label class="clr" title="Text color">Text <input type="color" id="edInk" disabled></label>
+      <span id="edSw" class="sw" aria-label="Colors from your design"></span>
+      <button id="edUp" title="Bring to front" disabled>Front</button>
+      <button id="edDel" title="Delete (Delete key)" disabled>Delete</button>
+      <span class="sep"></span>
+      <button id="edSave" class="primary" title="Download your design with the things you added, without boxes or heatmap">Save picture</button>
+      <button id="edDone">Done</button>
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
@@ -349,6 +378,7 @@
       <li>Drag boxes around the parts that matter, or tap <b>Auto-find elements</b>.</li>
       <li>Put the list in the order you <i>want</i> people to notice things.</li>
       <li>Read the match score and the fixes. Change your design, load the new screenshot, and check <b>Versions</b>.</li>
+      <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to put text, buttons, boxes and circles on top, drag and recolor them, watch the score change, then <b>Save picture</b>.</li>
     </ol>
     <h3>Keyboard shortcuts</h3>
     <table>
@@ -997,6 +1027,7 @@ function drawDesign(views, L) {
     drawLayoutMap(ctx, L); return;
   } else ctx.drawImage(views[state.view], L.x, L.y, L.w, L.h);
   drawOverlay(ctx, L);
+  if (state.edit && views === state.views) drawEditUI(L);
 }
 function caption(text, x, w, dpr, color) {
   ctx.font = `700 ${14 * dpr}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1146,7 +1177,7 @@ function restore() {
   img.src = data.img;
 }
 function snap() { state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
-function undo() { if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
+function undo() { if (state.edit && state.lundo.length) { const v = curV(); v.layers = JSON.parse(state.lundo.pop()); state.lsel = -1; syncLayerEls(); refreshLayers(true); edBar(); return; } if (!state.undo.length) return; state.els = JSON.parse(state.undo.pop()); state.sel = -1; update(); }
 $('#undoBtn').addEventListener('click', undo);
 $('#compareBtn').addEventListener('click', () => { state.compare = !state.compare; render(); });
 
@@ -1178,7 +1209,7 @@ $('#elList').addEventListener('focusin', e => { if (e.target.tagName === 'INPUT'
 $('#elList').addEventListener('input', e => {
   if (e.target.tagName !== 'INPUT') return;
   if (state.renamePending) { snap(); state.renamePending = false; $('#undoBtn').disabled = false; }
-  state.els[+e.target.dataset.i].label = e.target.value; analyze(); render(); renderResults();
+  { const el = state.els[+e.target.dataset.i]; el.label = e.target.value; el.renamed = true; } analyze(); render(); renderResults();
 });
 $('#elList').addEventListener('click', e => {
   const b = e.target.closest('button'), row = e.target.closest('.el');
@@ -1235,6 +1266,7 @@ canvas.addEventListener('pointerdown', ev => {
   if (!state.img) return;
   canvas.setPointerCapture(ev.pointerId);
   if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
+  if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
   const p = toNorm(ev), hnd = handleAt(p, ev), i = hit(p);
   if (!hnd && nearFold(p, ev)) { state.drag = { mode: 'fold' }; return; }
   if (hnd) {
@@ -1252,6 +1284,7 @@ canvas.addEventListener('pointermove', ev => {
   if (!state.img) return;
   const p = toNorm(ev), d = state.drag;
   if (d && d.mode === 'pan') { state.pan = { x: d.pan.x + ev.clientX - d.sx, y: d.pan.y + ev.clientY - d.sy }; render(); return; }
+  if (state.edit && (!d || d.mode[0] === 'l')) { editMove(p, ev); return; }
   if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); return; }
   if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
@@ -1268,6 +1301,7 @@ canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
   if (d.mode === 'pan') return;
+  if (d.mode[0] === 'l') { if (d.moved) refreshLayers(true); return; }
   if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
     const w = Math.abs(d.x1 - d.x0), h = Math.abs(d.y1 - d.y0);
@@ -1288,7 +1322,7 @@ $('#helpBtn').addEventListener('click', () => showHelp(true));
 $('#helpClose').addEventListener('click', () => showHelp(false));
 help.addEventListener('click', e => { if (e.target === help) showHelp(false); });
 document.addEventListener('keydown', ev => {
-  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
+  if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.edit && state.lsel >= 0) { state.lsel = -1; edBar(); render(); } else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
   if (ev.target.tagName === 'INPUT' || ev.ctrlKey || ev.metaKey || ev.altKey) { /* fall through to shortcuts below */ }
   else if (ev.key === '?') { showHelp(true); return; }
   else if (ev.key === '+' || ev.key === '=') { setZoom((state.zoom || 1) * 1.5); return; }
@@ -1299,6 +1333,7 @@ document.addEventListener('keydown', ev => {
   }
   if (ev.target.tagName === 'INPUT') return;
   if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { ev.preventDefault(); undo(); return; }
+  if (state.edit && (ev.key === 'Delete' || ev.key === 'Backspace') && state.lsel >= 0) { delLayer(); return; }
   if ((ev.key === 'Delete' || ev.key === 'Backspace') && state.sel >= 0) { snap(); state.els.splice(state.sel, 1); state.sel = -1; update(); }
 });
 
@@ -1317,15 +1352,15 @@ function loadImage(img, preset, opts = {}) {
   state.sel = -1; state.demoFixed = !!opts.demoFixed; state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom();
   state.fold = foldFor(img); state.phone = null;
   state.versions.push({ img, els: null, score: null, analysis: null, views: state.views, gaze: state.gaze, sal: state.sal, lum: state.lum, name: opts.name || `Version ${state.versions.length + 1}` });
-  state.cur = state.versions.length - 1;
-  update();
+  state.cur = state.versions.length - 1; state.lsel = -1; state.lundo = [];
+  update(); if (state.edit) { enterEdit(); }
 }
 function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return;
   state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
   state.fold = foldFor(v.img); state.cur = k; state.img = v.img; state.views = v.views; state.sal = v.sal; state.lum = v.lum; state.gaze = v.gaze;
   if (v.els) state.els = JSON.parse(JSON.stringify(v.els));
-  state.sel = -1; update();
+  state.sel = -1; state.lsel = -1; state.lundo = []; update(); edBar();
 }
 function renderVersions() {
   const box = $('#versions'), V = state.versions;
@@ -1469,6 +1504,190 @@ function viewCanvas(view, overlay = true) {
   if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (overlay) drawOverlay(g, L, { export: true });
   return c;
 }
+
+/* ---------- add to picture: text, buttons and shapes over the design ---------- */
+state.edit = false; state.lsel = -1; state.lundo = []; let layerId = 1;
+const curV = () => state.versions[state.cur];
+const LAYER_NAMES = { text: 'Text', button: 'Button', rect: 'Box', ellipse: 'Circle' };
+function layerFont(l, H) {
+  const fs = l.h * H * (l.type === 'text' ? 0.74 : 0.42);
+  return { fs, font: `${l.bold ? 700 : 500} ${fs}px system-ui, -apple-system, "Segoe UI", sans-serif` };
+}
+const measCtx = document.createElement('canvas').getContext('2d');
+function fitText(l) {
+  // text and buttons grow sideways to fit what is typed
+  if (l.type !== 'text' && l.type !== 'button') return;
+  const base = curV().base, W = base.width, H = base.height, { fs, font } = layerFont(l, H);
+  measCtx.font = font; const tw = measCtx.measureText(l.text || ' ').width;
+  const w = (tw + fs * (l.type === 'button' ? 2.2 : 0.3)) / W;
+  l.w = Math.min(1, Math.max(l.type === 'button' ? w : 0.02, w)); if (l.x + l.w > 1) l.x = Math.max(0, 1 - l.w);
+}
+function drawLayer(g, l, W, H) {
+  const x = l.x * W, y = l.y * H, w = l.w * W, h = l.h * H;
+  g.save();
+  if (l.type === 'rect') { g.fillStyle = l.fill; g.fillRect(x, y, w, h); }
+  else if (l.type === 'ellipse') { g.fillStyle = l.fill; g.beginPath(); g.ellipse(x + w / 2, y + h / 2, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill(); }
+  else if (l.type === 'button') {
+    const r = Math.min(h / 2, h * 0.32); g.fillStyle = l.fill; g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill();
+  }
+  if (l.type === 'text' || l.type === 'button') {
+    const { font } = layerFont(l, H); g.font = font; g.fillStyle = l.ink; g.textBaseline = 'middle';
+    g.textAlign = l.type === 'button' ? 'center' : 'left';
+    g.fillText(l.text, l.type === 'button' ? x + w / 2 : x + h * 0.08, y + h * 0.53);
+  }
+  g.restore();
+}
+function composeLayers(v) {
+  const c = document.createElement('canvas'); c.width = v.base.width; c.height = v.base.height;
+  const g = c.getContext('2d'); g.drawImage(v.base, 0, 0);
+  for (const l of v.layers) drawLayer(g, l, c.width, c.height);
+  return c;
+}
+function syncLayerEls() {
+  // each added thing has a box in the list, so it gets a rank and a score
+  const v = curV(), ids = new Set(v.layers.map(l => l.id));
+  state.els = state.els.filter(e => !e.layer || ids.has(e.layer));
+  for (const l of v.layers) {
+    let e = state.els.find(e => e.layer === l.id);
+    if (!e) { e = { label: '', layer: l.id }; state.els.push(e); }
+    Object.assign(e, { x: l.x, y: l.y, w: l.w, h: l.h });
+    if (!e.renamed) e.label = (l.text || LAYER_NAMES[l.type]).slice(0, 28);
+  }
+}
+let liveT = 0, fullT = null;
+function refreshLayers(full) {
+  const v = curV(); if (!v || !v.base) return;
+  const comp = composeLayers(v);
+  syncLayerEls();
+  if (!full) {
+    // fast path while dragging: new picture right away, attention model a few times a second
+    state.views = Object.assign({}, state.views, { original: comp });
+    const now = performance.now();
+    if (now - liveT > 140) { liveT = now; state.sal = computeSaliency(comp); state.lum = buildLum(comp); analyze(); renderResults(); renderList(); }
+    render(); clearTimeout(fullT); fullT = setTimeout(() => refreshLayers(true), 400); return;
+  }
+  clearTimeout(fullT);
+  state.img = comp; state.views = buildViews(comp); state.sal = computeSaliency(comp); state.lum = buildLum(comp);
+  state.views.heat = heatCanvas(state.sal); state.gaze = gazePath(state.sal);
+  Object.assign(v, { img: comp, views: state.views, sal: state.sal, lum: state.lum, gaze: state.gaze });
+  update();
+}
+function snapLayers() { state.lundo.push(JSON.stringify(curV().layers)); if (state.lundo.length > 60) state.lundo.shift(); }
+function designPalette(c) {
+  const t = document.createElement('canvas'); t.width = 48; t.height = Math.max(8, Math.round(48 * c.height / c.width));
+  const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height);
+  const d = g.getImageData(0, 0, t.width, t.height).data, bins = new Map();
+  for (let i = 0; i < d.length; i += 4) {
+    const k = (d[i] >> 5) << 6 | (d[i + 1] >> 5) << 3 | (d[i + 2] >> 5);
+    const b = bins.get(k) || { n: 0, r: 0, g: 0, b: 0 }; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; bins.set(k, b);
+  }
+  const hex = b => '#' + [b.r, b.g, b.b].map(v => Math.round(v / b.n).toString(16).padStart(2, '0')).join('');
+  return [...bins.values()].sort((a, b) => b.n - a.n).slice(0, 5).map(hex);
+}
+const VIVID = ['#ff5a36', '#2f6bff', '#12b76a', '#ffc83d', '#7c5cff', '#111111', '#ffffff'];
+function enterEdit() {
+  if (!state.img) return;
+  const v = curV();
+  if (!v.base) { v.base = state.views.original; v.layers = []; state.els.forEach(e => { delete e.layer; }); }
+  state.edit = true; $('#editBar').hidden = false; $('#editBtn').classList.add('on');
+  if (state.view !== 'original' && state.view !== 'heat') setView('original');
+  const cols = [...new Set([...designPalette(v.base), ...VIVID])];
+  $('#edSw').innerHTML = cols.map(c => `<button data-c="${c}" style="background:${c}" title="${c}" aria-label="Color ${c}"></button>`).join('');
+  edBar(); render();
+}
+function exitEdit() { state.edit = false; state.lsel = -1; $('#editBar').hidden = true; $('#editBtn').classList.remove('on'); render(); }
+function selLayer() { const v = curV(); return v && v.layers ? v.layers[state.lsel] : null; }
+function edBar() {
+  const l = state.edit ? selLayer() : null, hasText = l && (l.type === 'text' || l.type === 'button'), hasFill = l && l.type !== 'text';
+  const t = $('#edText'); t.disabled = !hasText; t.value = hasText ? l.text : '';
+  t.placeholder = l ? (hasText ? 'Type your text' : 'Shapes have no text') : 'Add or pick something to edit it';
+  $('#edBold').disabled = !hasText; $('#edBold').classList.toggle('on', !!(l && l.bold));
+  $('#edFill').disabled = !hasFill; if (hasFill) $('#edFill').value = l.fill;
+  $('#edInk').disabled = !hasText; if (hasText) $('#edInk').value = l.ink;
+  $('#edDel').disabled = $('#edUp').disabled = !l;
+}
+function addLayer(type) {
+  if (!state.img) return; if (!state.edit) enterEdit();
+  const v = curV(), ar = v.base.width / v.base.height; snapLayers();
+  const n = v.layers.length, off = (n % 5) * 0.03;
+  const l = { id: layerId++, type, x: 0.38 + off, y: 0.4 + off, w: 0.2, h: 0.08, fill: '#ff5a36', ink: '#ffffff', text: '', bold: false };
+  if (type === 'text') Object.assign(l, { h: 0.06, text: 'Your text here', ink: '#1b1b1f', bold: true });
+  if (type === 'button') Object.assign(l, { h: Math.min(0.09, 0.07 * ar), text: 'Get started', bold: true });
+  if (type === 'rect') Object.assign(l, { w: 0.24, h: 0.24 * ar * 0.6, fill: '#2f6bff' });
+  if (type === 'ellipse') Object.assign(l, { w: 0.12, h: 0.12 * ar, fill: '#ffc83d' });
+  if (l.y + l.h > 1) l.y = Math.max(0, 1 - l.h);
+  fitText(l); v.layers.push(l); state.lsel = v.layers.length - 1;
+  refreshLayers(true); edBar();
+  if (l.text) { const t = $('#edText'); t.focus(); t.select(); }
+}
+function delLayer() {
+  const v = curV(); if (state.lsel < 0) return; snapLayers();
+  v.layers.splice(state.lsel, 1); state.lsel = -1; refreshLayers(true); edBar();
+}
+function hitLayer(p) {
+  const ls = curV()?.layers || [];
+  for (let i = ls.length - 1; i >= 0; i--) { const l = ls[i]; if (p.x >= l.x && p.x <= l.x + l.w && p.y >= l.y && p.y <= l.y + l.h) return i; }
+  return -1;
+}
+function layerHandle(p, ev) {
+  const l = selLayer(), L = state.layout; if (!l || !L) return false;
+  const tol = (ev && ev.pointerType === 'touch' ? 22 : 11) * L.dpr;
+  return Math.abs(p.x - (l.x + l.w)) * L.w <= tol && Math.abs(p.y - (l.y + l.h)) * L.h <= tol;
+}
+function editDown(p, ev) {
+  if (layerHandle(p, ev)) { snapLayers(); const l = selLayer(); state.drag = { mode: 'lresize', ar: l.w / l.h }; return; }
+  const i = hitLayer(p);
+  if (i < 0) { state.lsel = -1; state.drag = null; edBar(); render(); return; }
+  snapLayers(); state.lsel = i; const l = selLayer();
+  state.drag = { mode: 'lmove', dx: p.x - l.x, dy: p.y - l.y }; edBar(); render();
+}
+function editMove(p, ev) {
+  const d = state.drag, l = selLayer();
+  if (!d) { canvas.style.cursor = layerHandle(p, ev) ? 'nwse-resize' : hitLayer(p) >= 0 ? 'move' : 'default'; return; }
+  if (!l) return;
+  if (d.mode === 'lmove') { l.x = Math.max(0, Math.min(1 - l.w, p.x - d.dx)); l.y = Math.max(0, Math.min(1 - l.h, p.y - d.dy)); }
+  else {
+    l.h = Math.max(0.015, Math.min(1 - l.y, p.y - l.y));
+    if (l.type === 'text' || l.type === 'button') fitText(l);
+    else if (ev.shiftKey) l.w = Math.min(1 - l.x, l.h * d.ar);
+    else l.w = Math.max(0.01, Math.min(1 - l.x, p.x - l.x));
+    if (l.type === 'button') l.w = Math.max(l.w, Math.min(1 - l.x, p.x - l.x));
+  }
+  d.moved = true; refreshLayers(false);
+}
+function drawEditUI(L) {
+  const ls = curV()?.layers || [], dpr = L.dpr;
+  ctx.save();
+  ls.forEach((l, i) => {
+    const x = L.x + l.x * L.w, y = L.y + l.y * L.h, w = l.w * L.w, h = l.h * L.h;
+    const on = i === state.lsel;
+    ctx.setLineDash(on ? [] : [4 * dpr, 4 * dpr]); ctx.lineWidth = (on ? 2 : 1) * dpr;
+    ctx.strokeStyle = on ? '#7c5cff' : 'rgba(124,92,255,.6)'; ctx.strokeRect(x - 2 * dpr, y - 2 * dpr, w + 4 * dpr, h + 4 * dpr);
+    if (on) { const s = 9 * dpr; ctx.setLineDash([]); ctx.fillStyle = '#fff'; ctx.fillRect(x + w - s / 2, y + h - s / 2, s, s); ctx.strokeRect(x + w - s / 2, y + h - s / 2, s, s); }
+  });
+  ctx.restore();
+}
+function editLayer(fn, full) { const l = selLayer(); if (!l) return; fn(l); fitText(l); refreshLayers(!!full); }
+$('#editBtn').addEventListener('click', () => state.edit ? exitEdit() : enterEdit());
+$('#edDone').addEventListener('click', exitEdit);
+document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => addLayer(b.dataset.add)));
+let typeSnap = false;
+$('#edText').addEventListener('focus', () => { typeSnap = false; });
+$('#edText').addEventListener('input', e => { if (!typeSnap) { snapLayers(); typeSnap = true; } editLayer(l => { l.text = e.target.value; }); });
+$('#edText').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); });
+$('#edBold').addEventListener('click', () => { snapLayers(); editLayer(l => { l.bold = !l.bold; }, true); edBar(); });
+$('#edFill').addEventListener('input', e => editLayer(l => { l.fill = e.target.value; }));
+$('#edInk').addEventListener('input', e => editLayer(l => { l.ink = e.target.value; }));
+$('#edFill').addEventListener('change', () => refreshLayers(true));
+$('#edInk').addEventListener('change', () => refreshLayers(true));
+$('#edSw').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'), l = selLayer(); if (!b || !l) return;
+  snapLayers(); editLayer(x => { if (x.type === 'text') x.ink = b.dataset.c; else x.fill = b.dataset.c; }, true); edBar();
+});
+$('#edDel').addEventListener('click', delLayer);
+$('#edUp').addEventListener('click', () => { const v = curV(), l = selLayer(); if (!l) return; snapLayers(); v.layers.splice(state.lsel, 1); v.layers.push(l); state.lsel = v.layers.length - 1; refreshLayers(true); });
+$('#edSave').addEventListener('click', () => { if (state.img) download(state.views.original, 'glance-design.png'); });
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
 $('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
 
@@ -1559,6 +1778,7 @@ const FREE_TOUR = [
   ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
   ['#autoBtn', 'Auto-find elements', 'Glance draws boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
+  ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, buttons, boxes and circles, drag them around, pick colors, and watch the score change. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
   ['#score', 'Your score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
