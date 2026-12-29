@@ -83,7 +83,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - Chrome, Edge and Safari can save MP4. A browser that can't saves a WebM file instead
 
 ### Go deeper: hierarchy check
-- **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. It also guesses what each one is (Headline, Button, Image, Text, Logo, Nav link or Badge) and names it for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
+- **Auto-find elements**: tap **Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. It also guesses what each one is (Headline, Button, Image, Text, Logo, Nav link or Badge) and names it for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
 - **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
 - **Set your order**: the list order is the order you want people to notice things. Drag a row by its **⠿** handle to move it, or use the **↑** and **↓** buttons
 - **Match score**: a score from 0 to 100, colored green (reads the way you meant), yellow (close) or red (very different)
@@ -164,7 +164,10 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
 - **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
-- **Light and dark mode**: follows your phone or computer's setting
+- **Light and dark mode**: follows your phone or computer's setting, or switch it with the button at the top
+- **Find a tool**: press **Ctrl+K** (**⌘+K** on Mac) and type what you want, like *heatmap*, *crop* or *contrast*
+- **Neutral colors**: Glance itself is black, white and gray, so it doesn't change how your design's colors look
+- **Live example**: the first screen shows a sample page through a lens you can move, with the heatmap, squint, grayscale or color blind view inside it
 
 ## Glance Pro
 
@@ -184,7 +187,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 
 Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn Pro on.
 
-**To turn it on:** tap **⭐ Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
+**To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
 
 ## How to use it
 
@@ -194,7 +197,7 @@ Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn
 4. Read **What's stopping people** and start with number 1.
 5. Tap **Show me an improved page** to see what the fixes could look like.
 6. Change your page, check it again, and watch the score in **Versions**.
-7. To go deeper, tap **✨ Auto-find elements** or box the important parts yourself, put them in the order you want people to notice them, and read the **match score**.
+7. To go deeper, tap **Auto-find elements** or box the important parts yourself, put them in the order you want people to notice them, and read the **match score**.
 8. Tap **Copy report** to share the results.
 
 > **Tip:** Box between 3 and 6 elements. Fewer than 2 can't be compared, and too many makes the order hard to read.
