@@ -24,7 +24,7 @@
   <div class="short"><b>In short:</b> Glance doesn't set any cookies, and has no advertising or tracking cookies. It saves your work and settings in your browser's own storage so they are there when you come back.</div>
 
   <h2>What Glance saves in your browser</h2>
-  <p>These work a bit like cookies, but they aren't sent along with every visit. All of them stay on your device, except your license key, which is sent to check that Pro is valid, and what Fix it with AI needs if you use it: pictures of your page, or small pictures and the sound of your video. Videos you check aren't saved, so they are gone when you close or reload Glance.</p>
+  <p>These work a bit like cookies, but they aren't sent along with every visit. All of them stay on your device, except your license key, which is sent to check that Pro is valid, and what Fix it with AI needs if you use it: pictures of your page, or small pictures and the sound of your video. Videos you upload aren't saved, so they are gone when you close or reload Glance. Recordings you make in Glance are saved.</p>
   <div class="scroll"><table>
     <thead><tr><th>Name</th><th>What it is for</th><th>When it is saved</th></tr></thead>
     <tbody>
@@ -37,6 +37,7 @@
       <tr><td><code>glance:sections</code><br><code>glance:panel</code><br>local storage</td><td>How you set up the side panel, such as its size and which sections are open</td><td>When you change the side panel</td></tr>
       <tr><td><code>glance:nocount</code><br>local storage</td><td>That this browser is left out of the visit statistics. I use it for my own test visits</td><td>Only when Glance is opened with a special link</td></tr>
       <tr><td><code>glance</code><br>IndexedDB</td><td>The designs you save with Save this design, what you added to them (including your own pictures), with the problems you ticked off and the result of the version before</td><td>When you tap Save this design</td></tr>
+      <tr><td><code>glance-recordings</code><br>IndexedDB</td><td>The videos and voice recordings you make with Record yourself, a small picture of each, and what you changed in them (including your own pictures and the words the AI wrote), so you can go on editing later</td><td>When you finish a recording or change it</td></tr>
     </tbody>
   </table></div>
   <p style="margin-top:12px">They have no expiry date. They stay until you delete them or your browser clears them.</p>
@@ -49,8 +50,9 @@
 
   <h2>How to delete what is saved</h2>
   <ul>
-    <li><b>Everything:</b> open your browser's settings, find the stored site data or cookies for <code>glance-design.pages.dev</code>, and delete it. This also removes your saved designs and turns Pro off in that browser. Keep your license key so you can turn Pro on again.</li>
+    <li><b>Everything:</b> open your browser's settings, find the stored site data or cookies for <code>glance-design.pages.dev</code>, and delete it. This also removes your saved designs and recordings, and turns Pro off in that browser. Keep your license key so you can turn Pro on again.</li>
     <li><b>A saved design:</b> tap <b>✕</b> next to it in Glance.</li>
+    <li><b>A recording:</b> tap <b>File</b>, then <b>Record yourself</b>, then <b>✕</b> next to it.</li>
     <li><b>Your license key:</b> tap <b>⭐ Pro</b>, then <b>Remove from this browser</b>.</li>
   </ul>
   <p>You can also block storage in your browser's settings. Glance still works, but it won't remember your work, and you will need to paste your Pro key each time.</p>
