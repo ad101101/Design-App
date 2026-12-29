@@ -113,7 +113,8 @@
   #blankOut { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; } #blankOut button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; font-size: 14px; } #blankOut i { align-self: center; margin: auto; border: 2px solid var(--intent); border-radius: 4px; } #blankOut button { grid-template-rows: 50px auto auto; } #blankOut span { font-size: 12px; color: var(--muted); }
   #edType { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: #7c5cff; resize: none; overflow: hidden; transform-origin: center; }
   #edType::selection { background: rgba(124,92,255,.35); color: transparent; }
-  .viewbar .sep { flex: 1; } .viewbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .viewbar .seg { flex: none; } .viewbar button { white-space: nowrap; }
+  #zoomSeg { position: absolute; right: 14px; bottom: 14px; z-index: 2; background: var(--panel); box-shadow: var(--shadow); } #stage:not(.has-img) #zoomSeg { display: none; }
+  .viewbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .viewbar .seg { flex: none; } .viewbar button { white-space: nowrap; }
   button, .btn { background: var(--panel2); color: var(--text); border: 1px solid transparent; border-radius: 8px;
     padding: 7px 16px; min-height: 42px; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.5; cursor: pointer; transition: background .12s, border-color .12s; }
   .btn { padding-block: 9px; }
@@ -310,6 +311,10 @@
   .vids .score { margin-top: 14px; display: flex; align-items: center; gap: 12px; } .vids .num { font-size: 60px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
   .vfix { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; } .vfix input { display: inline-block; flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--intent); }
   .vcaps { max-height: 240px; overflow-y: auto; margin-bottom: 10px; } .vcaps label { display: flex; align-items: center; gap: 8px; } .vcaps span { flex: none; width: 36px; font-size: 13px; color: var(--muted); }
+  #realScenes { display: grid; gap: 4px; margin-bottom: 14px; } #realScenes button { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; text-align: left; padding: 8px 12px; } #realScenes button span { font-size: 13px; font-weight: 400; opacity: .78; } #realScenes button b { grid-row: 1 / 3; grid-column: 2; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .lost { padding: 10px 0; border-top: 1px solid var(--line); } .lost canvas { display: block; max-width: 100%; border-radius: 6px; margin-bottom: 6px; } .lost p { margin: 0; }
+  #firstPick { display: flex; flex-wrap: wrap; margin: 12px 0; } #firstMsg { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0; min-height: 1.5em; } #firstOut { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+  #firstOut .card { background: none; border: none; padding: 0; } #firstOut canvas { height: auto; box-shadow: 0 0 0 1px var(--line); } #firstOut ul { margin: 0; padding-left: 18px; } #firstOut li { margin: 2px 0; } #firstOut .big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; } #firstOut .big small { font-size: 14px; font-weight: 400; color: var(--muted); }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
   .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; min-width: 0; }
   .card.best { border: 2px solid var(--good); }
@@ -358,7 +363,7 @@
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
     body > header { flex-wrap: wrap; padding: 8px 12px; } body > header #toolbar { order: 1; flex: 1 0 100%; } #findBtn { margin-left: auto; min-width: 48px; width: 48px; padding: 0; justify-content: center; } #findBtn span, #findBtn kbd { display: none; } .icon { width: 48px; }
-    .viewbar .sep { flex: none; width: 4px; } .seg > button, .seg > select, .toolbar .seg > button { min-height: 44px; }
+    .seg > button, .seg > select, .toolbar .seg > button { min-height: 44px; }
     aside { border-left: none; border-top: 1px solid var(--line); }
     #asideGrip { display: none; }
     button, .btn { min-height: 48px; } .btn { padding-block: 12px; } .tick { min-height: 48px; padding: 2px 8px; }
@@ -397,6 +402,8 @@
     </div>
     <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check</button>
       <div class="mlist" role="menu" aria-label="Check">
+        <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
+        <button id="realBtn" role="menuitem" title="Your design in sunlight, across the room and without glasses, and the words people can't read there">Real life test</button>
         <button id="glanceBtn" role="menuitem">1-second test</button>
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
       </div>
@@ -448,6 +455,7 @@
         <button data-view="heat">Heatmap</button>
         <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
         <button data-view="thumb" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
+        <button data-view="real" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
         <button data-view="squint">Squint</button>
         <button data-view="gray">Grayscale</button>
         <select id="cvd" aria-label="Color blindness view" title="See it the way people with color blindness do">
@@ -456,12 +464,6 @@
           <option value="deutan">Deuteranopia (green-blind)</option>
           <option value="tritan">Tritanopia (blue-blind)</option>
         </select>
-      </div>
-      <span class="sep"></span>
-      <div class="seg" role="group" aria-label="Zoom">
-        <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
-        <button id="zoomLbl" title="Fit to screen">100%</button>
-        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
       </div>
     </div>
     <div class="toolbar editbar" id="editBar" role="group" aria-label="Tools for what you picked" hidden></div>
@@ -473,6 +475,11 @@
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
+      <div class="seg" id="zoomSeg" role="group" aria-label="Zoom">
+        <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
+        <button id="zoomLbl" title="Fit to screen">100%</button>
+        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+      </div>
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
@@ -486,7 +493,7 @@
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
-          <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="gray">Grayscale</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
+          <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
       </div>
@@ -501,6 +508,12 @@
       <p class="hint">Most people hold their phone in one hand and tap with their thumb. <b style="color:#12b76a">Green</b> is easy to reach, <b style="color:#d99a00">yellow</b> takes a stretch, <b style="color:#ff4d5e">red</b> needs a second hand or a change of grip.</p>
       <div class="seg" role="group" aria-label="Which hand" style="display:flex;margin-bottom:10px"><button data-hand="right" style="flex:1">Right thumb</button><button data-hand="left" style="flex:1">Left thumb</button><button data-hand="both" style="flex:1">Either</button></div>
       <div id="thumbTips"></div>
+    </div>
+    <div id="realPanel" hidden>
+      <h3>Real life</h3>
+      <p class="hint">People don't look at your design the way you do. Pick a place to see it there, and which words get lost.</p>
+      <div id="realScenes" role="group" aria-label="Where people see it"></div>
+      <div id="realTips"></div>
     </div>
     <div id="layoutPanel" hidden>
       <h3>Layout map</h3>
@@ -521,6 +534,7 @@
     <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     <div id="elList"><p class="hint muted">No elements yet.</p></div>
     <button id="autoBtn2" style="width:100%">Auto-find elements</button>
+    <button id="firstBtn2" style="width:100%;margin-top:6px">Make one of these first</button>
     </details>
 
     <details class="sec" data-sec="reads"><summary><span>2 · How it actually reads</span><span class="sum" id="sumReads"></span></summary>
@@ -652,6 +666,15 @@
     <p class="linkmsg" id="aiMsg" role="status"></p>
     <div class="row"><button type="button" data-close>Close</button><button class="primary" id="aiGo">Fix my page</button></div>
   </form>
+</dialog>
+<dialog id="firstDlg" class="wide" aria-labelledby="firstTitle">
+  <h2 id="firstTitle">Make it first</h2>
+  <p class="hint">Pick what people should notice first. Glance tries changes on your design and finds the smallest ones that get it there.</p>
+  <div id="firstPick" class="seg" role="group" aria-label="What should be noticed first"></div>
+  <p id="firstMsg" role="status"></p>
+  <div id="firstOut" class="cards"></div>
+  <p class="hint" style="margin-top:12px">This is a prediction from one picture, using the same model as the heatmap. Your own picture isn't changed until you tap Use this.</p>
+  <div class="row"><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="testDlg" class="wide" aria-labelledby="testTitle">
   <h2 id="testTitle">Test button colors</h2>
@@ -1611,6 +1634,15 @@ function swapFor(t, need) {
 }
 
 /* Draws the fixes onto a copy of the page. Only changes that can be made from a picture: colors, size, and calming a loud part. */
+function freshColor(s, out) {
+  // a strong color that stands out from what is around it and is used least on this page
+  const hues = new Float32Array(360), d = s.d; for (let i = 0; i < d.length; i += 4 * 37) { const q = [d[i], d[i + 1], d[i + 2]]; if (spread(q) > 60) hues[Math.floor(toHsl(q)[0]) % 360]++; }
+  const best = [[29, 78, 216], [194, 65, 12], [4, 120, 87], [126, 34, 206]].map(q => {
+    const hu = toHsl(q)[0]; let used = 0; for (let k = -30; k <= 30; k++) used += hues[(Math.round(hu) + k + 360) % 360];
+    return { q, used, r: ratio(q, out) };
+  }).sort((a, b) => (b.r >= 3) - (a.r >= 3) || a.used - b.used)[0];
+  return best.r < 3 && lumOf(out) < 0.2 ? [250, 204, 21] : best.q;
+}
 function improvePage(s, D, only) { // `only`: just give the button this color
   const c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s.cv, 0, 0);
@@ -1687,12 +1719,7 @@ function improvePage(s, D, only) { // `only`: just give the button this color
     // keep a brand color that already stands out, otherwise pick the one least used on this page
     let fill = p.fill, fg = t.fg, mine = false;
     if (!vivid) {
-      const hues = new Float32Array(360), D2 = s.d; for (let i = 0; i < D2.length; i += 4 * 37) { const q = [D2[i], D2[i + 1], D2[i + 2]]; if (spread(q) > 60) hues[Math.floor(toHsl(q)[0]) % 360]++; }
-      const cands = [[29, 78, 216], [194, 65, 12], [4, 120, 87], [126, 34, 206]].map(q => {
-        const hu = toHsl(q)[0]; let used = 0; for (let k = -30; k <= 30; k++) used += hues[(Math.round(hu) + k + 360) % 360];
-        return { q, used, r: ratio(q, p.out) };
-      }).sort((a, b) => (b.r >= 3) - (a.r >= 3) || a.used - b.used);
-      fill = cands[0].q; if (cands[0].r < 3) fill = lumOf(p.out) < 0.2 ? [250, 204, 21] : fill;
+      fill = freshColor(s, p.out);
       const own = brandColors().find(q => spread(q) >= 60 && ratio(q, p.out) >= 3); if (own) { fill = own; mine = true; }
       fg = ratio([255, 255, 255], fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39];
     } else if (t.ratio < 5) fg = passing(t.fg, p.fill, 5.2) || (ratio([255, 255, 255], p.fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39]);
@@ -1817,6 +1844,8 @@ function drawDesign(views, L, v = curV()) {
   } else if (state.view === 'gaze') {
     ctx.globalAlpha = 0.55; ctx.drawImage(views.original, L.x, L.y, L.w, L.h); ctx.globalAlpha = 1;
     drawGaze(ctx, L, state.gazeT ?? 1); return;
+  } else if (state.view === 'real') {
+    drawReal(ctx, L, v); return;
   } else if (state.view === 'thumb') {
     ctx.drawImage(views.original, L.x, L.y, L.w, L.h); drawThumb(ctx, L, views); return;
   } else if (state.view === 'layout') {
@@ -2149,7 +2178,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2519,7 +2548,7 @@ document.addEventListener('paste', e => {
   if (!item) return;
   if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
@@ -2531,7 +2560,7 @@ function setView(v) {
   const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
   sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
   render(); renderLayoutTips(); renderWhy(); renderThumb();
-  if (v === 'layout' || v === 'thumb') $('aside').scrollTop = 0;
+  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('#cvd').addEventListener('change', e => setView(e.target.value || 'why'));
@@ -2633,9 +2662,9 @@ function viewCanvas(view, overlay = true) {
   c.width = v.width; c.height = v.height;
   const L = { x: 0, y: 0, w: v.width, h: v.height, dpr: Math.max(1, v.width / 1000) };
   const g = c.getContext('2d'); if (view === 'layout') { g.fillStyle = '#fff'; g.fillRect(0, 0, v.width, v.height); g.globalAlpha = 0.4; }
-  g.drawImage(['heat', 'gaze', 'layout', 'why'].includes(view) ? v : state.views[view], 0, 0); g.globalAlpha = 1;
+  g.drawImage(['heat', 'gaze', 'layout', 'why', 'real'].includes(view) ? v : state.views[view], 0, 0); g.globalAlpha = 1;
   if (view === 'heat') { g.globalAlpha = 0.85; g.drawImage(state.views.heat, 0, 0, v.width, v.height); g.globalAlpha = 1; }
-  if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (view === 'why') drawWhy(g, L, curV()); else if (overlay) drawOverlay(g, L, { export: true });
+  if (view === 'gaze') drawGaze(g, L, 1); else if (view === 'layout') drawLayoutMap(g, L); else if (view === 'real') drawReal(g, L, curV()); else if (view === 'why') drawWhy(g, L, curV()); else if (overlay) drawOverlay(g, L, { export: true });
   return c;
 }
 
@@ -3364,9 +3393,9 @@ Object.assign(ed, { kit: '', got: '', probe: 'got', con: { fg: '#6b7280', bg: '#
 const KIT = [['color', 'Pick a color', 'I'], ['contrast', 'Check contrast', ''], ['palette', 'Color palette', ''], ['grid', 'Grid', 'G'], ['measure', 'Measure', 'K'], ['crop', 'Crop the page', 'X'], ['sizes', 'Text sizes', ''], ['qr', 'QR code', ''], ['frame', 'Put it in a frame', ''], ['save', 'Download as', ''], ['blank', 'New blank page', '']];
 const KIT_TOOLS = { color: 'color', measure: 'measure', crop: 'crop' };
 const realW = () => curV().realW || curV().base.width, isHex = t => /^#[0-9a-f]{6}$/i.test(t);
-function toHsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; }
-function fromHsl(h, s, l) { h = ((h % 360) + 360) % 360; s = Math.min(100, Math.max(0, s)) / 100; l = Math.min(100, Math.max(0, l)) / 100; const f = n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); }
-function passing(fg, bg, need) {
+function kitToHsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; }
+function kitFromHsl(h, s, l) { h = ((h % 360) + 360) % 360; s = Math.min(100, Math.max(0, s)) / 100; l = Math.min(100, Math.max(0, l)) / 100; const f = n => { const k = (n + h / 30) % 12; return 255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }; return hex([f(0), f(8), f(4)]); }
+function kitPassing(fg, bg, need) {
   // the closest darker or lighter version of a color that can be read on the background
   const a = rgb(fg), b = rgb(bg); for (let t = 0; t <= 1.001; t += 0.02) for (const end of [0, 255]) { const c = a.map(v => Math.round(v + (end - v) * t)); if (ratio(c, b) >= need) return hex(c); } return null;
 }
@@ -3484,13 +3513,13 @@ function kitHtml() {
   const k = ed.kv, on = t => ed.tool === t, sel = (key, list) => `<select class="full" data-do="kit-${key}" aria-label="${key}">${list.map(([v, n]) => `<option value="${v}"${String(k[key]) === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
   if (!ed.kit) return `<h3>Tools for designers</h3>${KIT.filter(k => !state.frame || k[0] !== 'crop').map(([id, n, key0]) => doBtn('kit:' + id, n + key(key0), 'full side')).join('')}`;
   const top = doBtn('kit:', '← All tools', 'full'), go = (t, start, stop) => doBtn('tool:' + t, on(t) ? stop : start, 'full ' + (on(t) ? 'on' : 'primary'));
-  if (ed.kit === 'color') { const c = ed.got, [h, s, l] = c ? toHsl(rgb(c)) : []; return `${top}<h3>Pick a color</h3>${go('color', 'Pick from my page', 'Stop picking')}${c ? `${chips([c])}<div class="tiles two">${[`rgb(${rgb(c).join(', ')})`, `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`].map(t => doBtn('say:' + t, t)).join('')}</div><p class="hint">Tap a value to copy it. The color is also saved under From your design.</p>` : '<p class="hint">Point at your page and tap the color you want.</p>'}<p class="hint" id="kitMsg" role="status"></p>`; }
+  if (ed.kit === 'color') { const c = ed.got, [h, s, l] = c ? kitToHsl(rgb(c)) : []; return `${top}<h3>Pick a color</h3>${go('color', 'Pick from my page', 'Stop picking')}${c ? `${chips([c])}<div class="tiles two">${[`rgb(${rgb(c).join(', ')})`, `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`].map(t => doBtn('say:' + t, t)).join('')}</div><p class="hint">Tap a value to copy it. The color is also saved under From your design.</p>` : '<p class="hint">Point at your page and tap the color you want.</p>'}<p class="hint" id="kitMsg" role="status"></p>`; }
   if (ed.kit === 'contrast') {
-    const { fg, bg } = ed.con, r = ratio(rgb(fg), rgb(bg)), row = (n, need) => `<div class="passrow"><span>${n}</span><b class="${r >= need ? 'yes' : 'no'}">${r >= need ? 'Pass' : 'Fail'}</b></div>`, better = r < 4.5 && passing(fg, bg, 4.5);
+    const { fg, bg } = ed.con, r = ratio(rgb(fg), rgb(bg)), row = (n, need) => `<div class="passrow"><span>${n}</span><b class="${r >= need ? 'yes' : 'no'}">${r >= need ? 'Pass' : 'Fail'}</b></div>`, better = r < 4.5 && kitPassing(fg, bg, 4.5);
     return `${top}<h3>Check contrast</h3><div class="try" style="background:${bg};color:${fg}"><b>Large text</b><span>Normal text looks like this.</span></div><div class="bigr">${Math.floor(r * 100) / 100}:1</div>${row('Normal text (AA)', 4.5)}${row('Large text (AA)', 3)}${row('Normal text (AAA)', 7)}
       ${['fg', 'bg'].map(w => `<h3>${w === 'fg' ? 'Text color' : 'Background'}</h3><input type="color" data-do="kit-${w}" value="${ed.con[w]}" aria-label="${w === 'fg' ? 'Text color' : 'Background color'}">${doBtn('probe:' + w, on('color') && ed.probe === w ? 'Tap the color on your page' : 'Pick it from my page', 'full gapped')}`).join('')}${better ? `<h3>Closest color that passes</h3>${chips([better])}${doBtn('usefg:' + better, 'Use it', 'full gapped')}` : ''}<p class="hint" id="kitMsg" role="status"></p>`;
   }
-  if (ed.kit === 'palette') { const b = ed.got || edSwatches().mine[0] || '#2f6bff', [h, s, l] = toHsl(rgb(b)), t = d => fromHsl(h + d, s, l); return `${top}<h3>Your page's colors</h3>${chips(edSwatches().mine)}${doBtn('css', 'Copy all as CSS', 'full gapped')}<h3>Start from</h3><input type="color" data-do="kit-got" value="${b}" aria-label="Color to match"><h3>Lighter and darker</h3>${chips([94, 82, 68, 54, 42, 30, 18].map(x => fromHsl(h, s, x)))}<h3>Opposite</h3>${chips([b, t(180)])}<h3>Neighbors</h3>${chips([t(-30), b, t(30)])}<h3>Three-way</h3>${chips([b, t(120), t(240)])}<p class="hint">Tap a color to copy its code.</p><p class="hint" id="kitMsg" role="status"></p>`; }
+  if (ed.kit === 'palette') { const b = ed.got || edSwatches().mine[0] || '#2f6bff', [h, s, l] = kitToHsl(rgb(b)), t = d => kitFromHsl(h + d, s, l); return `${top}<h3>Your page's colors</h3>${chips(edSwatches().mine)}${doBtn('css', 'Copy all as CSS', 'full gapped')}<h3>Start from</h3><input type="color" data-do="kit-got" value="${b}" aria-label="Color to match"><h3>Lighter and darker</h3>${chips([94, 82, 68, 54, 42, 30, 18].map(x => kitFromHsl(h, s, x)))}<h3>Opposite</h3>${chips([b, t(180)])}<h3>Neighbors</h3>${chips([t(-30), b, t(30)])}<h3>Three-way</h3>${chips([b, t(120), t(240)])}<p class="hint">Tap a color to copy its code.</p><p class="hint" id="kitMsg" role="status"></p>`; }
   if (ed.kit === 'grid') return `${top}<h3>Grid</h3><div class="tiles two">${[['', 'Off'], ['cols', 'Columns'], ['cells', 'Squares'], ['thirds', 'Thirds']].map(([v, n]) => doBtn('gridkind:' + v, n, k.grid === v ? 'on' : '')).join('')}</div>${k.grid === 'cols' ? range('kit-cols', 'Columns', 1, 24, k.cols) + range('kit-margin', 'Space at the sides', 0, 300, k.margin, ' px') + range('kit-gutter', 'Space between', 0, 100, k.gutter, ' px') : k.grid === 'cells' ? range('kit-cell', 'Square size', 8, 200, k.cell, ' px') : ''}<p class="hint">Things snap to the grid when you move them. It isn't part of the picture you download.</p>`;
   if (ed.kit === 'measure') return `${top}<h3>Measure</h3>${go('measure', 'Start measuring', 'Stop measuring')}<p class="hint">Drag between two points to see the distance in pixels. Hold Shift for a straight line. Your page is ${realW()} pixels wide in this picture.</p>`;
   if (ed.kit === 'crop') return `${top}<h3>Crop the page</h3>${go('crop', 'Choose what to keep', 'Stop cropping')}<p class="hint">Drag around the part to keep. It opens as a new version, and the page as it is now stays under Versions.</p>`;
@@ -3696,6 +3725,8 @@ const FREE_TOUR = [
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
+  ['[data-view=real]', 'Real life', 'Shows your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can’t read there and tells you what to change.'],
+  ['#firstBtn', 'Make it first', 'Pick any part of your design. Glance finds the smallest change in size, color or surroundings that makes people notice it first.'],
   ['#zoomLbl', 'Zoom', 'Use − and + (or scroll on the design) to get closer to small details. Tap the percentage to fit it back on screen.'],
   ['#undoBtn', 'Undo', 'Takes back your last change to the boxes. Ctrl+Z (⌘+Z) does the same.'],
   ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. You can see if the score went up, and your boxes stay.'],
@@ -5134,6 +5165,178 @@ function renderThumb() {
 }
 document.querySelectorAll('[data-hand]').forEach(b => b.addEventListener('click', () => { state.hand = b.dataset.hand; try { localStorage.setItem('glance:hand', state.hand); } catch (e) {} render(); renderThumb(); }));
 
+/* ---------- real life: what people can still read outside the studio ---------- */
+// Glare: a screen shows its own light plus what it reflects, so contrast is (light + reflection) / (dark + reflection).
+//   Sunlight is a 600 nit phone reflecting about 430 nits, and a dim screen is 8 nits reflecting 4 from a lit room.
+// Size: 20/20 eyes need small letters about 5 arcminutes tall. One CSS pixel is 1/96 inch, so at 3 meters that is text of about 33 px,
+//   and with 20/100 sight at half a meter about 19 px.
+// Older eyes: the lens lets less blue through, and WCAG's 4.5:1 was chosen for the sight that is typical at about 80.
+// The cut-offs for glare are a judgment, not a measured limit.
+const SCENES = {
+  sun: { name: 'Bright sunlight', sub: 'A phone outside at noon', lit: 600, glare: 430, need: [1.7, 1.45], why: 'The glare washes it out.' },
+  far: { name: 'Across the room', sub: 'A laptop 3 meters away', min: 33, blur: 2.2, why: 'The letters are too small to make out.' },
+  blur: { name: 'Without glasses', sub: 'Sight of about 20/100', min: 19, blur: 2, why: 'The letters blur together.' },
+  old: { name: 'Older eyes', sub: 'About 80 years old', tint: [0.96, 0.88, 0.62], need: [4.5, 3], why: 'The color is too faint for older eyes.' },
+  dim: { name: 'Dim screen', sub: 'Battery saver in a lit room', lit: 8, glare: 4.3, need: [1.7, 1.45], dark: 0.55, why: 'The screen is too dark to show the difference.' },
+};
+state.scene = 'sun';
+const lin3 = c => c.map(v => LIN[Math.max(0, Math.min(255, Math.round(v)))]), lumIn = (S, c) => { const l = lin3(c), t = S.tint || [1, 1, 1]; return 0.2126 * l[0] * t[0] + 0.7152 * l[1] * t[1] + 0.0722 * l[2] * t[2]; };
+function sceneRatio(S, a, b) { const x = lumIn(S, a), y = lumIn(S, b), k = S.lit ? S.glare / S.lit : 0.05; return (Math.max(x, y) + k) / (Math.min(x, y) + k); }
+function sceneCanvas(src, key, px) {
+  const S = SCENES[key], c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
+  const g = c.getContext('2d'), blur = S.blur ? S.blur * px : 0;
+  // blur by hand from a small copy where the browser has no canvas filter
+  if (blur && 'filter' in g) { g.filter = `blur(${blur}px)`; g.drawImage(src, 0, 0); g.filter = 'none'; }
+  else if (blur) { const t = document.createElement('canvas'), k = 1 / (1 + blur); t.width = Math.max(1, src.width * k); t.height = Math.max(1, src.height * k); t.getContext('2d').drawImage(src, 0, 0, t.width, t.height); g.imageSmoothingQuality = 'high'; g.drawImage(t, 0, 0, c.width, c.height); }
+  else g.drawImage(src, 0, 0);
+  if (S.lit || S.tint) {
+    const im = g.getImageData(0, 0, c.width, c.height), d = im.data, t = S.tint || [1, 1, 1], q = S.lit ? S.glare / (S.lit + S.glare) : 0.05, top = S.dark || 1;
+    const map = t.map(m => Uint8ClampedArray.from({ length: 256 }, (_, v) => delin(Math.min(1, (LIN[v] * m * (1 - q) + q) * top))));
+    for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) d[i + k] = map[k][d[i + k]];
+    g.putImageData(im, 0, 0);
+  }
+  return c;
+}
+const isLost = (S, t) => (S.min ? t.size < S.min || t.ratio < 1.6 : sceneRatio(S, t.fg, t.bg) < S.need[t.size >= 24 ? 1 : 0]);
+function realFix(S, t) {
+  // what would bring this line back, in numbers a designer can use
+  if (S.min && t.size < S.min) return `About ${Math.round(t.size)}px now. Needs about ${S.min}px here.`;
+  const need = S.need ? S.need[t.size >= 24 ? 1 : 0] : 0, [h, l, b] = toHsl(t.fg), way = lumOf(t.fg) < lumOf(t.bg) ? -1 : 1;
+  if (need) for (let k = 1; k <= 100; k++) { const c = fromHsl([h, l, Math.max(0, Math.min(1, b + way * k / 100))]); if (sceneRatio(S, c, t.bg) >= need) return `Change the text from ${hex(t.fg)} to ${hex(c)}.`; }
+  return 'Change the color behind it too. New text color alone is not enough.';
+}
+const realCache = new WeakMap(); // pictures of each place, kept until the design changes
+function realScan(v) { if (v && !v.scan) runWhy(v); return v && v.scan; }
+function drawReal(c, L, v) {
+  const s = realScan(v), src = v.views.original; if (!s) return;
+  let m = realCache.get(src); if (!m) realCache.set(src, m = {});
+  const pic = m[state.scene] = m[state.scene] || sceneCanvas(src, state.scene, s.px * src.width / s.w), S = SCENES[state.scene], dpr = L.dpr;
+  c.drawImage(pic, L.x, L.y, L.w, L.h); c.lineWidth = 2 * dpr; c.strokeStyle = '#d42c3c'; c.setLineDash([]);
+  for (const t of s.lines) if (isLost(S, t)) { const b = boxOf(s, t), p = 3 * dpr; c.strokeRect(L.x + b.x * L.w - p, L.y + b.y * L.h - p, b.w * L.w + 2 * p, b.h * L.h + 2 * p); }
+}
+function renderReal() {
+  const v = curV(), on = state.view === 'real' && !!state.img && !!v; $('#realPanel').hidden = !on; if (!on) return;
+  const s = realScan(v), n = s.lines.length, lost = k => s.lines.filter(t => isLost(SCENES[k], t));
+  $('#realScenes').innerHTML = Object.entries(SCENES).map(([k, S]) => `<button type="button" data-scene="${k}" class="${k === state.scene ? 'on' : ''}" aria-pressed="${k === state.scene}">${S.name}<b>${n ? `${n - lost(k).length} of ${n}` : ''}</b><span>${S.sub}</span></button>`).join('');
+  const S = SCENES[state.scene], gone = lost(state.scene), out = $('#realTips'), btn = v.why && v.why.box;
+  if (!n) { out.innerHTML = '<div class="fix"><b>No text found</b>Glance found no lines of text in this picture, so there is nothing to test. You can still see how it looks in each place.</div>'; return; }
+  if (!gone.length) { out.innerHTML = `<div class="fix ok"><b>Every line can still be read</b>All ${n} lines of text hold up here.</div>`; return; }
+  // the same style of text is one problem, not many
+  const kinds = []; for (const t of gone) { const k = kinds.find(q => Math.abs(q.t.size - t.size) < 3 && cdist(q.t.fg, t.fg) < 24 && cdist(q.t.bg, t.bg) < 24); if (k) k.n++; else kinds.push({ t, n: 1 }); }
+  const main = btn && gone.some(t => within(boxOf(s, t), btn));
+  out.innerHTML = `${main ? '<div class="fix bad"><b>The words on your main button get lost</b>Fix this one first.</div>' : ''}<h3>${gone.length} of ${n} lines get lost</h3><p class="hint">${S.why}</p>` + kinds.slice(0, 8).map((k, i) => `<div class="lost" data-k="${i}"><p>${realFix(S, k.t)}${k.n > 1 ? ` <span class="muted">${k.n} lines like this.</span>` : ''}</p></div>`).join('') + '<p class="hint" style="margin-top:12px">An estimate from one picture. Test important text with real people too.</p>';
+  out.querySelectorAll('.lost').forEach(d => {
+    const t = kinds[+d.dataset.k].t, p = 6 * s.px, x = Math.max(0, t.x0 - p), y = Math.max(0, t.y0 - p), w = Math.min(s.w, t.x1 + p) - x, h = Math.min(s.h, t.y1 + p) - y, c = document.createElement('canvas');
+    c.width = w; c.height = h; c.getContext('2d').drawImage(s.cv, x, y, w, h, 0, 0, w, h); c.style.width = Math.round(w / s.px) + 'px'; d.prepend(c);
+  });
+}
+$('#realScenes').addEventListener('click', e => { const b = e.target.closest('[data-scene]'); if (!b) return; state.scene = b.dataset.scene; render(); renderReal(); $(`[data-scene=${state.scene}]`).focus({ preventScroll: true }); if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); });
+$('#realBtn').addEventListener('click', () => { if (state.edit) exitEdit(); setView('real'); });
+
+/* ---------- make it first: the smallest change that gets one part noticed before the rest ---------- */
+// Tries one kind of change at a time on a copy, looks for the weakest version that wins, and puts the one that changes the fewest pixels first.
+function firstLab(v, at) {
+  const src = v.views.original, W = src.width, H = src.height, els = v.els, T = els[at], sg = src.getContext('2d'), base = sg.getImageData(0, 0, W, H), D = base.data, s = realScan(v);
+  const px = (x, y) => { const i = (Math.max(0, Math.min(H - 1, Math.round(y))) * W + Math.max(0, Math.min(W - 1, Math.round(x)))) * 4; return [D[i], D[i + 1], D[i + 2]]; };
+  const rect = b => ({ x0: Math.max(0, Math.round(b.x * W)), y0: Math.max(0, Math.round(b.y * H)), x1: Math.min(W, Math.round((b.x + b.w) * W)), y1: Math.min(H, Math.round((b.y + b.h) * H)) });
+  const paper = b => { const m = [], r = rect(b), g = 5; for (let k = 0; k <= 12; k++) { const x = r.x0 + (r.x1 - r.x0) * k / 12, y = r.y0 + (r.y1 - r.y0) * k / 12; m.push(px(x, r.y0 - g), px(x, r.y1 + g), px(r.x0 - g, y), px(r.x1 + g, y)); } m.sort((p, q) => lumOf(p) - lumOf(q)); return m[m.length >> 1]; };
+  const measure = (cv, list) => { const sal = computeSaliency(cv), st = list.map(e => regionStats(sal, e).score), sum = st.reduce((a, b) => a + b, 0) || 1; return { rank: st.filter((q, i) => i !== at && q >= st[at]).length, share: st[at] / sum, st }; };
+  const lumWas = state.lum; state.lum = null; const now = measure(src, els); state.lum = lumWas;
+  const rt = rect(T), out = paper(T), inT = (x, y) => x >= rt.x0 && x < rt.x1 && y >= rt.y0 && y < rt.y1;
+  // what kind of part it is: words on the page, something filled like a button, or a picture
+  const bins = new Map(); let n = 0;
+  for (let y = rt.y0; y < rt.y1; y += 2) for (let x = rt.x0; x < rt.x1; x += 2) { const c = px(x, y), k = (c[0] >> 4) << 8 | (c[1] >> 4) << 4 | c[2] >> 4, b = bins.get(k) || [0, 0, 0, 0]; b[0]++; for (let q = 0; q < 3; q++) b[q + 1] += c[q]; bins.set(k, b); n++; }
+  const top = [...bins.values()].sort((a, b) => b[0] - a[0])[0], fill = top ? [1, 2, 3].map(q => top[q] / top[0]) : out, words = s.lines.filter(t => within(boxOf(s, t), T)).sort((a, b) => b.size - a.size)[0];
+  const kind = !top || top[0] / n < 0.38 ? 'pic' : cdist(fill, out) > 9 ? 'fill' : words ? 'text' : 'pic', mark = words ? words.fg : null;
+  const vivid = kind === 'fill' && spread(fill) >= 110 && ratio(fill, out) >= 2, strong = freshColor(s, out); // a part that is already colorful keeps its color
+  const mix = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k);
+  // words can only fade as far as they stay easy to read
+  const most = els.map(e => { let k = 0.85; for (const t of s.lines) if (within(boxOf(s, t), e) && t.ratio >= 4.5) while (k > 0 && ratio(mix(t.fg, t.bg, k), t.bg) < 4.5) k -= 0.05; return Math.max(0, k); });
+  const draw = o => {
+    // o: big (times), color (0 to 1), quiet (0 to 1)
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), im = new ImageData(new Uint8ClampedArray(D), W, H), d = im.data; let list = els;
+    if (o.quiet) for (const i of louder) {
+      const q0 = Math.min(o.quiet, most[i]);
+      const r = rect(els[i]), to = paper(els[i]);
+      for (let y = r.y0; y < r.y1; y++) for (let x = r.x0; x < r.x1; x++) {
+        if (inT(x, y)) continue; const q = (y * W + x) * 4, p = [D[q], D[q + 1], D[q + 2]], gr = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], far = Math.min(1, cdist(p, to) / 40);
+        for (let k = 0; k < 3; k++) { const soft = p[k] + (gr - p[k]) * 0.4 * q0; d[q + k] = p[k] + far * (soft + (to[k] - soft) * q0 - p[k]); }
+      }
+    }
+    let newFill = null;
+    if (o.color) {
+      newFill = kind === 'text' ? mix(mark, strong, o.color) : mix(fill, strong, o.color); const ink = inkOn(newFill);
+      for (let y = rt.y0; y < rt.y1; y++) for (let x = rt.x0; x < rt.x1; x++) {
+        const q = (y * W + x) * 4, p = [D[q], D[q + 1], D[q + 2]]; let to;
+        if (kind === 'pic') { const gr = 0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2], f = 1 + 1.4 * o.color; to = p.map((c1, k) => out[k] + (gr + (c1 - gr) * f - out[k]) * (1 + 0.25 * o.color)); }
+        else if (kind === 'text') { const u = mark.map((m1, k) => m1 - out[k]), len = u.reduce((a, b) => a + b * b, 0), a = Math.max(0, Math.min(1, u.reduce((z, u1, k) => z + u1 * (p[k] - out[k]), 0) / len)); if (a < 0.04) continue; to = mix(out, newFill, a); }
+        else { if (cdist(p, out) < cdist(p, fill)) continue; let a = 0; if (mark) { const u = mark.map((m1, k) => m1 - fill[k]), len = u.reduce((z, b) => z + b * b, 0) || 1; a = Math.max(0, Math.min(1, u.reduce((z, u1, k) => z + u1 * (p[k] - fill[k]), 0) / len)); } to = mix(newFill, ink, a < 0.05 ? 0 : a); }
+        for (let k = 0; k < 3; k++) d[q + k] = to[k];
+      }
+    }
+    g.putImageData(im, 0, 0);
+    if (o.big > 1) {
+      const w = rt.x1 - rt.x0, h = rt.y1 - rt.y0, part = document.createElement('canvas'); part.width = w; part.height = h; part.getContext('2d').drawImage(c, rt.x0, rt.y0, w, h, 0, 0, w, h);
+      const b = grown(o.big); g.fillStyle = hex(out); g.fillRect(rt.x0, rt.y0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(part, b.x * W, b.y * H, b.w * W, b.h * H);
+      list = els.map((e, i) => (i === at ? { ...e, ...b } : e));
+    }
+    return { c, list, newFill };
+  };
+  const louder = now.st.map((q, i) => i).filter(i => i !== at && now.st[i] >= now.st[at]);
+  // it can grow from its left edge or its middle, as long as it doesn't run into anything
+  const lefty = Math.abs(T.x + T.w / 2 - 0.5) > 0.06, grown = k => ({ w: T.w * k, h: T.h * k, x: lefty && T.x < 0.5 ? T.x : lefty ? T.x - T.w * (k - 1) : T.x - T.w * (k - 1) / 2, y: T.y - T.h * (k - 1) / 2 });
+  const free = b => {
+    const q = rect(b); let bad = 0, n = 0;
+    for (let y = q.y0; y < q.y1; y += 2) for (let x = q.x0; x < q.x1; x += 2) if (!inT(x, y)) { n++; if (cdist(px(x, y), out) > 18) bad++; }
+    return !n || bad / n < 0.004;
+  };
+  let room = 1; for (let k = 1.1; k <= 2.001; k += 0.1) { const b = grown(k); if (b.x < 0.005 || b.y < 0.005 || b.x + b.w > 0.995 || b.y + b.h > 0.995 || !free(b)) break; room = k; }
+  const tries = [];
+  if (room > 1.05) tries.push(['size', k => ({ big: 1 + (room - 1) * k })]);
+  if (!vivid) tries.push(['color', k => ({ color: kind === 'pic' ? k : 1 })]); if (louder.length) tries.push(['quiet', k => ({ quiet: 0.85 * k })]);
+  if (tries.length > 1) tries.push(['both', k => ({ big: 1 + (Math.min(room, 1.5) - 1) * k, color: vivid ? 0 : kind === 'pic' ? k : 1, quiet: louder.length ? 0.6 * k : 0 })]);
+  const test = o => { const m = draw(o), was = state.lum; state.lum = null; const q = measure(m.c, m.list); state.lum = was; return { ...m, ...q, o }; };
+  const cost = c => { const q = c.getContext('2d').getImageData(0, 0, W, H).data; let t = 0; for (let i = 0; i < q.length; i += 28) t += Math.abs(q[i] - D[i]) + Math.abs(q[i + 1] - D[i + 1]) + Math.abs(q[i + 2] - D[i + 2]); return t; };
+  return { now, tries, test, cost, most, louder, kind, fill, mark, src, els };
+}
+let firstRun = 0, firstPicks = [], firstAt = -1;
+async function runFirst(at) {
+  const me = ++firstRun, v = curV(), msg = $('#firstMsg'), out = $('#firstOut'), rest = () => new Promise(ok => setTimeout(ok)), name = i => v.els[i].label || `Part ${i + 1}`;
+  firstAt = at; $('#firstPick').innerHTML = v.els.map((e, i) => `<button type="button" data-first="${i}" class="${i === at ? 'on' : ''}" aria-pressed="${i === at}">${esc(name(i))}</button>`).join('');
+  firstPicks = []; out.innerHTML = ''; msg.textContent = 'Trying changes on your design…'; await rest(); if (me !== firstRun) return;
+  const lab = firstLab(v, at), pct = q => Math.round(q * 100) + '%';
+  if (!lab.now.rank) { msg.textContent = `People already notice “${name(at)}” first. It gets ${pct(lab.now.share)} of the attention.`; return; }
+  const won = []; let close = null;
+  for (const [id, make] of lab.tries) {
+    if (id === 'both' && won.length >= 2) break;
+    await rest(); if (me !== firstRun) return; let best = lab.test(make(1));
+    if (best.rank) { if (!close || best.rank < close.rank || (best.rank === close.rank && best.share > close.share)) close = { ...best, id }; continue; }
+    let lo = 0, hi = 1; for (let n = 0; n < 4; n++) { await rest(); if (me !== firstRun) return; const k = (lo + hi) / 2, t = lab.test(make(k)); if (t.rank) lo = k; else { hi = k; best = t; } }
+    won.push({ ...best, id, cost: lab.cost(best.c) });
+  }
+  won.sort((a, b) => a.cost - b.cost); firstPicks = won.length ? won : close ? [close] : [];
+  const nth = q => ['first', 'second', 'third', 'fourth', 'fifth'][q] || `number ${q + 1}`, nice = q => (Math.round(q * 100) / 100).toString(), from = lab.kind === 'text' ? lab.mark : lab.fill, fades = q => lab.louder.map(i => [name(i), Math.round(100 * Math.min(q, lab.most[i]))]).filter(x => x[1] > 0);
+  const TITLE = { size: 'Make it bigger', color: 'Give it a stronger color', quiet: 'Quiet what is louder', both: 'Do a little of each' };
+  msg.textContent = won.length ? `“${name(at)}” is noticed ${nth(lab.now.rank)} now. ${won.length === 1 ? 'This gets it to first.' : 'Any one of these gets it to first, smallest change first.'}` : `“${name(at)}” is noticed ${nth(lab.now.rank)} now. None of the changes I tried gets it to first. This one gets it to ${nth(close.rank)}.`;
+  out.innerHTML = firstPicks.map((t, i) => { const o = t.o, li = []; if (o.big > 1.01) li.push(`Size: ${nice(o.big)} times bigger`); if (o.color) li.push(lab.kind === 'pic' ? `Color: ${Math.round(140 * o.color)}% more color` : `Color: ${hex(from)} to ${hex(t.newFill)}`); if (o.quiet) for (const [q, by] of fades(o.quiet)) li.push(`Fade “${esc(q)}” by ${by}%`);
+    return `<div class="card" data-n="${i}"><b>${TITLE[t.id]}</b><div class="big">${pct(lab.now.share)} to ${pct(t.share)} <small>of the attention</small></div><ul>${li.map(q => `<li>${q}</li>`).join('')}</ul><button type="button" data-use="${i}" class="${i ? '' : 'primary'}">Use this</button></div>`; }).join('');
+  out.querySelectorAll('.card').forEach(d => d.prepend(firstPicks[+d.dataset.n].c));
+}
+$('#firstPick').addEventListener('click', e => { const b = e.target.closest('[data-first]'); if (b) runFirst(+b.dataset.first); });
+$('#firstOut').addEventListener('click', e => {
+  const b = e.target.closest('[data-use]'); if (!b) return; const t = firstPicks[+b.dataset.use], img = new Image(), v = curV();
+  // it becomes a new version, so the old one stays under Versions and the two can be compared
+  img.onload = () => { v.els = JSON.parse(JSON.stringify(state.els)); $('#firstDlg').close(); loadImage(img, JSON.parse(JSON.stringify(t.list)), { keepHistory: true, name: 'Make it first' }); state.dirty = true; setView('original'); }; img.src = t.c.toDataURL();
+});
+$('#firstDlg').addEventListener('close', () => { firstRun++; });
+function openFirst() {
+  if (!state.img) return; if (state.edit) exitEdit(); if (state.els.length < 2) runAutoFind();
+  $('#firstDlg').showModal(); const v = curV(); $('#firstOut').innerHTML = '';
+  if (state.els.length < 2) { $('#firstPick').innerHTML = ''; $('#firstMsg').textContent = 'Glance needs at least two parts to compare. Close this and drag a box around each one.'; return; }
+  const n = state.els.findIndex(e => roleOf(e.label || '') === 'button'); runFirst(state.sel >= 0 ? state.sel : Math.max(0, n));
+}
+for (const id of ['#firstBtn', '#firstBtn2']) $(id).addEventListener('click', openFirst);
+
 /* ---------- light or dark ---------- */
 {
   const root = document.documentElement, light = matchMedia('(prefers-color-scheme: light)');
@@ -5153,7 +5356,7 @@ function startPeek() {
   big.getContext('2d').drawImage(page, 0, 0);
   const fill = () => {
     const g = lens.getContext('2d'); g.globalAlpha = 1; g.drawImage(page, 0, 0);
-    if (mode === 'heat') { g.globalAlpha = 0.85; g.drawImage(heat, 0, 0, page.width, page.height); } else { views = views || buildViews(page); g.drawImage(views[mode], 0, 0, page.width, page.height); }
+    if (mode === 'heat') { g.globalAlpha = 0.85; g.drawImage(heat, 0, 0, page.width, page.height); } else if (mode === 'sun') g.drawImage(sceneCanvas(page, 'sun', 1), 0, 0); else { views = views || buildViews(page); g.drawImage(views[mode], 0, 0, page.width, page.height); }
   };
   const li = order.map((b, i) => { const n = document.createElement('li'), k = document.createElement('b'); k.textContent = i + 1; n.append(k, b.label); return n; });
   $('#peekList').replaceChildren(...li);
