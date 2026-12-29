@@ -78,6 +78,7 @@ Open **File → Check a video**, or drop a video on the page. It works with ads,
   | No sound, too long or low quality | Sound, length and size of the video |
 
 - **Make a better copy**: Glance cuts the empty start and still parts, brightens the picture, makes the sound louder, and can turn a wide video into a tall one for phones or a square one. You see both videos side by side with their scores, and can save the new one
+- **Edit it frame by frame**: your video is split into frames, one every half second to 10 seconds. Tap one to open it in the same editor as **Add to picture** and add text, shapes, icons, your own pictures or drawings, or cover or blur a part. Pick how long your changes stay on screen: only that frame, 3 or 5 seconds, until the end or the whole video. The video keeps moving under them
 - Your own video isn't changed, and it never leaves your device. Making the copy takes about as long as the video lasts
 - Chrome, Edge and Safari can save MP4. A browser that can't saves a WebM file instead
 
