@@ -268,7 +268,7 @@
   .duo .cap { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; } .duo .cap b { font-size: 26px; }
   table.vs { width: 100%; border-collapse: collapse; margin-top: 12px; } .vs td, .vs th { padding: 7px 6px; border-bottom: 1px solid var(--line); text-align: left; } .vs td + td, .vs th + th { text-align: center; width: 64px; }
   /* a video opens where pictures open: the player and its frames in the middle, the score and fixes in the side panel */
-  #vidMain, #vidSide { display: none; } body.video #vidMain { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; } body.video #vidSide { display: block; }
+  #vidMain, #vidSide, body:not(.video) #vidExport { display: none; } body.video #vidMain { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; } body.video #vidSide { display: block; }
   body.video #work, body.video .viewbar, body.video #editBar, body.video .picmenu, body.video aside > :not(#vidSide):not(.textsize) { display: none; }
   #vidBar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); } #vidName { flex: 1 1 200px; min-width: 0; } #vidName b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #vidMsg { flex: 1 0 100%; max-width: none; } #vidMsg:empty { display: none; }
@@ -358,6 +358,7 @@
           <button id="saveMenuBtn" class="picmenu" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
           <button id="openSavedBtn" role="menuitem">Open saved designs</button>
           <hr>
+          <button id="vidExport" role="menuitem" title="Save the video with your changes in it" disabled>Export video</button>
           <button id="exportBtn" class="picmenu" role="menuitem">Export PNG</button>
           <button id="copyBtn" class="picmenu" role="menuitem">Copy report</button>
           <button id="shareBtn" class="picmenu" role="menuitem" title="Make a link to your score and fixes that anyone can open" disabled>Share my score</button>
@@ -4472,7 +4473,7 @@ function showVid(on) {
   if (!on) { for (const p of document.querySelectorAll('.vids video')) p.pause(); render(); }
 }
 const onVid = (type, fn) => { for (const id of ['#vidLeft', '#vidRight']) $(id).addEventListener(type, fn); };
-const vidBusy = on => { $('#vidLeft').inert = $('#vidRight').inert = on; $('#vidStop').hidden = !on; $('#vidPick').hidden = on; };
+const vidBusy = on => { $('#vidLeft').inert = $('#vidRight').inert = on; $('#vidStop').hidden = !on; $('#vidPick').hidden = on; $('#vidExport').disabled = on || !vid?.why; };
 
 /* frames: the video as pictures. Each one opens in Add to picture, and what was added is drawn over the moving video for as long as the person picks */
 const gapsFor = dur => [0.5, 1, 2, 5, 10].filter(g => dur / g >= 1 && dur / g <= 120);
@@ -4540,6 +4541,14 @@ async function vidRun(job) {
   finally { vidJob = null; vidBusy(false); }
   renderVid(); vidSay(msg, bad);
 }
+function saveVideo(q) { const a = document.createElement('a'); a.href = q.out.url; a.download = `${q.name}-improved.${q.out.blob.type.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); }
+// File > Export video: saves the new video, and makes it first when something changed since the last one
+function exportVideo() {
+  if (!vid?.why || vidJob) return; $('#vidBar').scrollIntoView({ block: 'nearest' });
+  const simple = !vid.words, plan = vidPlan(vid, simple);
+  if (vid.out && vidDid(plan, vid).length && vid.out.key === JSON.stringify(plan)) { saveVideo(vid); vidSay('Your new video was saved to your downloads.'); return; }
+  vidRun(async (q, say, signal) => { const msg = await vidMake(q, say, signal, simple); if (msg) return msg; saveVideo(q); return 'Your new video was saved to your downloads.'; });
+}
 function openVideo(file) {
   if (state.frame) return; if (!file && !vid) { $('#vidFile').click(); return; }
   showVid(true); if (vidJob || !file) return; if (!vid) renderVid();
@@ -4550,7 +4559,7 @@ function openVideo(file) {
 }
 async function vidMake(q, say, signal, simple) {
   const plan = vidPlan(q, simple), did = vidDid(plan, q); if (!did.length) return 'Nothing to change. Edit a frame, or pick a fix or a new shape first.';
-  const o = await makeVideo(q, plan, say, signal); o.url = URL.createObjectURL(o.blob); o.did = did; o.at = plan;
+  const key = JSON.stringify(plan), o = await makeVideo(q, plan, say, signal); o.key = key; o.url = URL.createObjectURL(o.blob); o.did = did; o.at = plan;
   say('Checking the new video…'); try { o.R = await studyVideo(o.blob, o.url, o.dur, t => say(t.replace('your video', 'the new video')), signal); o.why = judgeNew(q, o.R); } catch (e) { if (e === 'stopped') { URL.revokeObjectURL(o.url); throw e; } o.why = null; }
   if (q.out) URL.revokeObjectURL(q.out.url); q.out = o; q.top = true;
 }
@@ -4598,12 +4607,13 @@ onVid('click', e => {
   if (b.dataset.frame) { const t = vid.strip[b.dataset.frame].t; vidSay('Opening the frame…'); editFrame(vid, t, new AbortController().signal).catch(x => { vidSay(VID_ERR.open, true); console.error(x); }); }
   else if (b.dataset.unedit) { vid.edits.splice(+b.dataset.unedit, 1); renderVid(); }
   else if (b.dataset.at) { const p = $('.vids video'); p.currentTime = +b.dataset.at; p.scrollIntoView({ block: 'nearest' }); }
-  else if (k === 'save') { const a = document.createElement('a'); a.href = vid.out.url; a.download = `${vid.name}-improved.${vid.out.blob.type.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); }
+  else if (k === 'save') saveVideo(vid);
   else if (k === 'simple') vidRun((q, say, signal) => vidMake(q, say, signal, true));
   else if (k === 'again') vidRun((q, say, signal) => vidMake(q, say, signal));
   else if (k === 'ai') { if (needPro('Fix it with AI')) return; for (const p of document.querySelectorAll('.vids video')) p.pause(); vidRun(async (q, say, signal) => { await aiVideo(q, say, signal); q.why = judgeVideo(q.R, state.goal, q.seen); return vidMake(q, say, signal); }); }
 });
 $('#vidStop').addEventListener('click', () => vidJob?.abort());
+$('#vidExport').addEventListener('click', () => { closeMenus(); exportVideo(); });
 $('#vidClose').addEventListener('click', () => showVid(false));
 $('#vidFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openVideo(f); });
 for (const id of ['#vidBtn', '#vidBtn2']) $(id).addEventListener('click', () => openVideo());
