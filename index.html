@@ -3698,21 +3698,38 @@ const AI_ERR = {
   bad: "The AI couldn't read this page. Try a clearer screenshot.",
   unavailable: "The AI isn't working right now. Try again later.",
 };
+function wholeLine(s, t) {
+  // the scan can stop before the last letters or a full stop: follow the words to both sides until there's a real gap
+  let from = 0; const h = t.size * s.px, gap = Math.round(h * (t.size >= 24 ? 0.95 : 0.7)), most = h * 16;
+  const ink = x => { for (let y = t.y0; y <= t.y1; y++) { const q = s.at(x, y); if (cdist(q, t.fg) < cdist(q, t.bg)) return true; } return false; }; // closer to the text's color than to what's behind it
+  const go = (x, d) => {
+    let end = x, run = 0; // `run`: how long it goes on without a break. Letters have breaks, a picture or a line doesn't
+    for (let k = x + d; Math.abs(k - end) <= gap && k >= 0 && k < s.w; k += d) {
+      if (Math.abs(k - x) > most) return null;
+      if (!ink(k)) { run = 0; continue; }
+      if (!run++) from = end; end = k; if (run > h * 1.4) return from === x && Math.abs(k - x) < h * 1.6 ? null : from;
+    }
+    return end;
+  };
+  const a = go(t.x0, -1), b = go(t.x1, 1);
+  return { ...t, x0: a ?? t.x0, x1: b ?? t.x1, line: t, stuck: a === null || b === null }; // stuck: something else touches it, so new words can't replace it cleanly
+}
 function aiBlocks(v) {
   // the pieces of text worth rewriting: the headline, the button, and the text on the first screen
   const s = v.scan, D = v.why, fold = whyFold(s, v) || 1, pics = inPictures(s), out = [], hasHead = !D.issues.some(i => i.id === 'head');
-  for (const t of s.lines) {
+  for (let t of s.lines) {
     const mine = D.button && t === D.button.line; if (mine) { out.push({ role: 'button', ls: [t] }); continue; }
-    if (pics.has(t) || t.pill || t.n < 3 || t.size > 160 || t.y0 > fold * s.h || (D.box && within(boxOf(s, t), D.box))) continue;
+    if (pics.has(t) || t.pill || out.some(b => b.ls.some(q => q.y0 < t.y1 && q.y1 > t.y0 && t.x0 >= q.x0 - 2 && t.x1 <= q.x1 + 2)) || t.n < 3 || t.size > 160 || t.y0 > fold * s.h || (D.box && within(boxOf(s, t), D.box))) continue;
     if (t.y0 / s.px < 90 && t.size < 24) continue; // the menu
+    t = wholeLine(s, t); if (t.x0 < 4 || t.x1 > s.w - 5) continue; // cut off by the edge
     const b = out.find(b => { // the next line of the same paragraph or headline
       const p = b.ls[b.ls.length - 1], big = t.size >= 28, h = t.size * s.px, step = t.y0 - p.y0; if (b.role === 'button') return false;
       return Math.abs(p.size - t.size) < t.size * 0.16 && (big || cdist(p.fg, t.fg) < 50) && cdist(p.bg, t.bg) < 14 && step > h * 0.7 && step < h * 2
         && (Math.abs(p.x0 - t.x0) < h * 0.4 || Math.abs(p.x0 + p.x1 - t.x0 - t.x1) < h * 0.8);
     });
-    if (b) b.ls.push(t); else out.push({ role: hasHead && t === D.head ? 'headline' : t.size < 11.5 ? 'small' : 'text', ls: [t] });
+    if (b) b.ls.push(t); else out.push({ role: hasHead && t.line === D.head ? 'headline' : t.size < 11.5 ? 'small' : 'text', ls: [t] });
   }
-  const H = out.find(b => b.role === 'headline' || (hasHead && b.ls.includes(D.head))); if (H) H.role = 'headline';
+  const H = out.find(b => b.role === 'headline' || (hasHead && b.ls.some(t => t.line === D.head))); if (H) H.role = 'headline';
   for (const b of out) {
     const L = b.ls, w = Math.max(...L.map(t => t.x1)) - Math.min(...L.map(t => t.x0)), size = L[0].size * s.px;
     Object.assign(b, { x0: Math.min(...L.map(t => t.x0)), x1: Math.max(...L.map(t => t.x1)), y0: L[0].y0, y1: Math.max(...L.map(t => t.y1)) });
@@ -3742,26 +3759,34 @@ function wrapText(g, text, w) {
   for (const t of text.split(' ')) { const n = row ? row + ' ' + t : t; if (row && g.measureText(n).width > w) { out.push(row); row = t; } else row = n; }
   return [...out, row];
 }
-function aiPage(v, B, R) {
+function aiPage(v, B, R, wordsOnly) {
   // draws the new words over the improved page → { canvas, did, words, score, left }
   const s = v.scan, base = improved(v), W = v.why, has = id => W.issues.some(i => i.id === id), c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(base.canvas, 0, 0);
-  const did = base.did.map(d => ({ ...d })), words = [], face = R.serif ? 'Georgia, "Times New Roman", serif' : 'system-ui, "Helvetica Neue", Arial, sans-serif';
+  const did = base.did.map(d => ({ ...d })), words = [], face = { serif: 'Georgia, "Times New Roman", serif', mono: '"Courier New", monospace' }[R.font] || 'system-ui, "Helvetica Neue", Arial, sans-serif';
   const px = (x, y) => [...g.getImageData(Math.max(0, Math.min(s.w - 1, Math.round(x))), Math.max(0, Math.min(s.h - 1, Math.round(y))), 1, 1).data].slice(0, 3);
   const empty = (x0, y0, x1, y1, bg) => {
     x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); if (x0 < 0 || y0 < 0 || x1 >= s.w || y1 >= s.h) return false;
     for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) if (cdist(s.at(x, y), bg) > 18) return false;
     return true;
   };
+  const erase = (x0, y0, x1, y1, bg, fg) => {
+    // cover old words with what's just above and below them, so soft photos and color blends go on behind the new ones
+    x0 = Math.max(0, Math.round(x0)); y0 = Math.max(1, Math.round(y0)); x1 = Math.min(s.w, Math.round(x1)); y1 = Math.min(s.h - 1, Math.round(y1)); const w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) return;
+    const im = g.getImageData(x0, y0 - 1, w, h + 2), d = im.data, end = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, ok = q => cdist(q, bg) <= cdist(q, fg);
+    for (let x = 0; x < w; x++) { let a = end(x, 0), b = end(x, h + 1); const A = ok(a), B = ok(b); if (!A) a = B ? b : bg; if (!B) b = A ? a : bg; for (let y = 1; y <= h; y++) { const i = (y * w + x) * 4, k = y / (h + 1); for (let c = 0; c < 3; c++) d[i + c] = a[c] + (b[c] - a[c]) * k; } }
+    g.putImageData(im, x0, y0 - 1, 0, 1, w, h);
+  };
   let box = base.box || W.box;
   const rows = R.blocks.map(r => ({ ...r, b: B[r.n - 1] })).filter(r => r.b).sort((a, b) => a.b.y0 - b.b.y0);
   for (const r of rows) {
     const b = r.b, was = b.role === 'button' ? box : boxOf(s, b), name = { headline: 'New headline', button: 'New words on the button', text: 'Clearer text', small: 'Shorter, bigger text' }[b.role];
-    const spot = b.role === 'button' ? drawLabel(r) : drawBlock(r);
+    const spot = wordsOnly ? null : b.role === 'button' ? drawLabel(r) : drawBlock(r);
     words.push({ name, was: r.now, now: r.new, drawn: !!spot });
     if (spot) did.push({ t: name, boxes: [spot], from: [was] });
   }
   function drawBlock(r) {
+    if (r.b.ls.some(t => t.stuck)) return null;
     const b = r.b, t = b.ls[0], n = b.ls.length, h = t.size * s.px, gap = n > 1 ? (b.ls[n - 1].y0 - t.y0) / (n - 1) : h * (t.size >= 28 ? 1.15 : 1.45);
     const near = px(b.x0 - 3, b.y0 - 3), bg = cdist(near, t.bg) < 60 ? near : t.bg, need = t.size >= 24 ? 3.1 : 4.6, fg = ratio(t.fg, bg) >= need ? t.fg : passing(t.fg, bg, need) || inkOn(bg);
     const mid = (b.x0 + b.x1) / 2, H = B.find(q => q.role === 'headline'), center = n > 1 ? b.ls.some(q => Math.abs(q.x0 - t.x0) > h * 0.4) : Math.abs(mid - s.w / 2) < s.w * 0.012 || (H && H !== b && Math.abs(mid - (H.x0 + H.x1) / 2) < h * 0.4 && Math.abs(b.x0 - H.x0) > h);
@@ -3773,8 +3798,7 @@ function aiPage(v, B, R) {
     for (let k = top; k >= h * 0.74; k -= Math.max(0.5, h * 0.04)) {
       g.font = `${r.bold ? 700 : 400} ${k}px ${face}`; const L = wrapText(g, r.new, x1 - x0), lh = Math.max(gap * k / h, k * 1.08), tall = k * 0.76 + (L.length - 1) * lh;
       if (b.y0 + tall + k * 0.2 > Math.max(y1, b.y1 + 2) || L.some(q => g.measureText(q).width > x1 - x0 + 1)) continue;
-      g.fillStyle = hex(bg);
-      for (const q of b.ls) { const dot = empty(q.x1 + h * 0.5, q.y0, q.x1 + h * 0.8, q.y1, t.bg) ? h * 0.5 : 4; g.fillRect(q.x0 - 3, q.y0 - 3, q.x1 - q.x0 + 3 + dot, q.y1 - q.y0 + 7); } // a full stop can sit just past the line
+      for (const q of b.ls) erase(q.x0 - 3, q.y0 - 3, q.x1 + 4, q.y1 + 4, bg, q.fg);
       g.fillStyle = hex(fg); g.textBaseline = 'alphabetic'; g.textAlign = center ? 'center' : 'left'; let l = s.w, e = 0;
       L.forEach((q, i) => { const w = g.measureText(q).width, x = center ? mid : x0; g.fillText(q, x, b.y0 + k * 0.76 + i * lh); l = Math.min(l, center ? mid - w / 2 : x0); e = Math.max(e, center ? mid + w / 2 : x0 + w); });
       return { x: l / s.w, y: b.y0 / s.h, w: (e - l) / s.w, h: (tall + k * 0.2) / s.h };
@@ -3786,7 +3810,7 @@ function aiPage(v, B, R) {
     const x = box.x * s.w, y = box.y * s.h, w = box.w * s.w, h = box.h * s.h, t = p.line, k = w / (p.x1 - p.x0 + 1), fill = px(x + Math.max(4, w * 0.05), y + h / 2), out = p.out;
     const size = Math.min(t.size * s.px * k, h * 0.5), pad = h * 0.45; let q = size, tw = 0, X = x, wide = w;
     const fit = z => { g.font = `${r.bold ? 700 : 600} ${z}px ${face}`; return tw = g.measureText(r.new).width; };
-    while (fit(q) > w - 2 * Math.min(pad, w * 0.12) && q > size * 0.8) q -= 0.5;
+    while (fit(q) > w - 2 * Math.min(pad, w * 0.12) && q > size * 0.74) q -= 0.5;
     if (tw > w - 2 * Math.min(pad, w * 0.12)) {
       // still too long: make the button wider if there's nothing next to it
       wide = tw + 2 * pad; const more = wide - w, mid = Math.abs(x + w / 2 - s.w / 2) < s.w * 0.02, m = 8 * s.px;
@@ -3803,13 +3827,31 @@ function aiPage(v, B, R) {
   // no headline or no button on the first screen: open up the page at an empty strip and add them there
   const addHead = has('head') && !R.headline_seen && R.headline, addBtn = ((has('none') && !R.button_seen) || has('fold')) && (R.button || R.blocks.find(r => B[r.n - 1]?.role === 'button')?.new);
   let canvas = c, Y = 0, tall = 0;
-  if (addHead || addBtn) {
+  if ((addHead || addBtn) && !wordsOnly) {
     const H = B.find(b => b.role === 'headline'), menu = Math.max(0, ...s.lines.filter(t => t.y0 / s.px < 90 && t.size < 24).map(t => t.y1)), under = B.filter(b => H && b.role === 'text' && b.y0 > H.y1 && b.y0 < H.y1 + 120 * s.px).map(b => b.y1);
-    Y = emptyRow(s, addHead || !H ? menu + 2 : Math.max(H.y1, ...under) + 2) ?? (addHead || !H ? null : emptyRow(s, menu + 2));
+    const center = !H || (H.ls.length > 1 && Math.abs(H.ls[0].x0 - H.ls[1].x0) > 8) || Math.abs((H.x0 + H.x1) / 2 - s.w / 2) < s.w * 0.02, low = H ? Math.max(H.y1, ...under) : 0, u = s.px;
+    Y = center ? emptyRow(s, addHead || !H ? menu + 2 : low + 2, s.w * 0.2, s.w * 0.8) : emptyRow(s, addHead ? menu + 2 : low + 2, H.x0, Math.min(s.w - 2, H.x0 + (addHead ? 700 : 280) * u));
     const label = addBtn || '', name = addHead ? (label ? 'Added a headline and a button' : 'Added a headline') : 'Added a button on the first screen', copy = [addHead && R.headline, addHead && R.sentence, label].filter(Boolean).join(' / ');
-    if (Y === null) words.push({ name, was: '', now: copy, drawn: false });
+    let over = null;
+    if (Y === null && H && !addHead) {
+      // no strip to open up: put the button over the picture, right under the words, if no other words are there
+      const size = 18 * u; g.font = `700 ${size}px ${face}`; const w = Math.max(150 * u, g.measureText(label).width + 56 * u), h = 54 * u, x = center ? (s.w - w) / 2 : H.x0, m = 14 * u, end = Math.min(s.h, s.w * (s.phone ? 1.6 : 0.62)) - h - m;
+      const calm = y => { // no words or sharp edges there
+        if ([...s.lines, ...s.pills].some(t => t.x0 < x + w + m && t.x1 > x - m && t.y0 < y + h + m && t.y1 > y - m)) return false;
+        let n = 0, sharp = 0; for (let b = y - m; b < y + h + m; b += 2) for (let a = Math.max(0, x - m); a < Math.min(s.w - 3, x + w + m); a += 2) { n++; if (cdist(s.at(Math.round(a), Math.round(b)), s.at(Math.round(a) + 2, Math.round(b))) > 30) sharp++; }
+        return sharp / n < 0.004;
+      };
+      let y = low + 26 * u; while (y < end && !calm(y)) y += 8 * u;
+      if (y < end) {
+        const bg = px(x + w / 2, y + h / 2), fill = [W.button?.fill, ...brandColors(), [255, 255, 255], [29, 78, 216]].find(q => q && (spread(q) >= 60 || q[0] === 255) && ratio(q, bg) >= 3) || inkOn(bg);
+        g.fillStyle = hex(fill); g.beginPath(); g.roundRect(x, y, w, h, 10 * u); g.fill(); g.fillStyle = hex(inkOn(fill)); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(label, x + w / 2, y + h / 2 + size * 0.36);
+        over = box = { x: x / s.w, y: y / s.h, w: w / s.w, h: h / s.h };
+      }
+    }
+    if (over) { did.push({ t: name, boxes: [over], from: [] }); words.push({ name, was: '', now: copy, drawn: true }); }
+    else if (Y === null) words.push({ name, was: '', now: copy, drawn: false });
     else {
-      const u = s.px, bg = px(4, Y), center = !H || H.ls.length > 1 && Math.abs(H.ls[0].x0 - H.ls[1].x0) > 8 || Math.abs((H.x0 + H.x1) / 2 - s.w / 2) < s.w * 0.02, L = [], ink = inkOn(bg), wMax = s.w - 48 * u, pad = (addHead ? 44 : 20) * u;
+      const bg = px(center ? s.w / 2 : H.x0 + 2, Y), L = [], ink = inkOn(bg), wMax = s.w - 48 * u, pad = (addHead ? 44 : 20) * u;
       let y = pad; const add = (t, size, weight, color, wMost, lh) => { g.font = `${weight} ${size}px ${face}`; for (const q of wrapText(g, t, Math.min(wMax, wMost))) { L.push({ q, size, weight, color, y: y + size * 0.8, w: g.measureText(q).width }); y += size * lh; } };
       if (addHead) { add(R.headline, (s.phone ? 32 : 46) * u, 700, ink, (s.phone ? 340 : 820) * u, 1.15); if (R.sentence) { y += 10 * u; add(R.sentence, (s.phone ? 17 : 19) * u, 400, ink, (s.phone ? 340 : 640) * u, 1.45); } y += 18 * u; }
       let bb = null;
@@ -3832,14 +3874,16 @@ function aiPage(v, B, R) {
   // score it with the same check as the page itself
   const sal = computeSaliency(canvas), lum = buildLum(canvas), keep = state.lum, f = whyFold(s, v); state.lum = state.lumFor = lum;
   const D = diagnose(scanPage(canvas), sal, gazePath(sal), state.goal, box, f && f * s.h / canvas.height); state.lum = keep; state.lumFor = null;
+  if (D.score < base.score && !wordsOnly) return aiPage(v, B, R, true); // the new words made it worse: keep them as a list
   return { canvas, box, did, words, score: D.score, left: D.issues, todo: R.todo, ai: true };
 }
-function emptyRow(s, from) {
-  // the first strip that is one color all the way across, on the first screen. Its top line can be cut without cutting through anything
-  const need = Math.round(12 * s.px), end = Math.min(s.h, s.w * (s.phone ? 1.6 : 0.6)); let run = 0;
-  for (let y = Math.max(0, Math.round(from)); y < end; y++) {
-    const o = s.at(2, y); let ok = true; for (let x = 2; x < s.w && ok; x += 2) ok = cdist(s.at(x, y), o) < 10;
-    run = ok && (!run || cdist(o, s.at(2, y - 1)) < 6) ? run + 1 : ok ? 1 : 0; if (run >= need) return y - (need >> 1);
+function emptyRow(s, from, x0, x1) {
+  // the first strip on the first screen that looks the same from top to bottom, and is plain between x0 and x1. The page can be pulled apart there
+  const need = Math.round(12 * s.px), end = Math.min(s.h, s.w * (s.phone ? 1.6 : 0.62)); let run = 0;
+  for (let y = Math.max(1, Math.round(from)); y < end; y++) {
+    let ok = true; for (let x = 0; x < s.w && ok; x += 2) ok = cdist(s.at(x, y), s.at(x, y - 1)) < 8;
+    const o = s.at(Math.round(x0), y); for (let x = Math.round(x0); x < x1 && ok; x += 3) ok = cdist(s.at(x, y), o) < 10;
+    run = ok ? run + 1 : 0; if (run >= need) return y - (need >> 1);
   }
   return null;
 }
