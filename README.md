@@ -122,6 +122,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 
 ### Ways to look at your design
 - **Attention heatmap**: red and yellow show where eyes go first, blue shows where they don't
+- **Ad match**: **Check → Ad match** compares your page with the ad, post or email that sends people to it. You get a match score, both color bars side by side, the ad colors missing from your page, a warning when a dark ad leads to a light page (or the other way round), and whether your main button uses the ad's accent color
 - **Thumb reach**: for phone designs, colors the first screen by how easy it is to reach with one thumb (easy, a stretch, or hard to reach), for right, left or either hand. It tells you if your main button is in a hard spot, below the first screen, or too small to tap (under 44 points)
 - **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
 - **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show

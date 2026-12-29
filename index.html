@@ -376,6 +376,13 @@
     .el button, .saved button { min-width: 40px; min-height: 40px; }
     .el { gap: 4px; }
   }
+  .admscore { display: flex; gap: 14px; align-items: center; margin-top: 12px; } .admscore .num { font-size: 44px; font-weight: 800; line-height: 1; }
+  .adm { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .adm figure { margin: 0; } .adm canvas { display: block; width: 100%; height: auto; max-height: 220px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-bottom: 6px; }
+  .adm figcaption { font-size: 12px; color: var(--muted); margin: 0 0 6px; }
+  .admsw { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
+  .admsw i { display: block; height: 100%; }
+  .admchip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid rgba(128,128,128,.5); margin-right: 4px; }
 </style>
 </head>
 <body class="home">
@@ -411,6 +418,7 @@
     <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check</button>
       <div class="mlist" role="menu" aria-label="Check">
         <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
+        <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
         <button id="realBtn" role="menuitem" title="Your design in sunlight, across the room and without glasses, and the words people can't read there">Real life test</button>
         <button id="glanceBtn" role="menuitem">1-second test</button>
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
@@ -645,6 +653,14 @@
   <p class="hint">Glance opens the page and takes the picture for you. It has to be a page anyone can see without signing in.</p>
   <form class="linkform" id="linkForm2" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check it</button></form>
   <p class="linkmsg" id="linkMsg2" role="status" style="margin-top:8px"></p>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="adDlg" class="wide" aria-labelledby="adTitle">
+  <h2 id="adTitle">Ad match</h2>
+  <p class="hint">People who click an ad expect the page to look like it. When the colors and feel don't match, many think they landed in the wrong place and leave. Add the ad, post or email that sends people to this page. It stays on your device.</p>
+  <label class="btn primary" for="adFile" style="display:block;text-align:center;margin-top:10px">Add the ad</label><input type="file" id="adFile" accept="image/*">
+  <p class="hint" id="adMsg" role="status" style="margin:8px 0 0">You can also paste it here.</p>
+  <div id="adOut"></div>
   <div class="row"><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="rivalDlg" class="wide" aria-labelledby="rivalTitle">
@@ -2555,7 +2571,7 @@ document.addEventListener('paste', e => {
   if (editPaste(e)) { e.preventDefault(); return; }
   const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith('image/'));
   if (!item) return;
-  if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
+  if ($('#adDlg').open) runAdMatch(item.getAsFile()); else if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
 const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
@@ -3761,6 +3777,7 @@ const FREE_TOUR = [
   ['#undoBtn', 'Undo', 'Takes back your last change to the boxes. Ctrl+Z (⌘+Z) does the same.'],
   ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. You can see if the score went up, and your boxes stay.'],
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
+  ['#adBtn', 'Ad match', 'Add the ad, post or email that sends people to your page. Glance checks if the page looks like it, so people know they are in the right place.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#shareBtn', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
@@ -5589,6 +5606,89 @@ $('#findOut').addEventListener('click', e => { const d = e.target.closest('[data
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openFind(); } }, true);
 if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#findBtn kbd').textContent = '\u2318 K';
 
+
+/* ---------- ad match: does the page look like the ad people clicked? ---------- */
+function admLab([r, g, b]) {
+  const R = LIN[r], G = LIN[g], B = LIN[b];
+  const x = fLab((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047), y = fLab(0.2126 * R + 0.7152 * G + 0.0722 * B), z = fLab((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+}
+const admDE = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const admHex = c => '#' + c.map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+function admColors(src) {
+  // the main colors and how much of the picture each one covers
+  const k = Math.min(1, 96 / Math.max(src.width, src.height)), w = Math.max(4, Math.round(src.width * k)), h = Math.max(4, Math.round(src.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(src, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, bins = new Map(); let L = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const key = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | (d[i + 2] >> 4);
+    const b = bins.get(key) || { n: 0, r: 0, g: 0, b: 0 }; b.n++; b.r += d[i]; b.g += d[i + 1]; b.b += d[i + 2]; bins.set(key, b);
+  }
+  const all = [...bins.values()].map(b => { const rgb = [b.r / b.n, b.g / b.n, b.b / b.n]; return { rgb, lab: admLab(rgb.map(Math.round)), n: b.n }; }).sort((a, b) => b.n - a.n);
+  const out = []; // merge look-alike colors so a gradient counts as one color
+  for (const c of all) { const m = out.find(o => admDE(o.lab, c.lab) < 14); if (m) m.n += c.n; else if (out.length < 12) out.push({ ...c }); }
+  const N = w * h; for (const c of all) L += c.lab[0] * c.n;
+  out.forEach(c => { c.share = c.n / N; c.hex = admHex(c.rgb); c.chroma = Math.hypot(c.lab[1], c.lab[2]); });
+  return { colors: out.filter(c => c.share >= 0.015).sort((a, b) => b.share - a.share).slice(0, 7), light: L / N };
+}
+const admSim = (a, b) => Math.max(0, Math.min(1, 1 - (admDE(a.lab, b.lab) - 12) / 30));
+function admCover(from, to) { // like overlapping two color bars: 1 when both use the same colors in the same amounts
+  const F = from.reduce((s, a) => s + a.share, 0) || 1, T = to.reduce((s, b) => s + b.share, 0) || 1;
+  return from.reduce((s, a) => s + Math.min(a.share / F, to.reduce((t, b) => t + admSim(a, b) * b.share / T, 0)), 0);
+}
+function admAnalyze(ad, page, btn) {
+  const A = admColors(ad), P = admColors(page);
+  const color = (admCover(A.colors, P.colors) + admCover(P.colors, A.colors)) / 2;
+  const mood = 1 - Math.min(1, Math.abs(A.light - P.light) / 45);
+  const accent = A.colors.filter(c => c.chroma > 32).sort((a, b) => b.share * b.chroma - a.share * a.chroma)[0] || null;
+  const btnLab = btn && btn.fill ? admLab(btn.fill.map(Math.round)) : null;
+  const accentDE = accent && btnLab ? admDE(accent.lab, btnLab) : null;
+  const accentOk = accent ? (accentDE !== null ? accentDE < 25 : P.colors.some(c => admDE(c.lab, accent.lab) < 25)) : true;
+  const score = Math.round(100 * (0.6 * color + 0.25 * mood + 0.15 * (accentOk ? 1 : 0)));
+  const F = A.colors.reduce((s, a) => s + a.share, 0) || 1, T = P.colors.reduce((s, b) => s + b.share, 0) || 1;
+  const missing = A.colors.filter(a => a.share >= 0.06 && P.colors.reduce((t, b) => t + admSim(a, b) * b.share / T, 0) < 0.3 * a.share / F);
+  return { A, P, color, mood, accent, accentDE, accentOk, score, missing, btn: btnLab ? admHex(btn.fill) : null };
+}
+const admLight = L => L > 62 ? 'light' : L < 38 ? 'dark' : 'medium';
+function admBar(cols) { return `<div class="admsw">${cols.map(c => `<i style="background:${c.hex};flex:${c.share.toFixed(3)}" title="${c.hex} · ${Math.round(c.share * 100)}%"></i>`).join('')}</div>`; }
+function admFirstScreen(page) {
+  // people arrive from the ad on the first screen, so compare against that
+  const phone = isPhone() || page.width / page.height < 0.7, h = Math.min(page.height, Math.round(page.width * (phone ? 844 / 390 : 0.62)));
+  const c = document.createElement('canvas'); c.width = page.width; c.height = h; c.getContext('2d').drawImage(page, 0, 0); return c;
+}
+function admRender(r, adPic, pagePic) {
+  const G = GOALS[state.goal] || GOALS.signup, chip = h => `<span class="admchip" style="background:${h}"></span>${h}`;
+  const tips = [];
+  if (r.color >= 0.7) tips.push(['ok', 'The colors carry over', 'Most of the ad’s colors show up on the page, so people can tell they are in the right place.']);
+  else tips.push([r.color < 0.4 ? 'bad' : '', r.color < 0.4 ? 'The page doesn’t look like the ad' : 'Only some of the ad’s colors carry over', 'People decide in a second or two whether they landed in the right place. Bring the ad’s main colors onto the first screen of the page, for example in the header, the picture or the button.']);
+  if (r.missing.length) tips.push(['bad', 'Missing from the page', r.missing.map(c => `${chip(c.hex)} ${Math.round(c.share * 100)}% of the ad`).join(' &nbsp; ')]);
+  const la = admLight(r.A.light), lp = admLight(r.P.light);
+  if (la !== lp && r.mood < 0.65) tips.push(['bad', `The ad is ${la} but the page is ${lp}`, `A ${la} ad followed by a ${lp} page feels like a jump to somewhere else. Match the background brightness, at least at the top of the page.`]);
+  if (r.accent && r.btn && !r.accentOk) tips.push(['', `Your ${G.noun} doesn’t use the ad’s accent color`, `The ad’s accent is ${chip(r.accent.hex)} and your button is ${chip(r.btn)}. Using the ad’s accent on the button links what people clicked to what they should do next. Check that the words on it stay readable.`]);
+  else if (r.accent && r.btn) tips.push(['ok', `Your ${G.noun} matches the ad`, `It uses the same accent color as the ad (${chip(r.accent.hex)}).`]);
+  const col = grade(r.score)[0];
+  $('#adOut').innerHTML = `<div class="admscore"><div class="num" style="color:${col}">${r.score}</div><div><b>Ad match</b><div class="muted">How much your page looks like the ad, from its colors and brightness. It doesn't read the words, so also check that your headline repeats the ad's promise.</div></div></div>
+    <div class="adm"><figure><figcaption>The ad</figcaption><span id="admAd"></span>${admBar(r.A.colors)}</figure><figure><figcaption>Your page, first screen</figcaption><span id="admPage"></span>${admBar(r.P.colors)}</figure></div>
+    <div style="margin-top:12px">${tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b><div>${why}</div></div>`).join('')}</div>`;
+  $('#admAd').append(adPic); $('#admPage').append(pagePic);
+}
+async function runAdMatch(file) {
+  const v = curV(); if (!file) return;
+  if (!v) { $('#adMsg').textContent = 'Add your own page first: close this and tap Upload.'; return; }
+  $('#adMsg').textContent = 'Comparing…'; await breathe();
+  try {
+    const img = await openPicture(file); if (!v.scan) runWhy(v);
+    const first = admFirstScreen(v.views.original), r = admAnalyze(img, first, v.why && v.why.button);
+    state.adMatch = r; admRender(r, shrink(img, 600, 440), shrink(first, 600, 440)); $('#adMsg').textContent = 'Add a different ad to compare again.';
+  } catch (e) { console.error(e); $('#adMsg').textContent = "Couldn't open that picture. Try a PNG or JPG."; }
+}
+$('#adBtn').addEventListener('click', () => {
+  $('#adMsg').textContent = curV() ? 'You can also paste it here.' : 'Add your own page first: close this and tap Upload.';
+  $('#adDlg').showModal();
+});
+$('#adFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; runAdMatch(f); });
+$('#adDlg').addEventListener('dragover', e => e.preventDefault());
+$('#adDlg').addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); runAdMatch(e.dataTransfer.files[0]); });
 render(); renderList(); update(); renderWhy(); restore(); openShared();
 })();
 </script>
