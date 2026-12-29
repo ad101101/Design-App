@@ -61,7 +61,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
 
 ### Check a video
-Open **File → Check a video**, or drop a video on the page. It works with ads, promos and screen recordings up to 3 minutes long, and it's free.
+Open **File → Upload a video**, or drop a video on the page. It opens in the main window, with its frames under it and the score and fixes in the side panel. It works with ads, promos and screen recordings up to 3 minutes long, and it's free.
 
 - **Video score** from 0 to 100 and a list of what may make people scroll on, worst first. Tap a problem to jump to that moment
 
