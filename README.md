@@ -229,6 +229,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 
 - HTML, CSS and JavaScript in a single page, with no libraries, hosted on Cloudflare Pages
 - The HTML Canvas API for image processing and drawing
+- The QR code maker is based on the [QR Code generator library](https://www.nayuki.io/page/qr-code-generator-library) by Project Nayuki (MIT License, see [LICENSE](LICENSE))
 
 ## Website
 
