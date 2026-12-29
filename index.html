@@ -229,7 +229,7 @@
   .muted { color: var(--muted); }
   #toolbar { flex: 1; padding: 0; gap: 2px; border: none; } @media (min-width: 901px) { #toolbar { flex-wrap: nowrap; } }
   @media (min-width: 901px) and (max-width: 1240px) { #findBtn { min-width: 40px; width: 40px; padding: 0; justify-content: center; } #findBtn span, #findBtn kbd { display: none; } }
-  @media (min-width: 901px) and (max-width: 1100px) { .mbtn { min-width: 0; padding: 6px 7px; } #edMain button { padding: 7px 9px; font-size: 14px; } body > header h1 { margin-right: 4px; } }
+  @media (min-width: 901px) and (max-width: 1100px) { #toolbar .mbtn { min-width: 0; padding: 6px 7px; } #edMain button { padding: 7px 9px; font-size: 14px; } body > header h1 { margin-right: 4px; } }
   .menu { position: relative; }
   .mbtn { white-space: nowrap; min-width: 84px; padding: 6px 12px 6px 16px; background: transparent; text-align: center; } .mbtn::after { content: ''; display: inline-block; width: 14px; height: 14px; margin-left: 5px; vertical-align: -2px; background: currentColor; opacity: .55; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
   @media (max-width: 900px) { #toolbar .menu { flex: 1 1 auto; } .mbtn { min-width: 0; width: 100%; padding-left: 4px; padding-right: 4px; white-space: nowrap; } .mbtn::after { margin-left: 2px; } }
@@ -5250,8 +5250,8 @@ function firstLab(v, at) {
   const kind = !top || top[0] / n < 0.38 ? 'pic' : cdist(fill, out) > 9 ? 'fill' : words ? 'text' : 'pic', mark = words ? words.fg : null;
   const vivid = kind === 'fill' && spread(fill) >= 110 && ratio(fill, out) >= 2, fresh = freshColor(s, out), strong = kind === 'text' && ratio(fresh, out) < 4.5 ? passing(fresh, out, 4.5) || inkOn(out) : fresh; // a part that is already colorful keeps its color
   const mix = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k);
-  // words can only fade as far as they stay easy to read
-  const most = els.map(e => { let k = 0.85; for (const t of s.lines) if (within(boxOf(s, t), e)) while (k > 0 && ratio(mix(t.fg, t.bg, k), t.bg) < 4.5) k -= 0.05; return Math.max(0, k); });
+  // blocks of text only fade as far as they stay easy to read. A few words on a picture or badge fade with it
+  const most = els.map(e => { let k = 0.85; const mine = s.lines.filter(t => within(boxOf(s, t), e)); if (mine.reduce((a, t) => { const b = boxOf(s, t); return a + b.w * b.h; }, 0) > 0.25 * e.w * e.h) for (const t of mine) while (k > 0 && ratio(mix(t.fg, t.bg, k), t.bg) < 4.5) k -= 0.05; return Math.max(0, k); });
   const draw = o => {
     // o: big (times), color (0 to 1), quiet (0 to 1)
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), im = new ImageData(new Uint8ClampedArray(D), W, H), d = im.data; let list = els;
