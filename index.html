@@ -5248,10 +5248,10 @@ function firstLab(v, at) {
   for (let y = rt.y0; y < rt.y1; y += 2) for (let x = rt.x0; x < rt.x1; x += 2) { const c = px(x, y), k = (c[0] >> 4) << 8 | (c[1] >> 4) << 4 | c[2] >> 4, b = bins.get(k) || [0, 0, 0, 0]; b[0]++; for (let q = 0; q < 3; q++) b[q + 1] += c[q]; bins.set(k, b); n++; }
   const top = [...bins.values()].sort((a, b) => b[0] - a[0])[0], fill = top ? [1, 2, 3].map(q => top[q] / top[0]) : out, words = s.lines.filter(t => within(boxOf(s, t), T)).sort((a, b) => b.size - a.size)[0];
   const kind = !top || top[0] / n < 0.38 ? 'pic' : cdist(fill, out) > 9 ? 'fill' : words ? 'text' : 'pic', mark = words ? words.fg : null;
-  const vivid = kind === 'fill' && spread(fill) >= 110 && ratio(fill, out) >= 2, strong = freshColor(s, out); // a part that is already colorful keeps its color
+  const vivid = kind === 'fill' && spread(fill) >= 110 && ratio(fill, out) >= 2, fresh = freshColor(s, out), strong = kind === 'text' && ratio(fresh, out) < 4.5 ? passing(fresh, out, 4.5) || inkOn(out) : fresh; // a part that is already colorful keeps its color
   const mix = (a, b, k) => a.map((q, i) => q + (b[i] - q) * k);
   // words can only fade as far as they stay easy to read
-  const most = els.map(e => { let k = 0.85; for (const t of s.lines) if (within(boxOf(s, t), e) && t.ratio >= 4.5) while (k > 0 && ratio(mix(t.fg, t.bg, k), t.bg) < 4.5) k -= 0.05; return Math.max(0, k); });
+  const most = els.map(e => { let k = 0.85; for (const t of s.lines) if (within(boxOf(s, t), e)) while (k > 0 && ratio(mix(t.fg, t.bg, k), t.bg) < 4.5) k -= 0.05; return Math.max(0, k); });
   const draw = o => {
     // o: big (times), color (0 to 1), quiet (0 to 1)
     const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }), im = new ImageData(new Uint8ClampedArray(D), W, H), d = im.data; let list = els;
@@ -5318,9 +5318,10 @@ async function runFirst(at) {
   const nth = q => ['first', 'second', 'third', 'fourth', 'fifth'][q] || `number ${q + 1}`, nice = q => (Math.round(q * 100) / 100).toString(), from = lab.kind === 'text' ? lab.mark : lab.fill, fades = q => lab.louder.map(i => [name(i), Math.round(100 * Math.min(q, lab.most[i]))]).filter(x => x[1] > 0);
   const TITLE = { size: 'Make it bigger', color: 'Give it a stronger color', quiet: 'Quiet what is louder', both: 'Do a little of each' };
   msg.textContent = won.length ? `“${name(at)}” is noticed ${nth(lab.now.rank)} now. ${won.length === 1 ? 'This gets it to first.' : 'Any one of these gets it to first, smallest change first.'}` : `“${name(at)}” is noticed ${nth(lab.now.rank)} now. None of the changes I tried gets it to first. This one gets it to ${nth(close.rank)}.`;
-  out.innerHTML = firstPicks.map((t, i) => { const o = t.o, li = []; if (o.big > 1.01) li.push(`Size: ${nice(o.big)} times bigger`); if (o.color) li.push(lab.kind === 'pic' ? `Color: ${Math.round(140 * o.color)}% more color` : `Color: ${hex(from)} to ${hex(t.newFill)}`); if (o.quiet) for (const [q, by] of fades(o.quiet)) li.push(`Fade “${esc(q)}” by ${by}%`);
+  out.innerHTML = `<div class="card now"><b>Now</b><div class="big">${pct(lab.now.share)} <small>of the attention</small></div></div>` + firstPicks.map((t, i) => { const o = t.o, li = []; if (o.big > 1.01) li.push(`Size: ${nice(o.big)} times bigger`); if (o.color) li.push(lab.kind === 'pic' ? `Color: ${Math.round(140 * o.color)}% more color` : `Color: ${hex(from)} to ${hex(t.newFill)}`); if (o.quiet) for (const [q, by] of fades(o.quiet)) li.push(`Fade “${esc(q)}” by ${by}%`);
     return `<div class="card" data-n="${i}"><b>${TITLE[t.id]}</b><div class="big">${pct(lab.now.share)} to ${pct(t.share)} <small>of the attention</small></div><ul>${li.map(q => `<li>${q}</li>`).join('')}</ul><button type="button" data-use="${i}" class="${i ? '' : 'primary'}">Use this</button></div>`; }).join('');
-  out.querySelectorAll('.card').forEach(d => d.prepend(firstPicks[+d.dataset.n].c));
+  const was = document.createElement('canvas'); was.width = lab.src.width; was.height = lab.src.height; was.getContext('2d').drawImage(lab.src, 0, 0);
+  out.querySelectorAll('.card').forEach(d => d.prepend(d.dataset.n ? firstPicks[+d.dataset.n].c : was));
 }
 $('#firstPick').addEventListener('click', e => { const b = e.target.closest('[data-first]'); if (b) runFirst(+b.dataset.first); });
 $('#firstOut').addEventListener('click', e => {
@@ -5331,9 +5332,12 @@ $('#firstOut').addEventListener('click', e => {
 $('#firstDlg').addEventListener('close', () => { firstRun++; });
 function openFirst() {
   if (!state.img) return; if (state.edit) exitEdit(); if (state.els.length < 2) runAutoFind();
-  $('#firstDlg').showModal(); const v = curV(); $('#firstOut').innerHTML = '';
+  const v = curV(); if (!v.scan) runWhy(v); const main = v.why && v.why.box;
+  // the main button is what people ask about most, so it is always one of the choices
+  if (main && !state.els.some(e => within(main, e) && e.w * e.h < main.w * main.h * 6)) { snap(); state.nextId++; state.els.unshift({ x: main.x, y: main.y, w: main.w, h: main.h, label: 'Main button' }); state.sel = -1; update(); }
+  $('#firstDlg').showModal(); $('#firstOut').innerHTML = '';
   if (state.els.length < 2) { $('#firstPick').innerHTML = ''; $('#firstMsg').textContent = 'Glance needs at least two parts to compare. Close this and drag a box around each one.'; return; }
-  const n = state.els.findIndex(e => roleOf(e.label || '') === 'button'); runFirst(state.sel >= 0 ? state.sel : Math.max(0, n));
+  const n = main ? state.els.findIndex(e => within(main, e) && e.w * e.h < main.w * main.h * 6) : -1; runFirst(state.sel >= 0 ? state.sel : Math.max(0, n));
 }
 for (const id of ['#firstBtn', '#firstBtn2']) $(id).addEventListener('click', openFirst);
 
