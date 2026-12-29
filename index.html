@@ -167,6 +167,7 @@
   .fixbar .btn, .fixbar button { display: block; width: 100%; text-align: center; } .fixbar .hint { margin: 0 0 8px; }
   .again { font-size: 13px; color: var(--warn); font-weight: 600; }
   .recheck { margin-top: 10px; } .recheck b { font-size: 15px; } .recheck h5 { margin: 8px 0 2px; font-size: 13px; } .recheck ul { margin: 0; } .recheck .gone { list-style: none; padding: 0; } .recheck button { margin-top: 10px; font-size: 13px; }
+  .aiw s { display: block; color: var(--muted); } .row2 { display: flex; gap: 8px; margin: 10px 0; } .row2 > * { flex: 1; }
   .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
   .tryit { display: grid; gap: 8px; } .tryit button { text-align: left; padding: 8px 12px; font-size: 15px; line-height: 1.35; } .tryit span { display: block; font-size: 13px; color: var(--muted); }
@@ -358,6 +359,7 @@
       </div>
       <div class="menu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro ▾</button>
         <div class="mlist" role="menu" aria-label="Pro">
+          <button id="aiBtn" class="gold" role="menuitem" title="AI writes a better headline, button and text, and makes the design fixes on a copy of your page.">Fix it with AI<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button id="rivalBtn" class="gold" role="menuitem" title="Your page next to theirs: both scores, and what they do better.">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button id="manyBtn" class="gold" role="menuitem" title="Up to 12 screenshots at once, sorted by what to fix first.">Check many pages<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
           <button id="testBtn" class="gold" role="menuitem" title="Tries different colors on your real button and ranks which one people notice most.">Test button colors<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>
@@ -421,7 +423,7 @@
         <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
         <p class="linkmsg" id="linkMsg" role="status" hidden></p>
         <div style="display:flex; gap:8px"><label class="btn" for="file">Upload a screenshot</label><button id="demoBtn2">Try an example</button></div>
-        <div style="font-size:13px">You can also drop or paste (Ctrl/⌘+V) a screenshot here. Screenshots never leave your device.</div>
+        <div style="font-size:13px">You can also drop or paste (Ctrl/⌘+V) a screenshot here. Screenshots stay on your device unless you use Fix it with AI.</div>
         <ol class="steps">
           <li><span><b>See</b> the problems on your page, worst first</span></li>
           <li><span><b>Compare</b> it with an improved copy, both scored</span></li>
@@ -482,7 +484,7 @@
     </details>
 
     <details class="sec" data-sec="about"><summary><span>About the model</span></summary>
-    <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and everything runs locally in your browser. Your images never leave your device.</p>
+    <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and it runs locally in your browser. Your images stay on your device unless you use Fix it with AI.</p>
     </details>
     <p class="hint legal"><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a> · <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></p>
   </aside>
@@ -502,6 +504,7 @@
   <div id="proBuy">
     <div><b>$5, one time.</b> No subscription. Everything that's free now stays free.</div>
     <ul>
+      <li><b>Fix it with AI</b>: new words for your headline, button and text, with the design fixes made for you on a copy of your page</li>
       <li><b>Compare with a competitor</b>: both pages scored side by side, and what they do better</li>
       <li><b>Check many pages</b>: up to 12 at once, sorted by what to fix first</li>
       <li><b>Test button colors</b>: see which color gets your button noticed most</li>
@@ -574,6 +577,16 @@
   <p class="hint" id="manyMsg" role="status" style="margin:8px 0 0"></p>
   <div id="manyOut"></div>
   <div class="row"><button type="button" id="manyCopy" hidden>Copy the list</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="aiDlg" aria-labelledby="aiTitle">
+  <h2 id="aiTitle">Fix it with AI</h2>
+  <form id="aiForm">
+    <p class="hint">AI writes a better headline, button and text for your page, and Glance makes the design fixes. You get a finished copy to compare with yours. Your real website isn't changed.</p>
+    <label class="field">Anything the AI should know? (optional)<input id="aiNote" maxlength="300" autocomplete="off" placeholder="Example: I run a bakery in Austin and want more cake orders"></label>
+    <p class="hint">This sends a picture of the top of your page, and what you type here, to an AI hosted by Cloudflare. Glance doesn't save them. Don't use it on a page with private details. <a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a></p>
+    <p class="linkmsg" id="aiMsg" role="status"></p>
+    <div class="row"><button type="button" data-close>Close</button><button class="primary" id="aiGo">Fix my page</button></div>
+  </form>
 </dialog>
 <dialog id="testDlg" class="wide" aria-labelledby="testTitle">
   <h2 id="testTitle">Test button colors</h2>
@@ -673,7 +686,7 @@
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>✏️ Add to picture</b> to edit it: add text, shapes, icons, pictures and drawings, or move parts of the page itself. Watch the score change, then <b>Save picture</b>.</li>
     </ol>
-    <p class="hint" style="margin-top:12px">Your images never leave your device.</p>
+    <p class="hint" style="margin-top:12px">Your images stay on your device unless you use Fix it with AI.</p>
     <button class="primary" id="helpClose" style="width:100%;margin-top:6px">Got it</button>
   </div>
 </div>
@@ -1803,7 +1816,7 @@ const isPage = s => s.lines.length >= 3 || s.pills.length > 0;
 function runWhy(v) {
   // reads the page once per picture, then works out the problems for the chosen goal
   if (!v.scan) v.scan = scanPage(v.img);
-  const s = v.scan; v.better = null; v.issue = -1;
+  const s = v.scan; v.better = v.ai = null; v.issue = -1;
   if (!v.force && !isPage(s)) { v.why = { notPage: true, issues: [], score: null, box: null }; return; }
   state.lumFor = v.lum;
   v.why = diagnose(s, v.sal, v.gaze, state.goal, whyBox(v), whyFold(s, v));
@@ -1811,6 +1824,7 @@ function runWhy(v) {
 }
 function improved(v) {
   if (!v.scan) runWhy(v); // the picture was just edited
+  if (v.ai) return v.ai; // the version made by "Fix it with AI"
   if (v.better) return v.better;
   if (v.why.notPage) return v.better = { canvas: v.scan.cv, did: [], score: null, left: [] };
   const b = improvePage(v.scan, v.why), c = b.canvas;
@@ -1888,7 +1902,8 @@ function renderWhy() {
     ${b ? '' : recheckCard(v)}
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
-    ${b ? '' : `<button class="gold" id="whyRival" style="width:100%${n ? '' : ';margin-top:10px'}">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
+    ${b && b.ai ? aiCard(b) : `<button class="gold" id="aiFix" style="width:100%;margin:${b || !n ? '10px' : '0'} 0 10px">Fix it with AI<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
+    ${b ? '' : `<button class="gold" id="whyRival" style="width:100%">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro">🔒</span></button>`}
     ${b ? '' : '<button id="whyShare" style="width:100%;margin-top:10px">Share my score</button>'}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${b ? '' : fixBar(v)}
@@ -1980,8 +1995,8 @@ function drawBetter() {
     caption(v.why.notPage ? 'Not a web page' : 'Nothing was changed', 0, canvas.width, dpr, ink); return true;
   }
   const R = fit(b.canvas, wide ? half : 0, wide ? half : canvas.width, top, dpr);
-  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); if (!state.noMarks) drawDid(ctx, A, b.did); }
-  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); if (!state.noMarks) drawDid(ctx, R, b.did); caption(`Improved preview · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
+  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); if (!state.noMarks) drawDid(ctx, A, b.did.map(d => ({ ...d, boxes: d.from || d.boxes }))); }
+  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); if (!state.noMarks) drawDid(ctx, R, b.did); caption(`${b.ai ? 'Fixed with AI' : 'Improved preview'} · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
   if (wide) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
   return true;
 }
@@ -3618,9 +3633,10 @@ const FREE_TOUR = [
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
-  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: fix your page with AI, compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
+  ['#aiBtn', 'Pro: fix it with AI', 'AI reads your page, writes a better headline, button and text, and makes the design fixes on a copy. Check the words, then use them on your real page.'],
   ['#rivalBtn', 'Pro: compare with a competitor', 'Add a screenshot of their page. You see both scores, and what each page does better.'],
   ['#manyBtn', 'Pro: check many pages', 'Add up to 12 screenshots at once. The page that needs the most work comes first.'],
   ['#testBtn', 'Pro: test button colors', 'Tries different colors on your button and ranks which one gets noticed most.'],
@@ -3671,6 +3687,251 @@ if (!store.get('glance:tutorialOffered') && !store.get('glance:toured')) {
   setTimeout(() => { if (!document.querySelector('dialog[open]') && !state.img) { store.set('glance:tutorialOffered', true); $('#tutOffer').showModal(); } }, 900);
 }
 addEventListener('resize', placeTour); addEventListener('scroll', placeTour, true);
+
+/* ---------- fix it with AI: an AI on the website's server writes new words, and they are drawn into the improved page ---------- */
+const AI_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/fix';
+const AI_ERR = {
+  license: "Your license key didn't work. Paste it again in the Pro window.",
+  mine: "You've used all your AI fixes for today. They start again tomorrow.",
+  limit: "Glance has used up today's AI fixes. They start again tomorrow. The improved page without AI still works.",
+  busy: 'The AI is busy right now. Try again in a minute.',
+  bad: "The AI couldn't read this page. Try a clearer screenshot.",
+  unavailable: "The AI isn't working right now. Try again later.",
+};
+function wholeLine(s, t) {
+  // the scan can stop before the last letters or a full stop: follow the words to both sides until there's a real gap
+  let from = 0; const h = t.size * s.px, gap = Math.round(h * (t.size >= 24 ? 0.95 : 0.7)), most = h * 16;
+  const ink = x => { for (let y = t.y0; y <= t.y1; y++) { const q = s.at(x, y); if (cdist(q, t.fg) < cdist(q, t.bg)) return true; } return false; }; // closer to the text's color than to what's behind it
+  const go = (x, d) => {
+    let end = x, run = 0; // `run`: how long it goes on without a break. Letters have breaks, a picture or a line doesn't
+    for (let k = x + d; Math.abs(k - end) <= gap && k >= 0 && k < s.w; k += d) {
+      if (Math.abs(k - x) > most) return null;
+      if (!ink(k)) { run = 0; continue; }
+      if (!run++) from = end; end = k; if (run > h * 1.4) return from === x && Math.abs(k - x) < h * 1.6 ? null : from;
+    }
+    return end;
+  };
+  const a = go(t.x0, -1), b = go(t.x1, 1);
+  return { ...t, x0: a ?? t.x0, x1: b ?? t.x1, line: t, stuck: a === null || b === null }; // stuck: something else touches it, so new words can't replace it cleanly
+}
+function aiBlocks(v) {
+  // the pieces of text worth rewriting: the headline, the button, and the text on the first screen
+  const s = v.scan, D = v.why, fold = whyFold(s, v) || 1, pics = inPictures(s), out = [], hasHead = !D.issues.some(i => i.id === 'head');
+  for (let t of s.lines) {
+    const mine = D.button && t === D.button.line; if (mine) { out.push({ role: 'button', ls: [t] }); continue; }
+    if (pics.has(t) || t.pill || out.some(b => b.ls.some(q => q.y0 < t.y1 && q.y1 > t.y0 && t.x0 >= q.x0 - 2 && t.x1 <= q.x1 + 2)) || t.n < 3 || t.size > 160 || t.y0 > fold * s.h || (D.box && within(boxOf(s, t), D.box))) continue;
+    if (t.y0 / s.px < 90 && t.size < 24) continue; // the menu
+    t = wholeLine(s, t); if (t.x0 < 4 || t.x1 > s.w - 5) continue; // cut off by the edge
+    const b = out.find(b => { // the next line of the same paragraph or headline
+      const p = b.ls[b.ls.length - 1], big = t.size >= 28, h = t.size * s.px, step = t.y0 - p.y0; if (b.role === 'button') return false;
+      return Math.abs(p.size - t.size) < t.size * 0.16 && (big || cdist(p.fg, t.fg) < 50) && cdist(p.bg, t.bg) < 14 && step > h * 0.7 && step < h * 2
+        && (Math.abs(p.x0 - t.x0) < h * 0.4 || Math.abs(p.x0 + p.x1 - t.x0 - t.x1) < h * 0.8);
+    });
+    if (b) b.ls.push(t); else out.push({ role: hasHead && t.line === D.head ? 'headline' : t.size < 11.5 ? 'small' : 'text', ls: [t] });
+  }
+  const H = out.find(b => b.role === 'headline' || (hasHead && b.ls.some(t => t.line === D.head))); if (H) H.role = 'headline';
+  for (const b of out) {
+    const L = b.ls, w = Math.max(...L.map(t => t.x1)) - Math.min(...L.map(t => t.x0)), size = L[0].size * s.px;
+    Object.assign(b, { x0: Math.min(...L.map(t => t.x0)), x1: Math.max(...L.map(t => t.x1)), y0: L[0].y0, y1: Math.max(...L.map(t => t.y1)) });
+    b.max = Math.round(b.role === 'button' ? Math.max(18, w / size / 0.5) : Math.max(b.role === 'headline' ? 28 : 16, L.length * w / size / 0.5));
+  }
+  const at = H || out[0], far = b => (b.role === 'headline' ? -2 : b.role === 'button' ? -1 : Math.abs(b.y0 - at.y1) + (b.x0 > at.x1 ? s.w : 0));
+  return out.filter(b => b.role === 'button' || b.role === 'headline' || b.max >= 24).sort((a, b) => far(a) - far(b)).slice(0, 8);
+}
+const jpeg64 = c => c.toDataURL('image/jpeg', 0.8).split(',')[1];
+function aiRequest(v, note = '') {
+  // two small pictures: the first screen, and each piece of text with its number
+  const s = v.scan, B = aiBlocks(v), fold = whyFold(s, v) || 1, sh = Math.min(s.h, Math.round(Math.min(fold * s.h, s.w * 2.2))), k = Math.min(1, 1000 / s.w, 1200 / sh);
+  const P = document.createElement('canvas'); P.width = Math.round(s.w * k); P.height = Math.round(sh * k);
+  const pg = P.getContext('2d'); pg.imageSmoothingQuality = 'high'; pg.drawImage(s.cv, 0, 0, s.w, sh, 0, 0, P.width, P.height);
+  let sheet = '';
+  if (B.length) {
+    const W = 900, pad = 12, rows = B.map(b => { const m = Math.round(4 * s.px), x = Math.max(0, b.x0 - m), y = Math.max(0, b.y0 - m), w = Math.min(s.w, b.x1 + m) - x, h = Math.min(s.h, b.y1 + m) - y, z = Math.min((W - 80) / w, 30 / (b.ls[0].size * s.px), 2.5); return { x, y, w, h, z }; });
+    const S = document.createElement('canvas'); S.width = W; S.height = Math.round(rows.reduce((n, r) => n + Math.max(34, r.h * r.z) + pad, pad));
+    const g = S.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, S.width, S.height); g.imageSmoothingQuality = 'high'; g.textBaseline = 'top'; g.font = '700 28px system-ui, sans-serif';
+    let y = pad; rows.forEach((r, i) => { g.fillStyle = '#d00000'; g.fillText(i + 1, 14, y); g.drawImage(s.cv, r.x, r.y, r.w, r.h, 64, y, r.w * r.z, r.h * r.z); y += Math.max(34, r.h * r.z) + pad; });
+    sheet = jpeg64(S);
+  }
+  return { B, body: { goal: state.goal, note, page: jpeg64(P), sheet, blocks: B.map(b => ({ role: b.role, max: b.max })), issues: v.why.issues.map(i => i.id) } };
+}
+function wrapText(g, text, w) {
+  const out = []; let row = '';
+  for (const t of text.split(' ')) { const n = row ? row + ' ' + t : t; if (row && g.measureText(n).width > w) { out.push(row); row = t; } else row = n; }
+  return [...out, row];
+}
+function aiPage(v, B, R, wordsOnly) {
+  // draws the new words over the improved page → { canvas, did, words, score, left }
+  const s = v.scan, base = improved(v), W = v.why, has = id => W.issues.some(i => i.id === id), c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(base.canvas, 0, 0);
+  const did = base.did.map(d => ({ ...d })), words = [], face = { serif: 'Georgia, "Times New Roman", serif', mono: '"Courier New", monospace' }[R.font] || 'system-ui, "Helvetica Neue", Arial, sans-serif';
+  const px = (x, y) => [...g.getImageData(Math.max(0, Math.min(s.w - 1, Math.round(x))), Math.max(0, Math.min(s.h - 1, Math.round(y))), 1, 1).data].slice(0, 3);
+  const empty = (x0, y0, x1, y1, bg) => {
+    x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); if (x0 < 0 || y0 < 0 || x1 >= s.w || y1 >= s.h) return false;
+    for (let y = y0; y <= y1; y += 2) for (let x = x0; x <= x1; x += 2) if (cdist(s.at(x, y), bg) > 18) return false;
+    return true;
+  };
+  const erase = (x0, y0, x1, y1, bg, fg) => {
+    // cover old words with what's just above and below them, so soft photos and color blends go on behind the new ones
+    x0 = Math.max(0, Math.round(x0)); y0 = Math.max(1, Math.round(y0)); x1 = Math.min(s.w, Math.round(x1)); y1 = Math.min(s.h - 1, Math.round(y1)); const w = x1 - x0, h = y1 - y0; if (w < 1 || h < 1) return;
+    const im = g.getImageData(x0, y0 - 1, w, h + 2), d = im.data, end = (x, y) => { const i = (y * w + x) * 4; return [d[i], d[i + 1], d[i + 2]]; }, ok = q => cdist(q, bg) <= cdist(q, fg);
+    for (let x = 0; x < w; x++) { let a = end(x, 0), b = end(x, h + 1); const A = ok(a), B = ok(b); if (!A) a = B ? b : bg; if (!B) b = A ? a : bg; for (let y = 1; y <= h; y++) { const i = (y * w + x) * 4, k = y / (h + 1); for (let c = 0; c < 3; c++) d[i + c] = a[c] + (b[c] - a[c]) * k; } }
+    g.putImageData(im, x0, y0 - 1, 0, 1, w, h);
+  };
+  let box = base.box || W.box;
+  const rows = R.blocks.map(r => ({ ...r, b: B[r.n - 1] })).filter(r => r.b).sort((a, b) => a.b.y0 - b.b.y0);
+  for (const r of rows) {
+    const b = r.b, was = b.role === 'button' ? box : boxOf(s, b), name = { headline: 'New headline', button: 'New words on the button', text: 'Clearer text', small: 'Shorter, bigger text' }[b.role];
+    const spot = wordsOnly ? null : b.role === 'button' ? drawLabel(r) : drawBlock(r);
+    words.push({ name, was: r.now, now: r.new, drawn: !!spot });
+    if (spot) did.push({ t: name, boxes: [spot], from: [was] });
+  }
+  function drawBlock(r) {
+    if (r.b.ls.some(t => t.stuck)) return null;
+    const b = r.b, t = b.ls[0], n = b.ls.length, h = t.size * s.px, gap = n > 1 ? (b.ls[n - 1].y0 - t.y0) / (n - 1) : h * (t.size >= 28 ? 1.15 : 1.45);
+    const near = px(b.x0 - 3, b.y0 - 3), bg = cdist(near, t.bg) < 60 ? near : t.bg, need = t.size >= 24 ? 3.1 : 4.6, fg = ratio(t.fg, bg) >= need ? t.fg : passing(t.fg, bg, need) || inkOn(bg);
+    const mid = (b.x0 + b.x1) / 2, H = B.find(q => q.role === 'headline'), center = n > 1 ? b.ls.some(q => Math.abs(q.x0 - t.x0) > h * 0.4) : Math.abs(mid - s.w / 2) < s.w * 0.012 || (H && H !== b && Math.abs(mid - (H.x0 + H.x1) / 2) < h * 0.4 && Math.abs(b.x0 - H.x0) > h);
+    // room to grow into: to the side for a short line, and below
+    let x0 = b.x0, x1 = b.x1, y1 = b.y1; const step = Math.max(4, Math.round(h / 4)), most = Math.max((b.x1 - b.x0) * 1.35, h * 18);
+    while (x1 - x0 < most && (center ? empty(x0 - step * 3, b.y0, x0 - 3, b.y1, t.bg) && empty(x1 + 3, b.y0, x1 + step * 3, b.y1, t.bg) : empty(x1 + 3, b.y0, x1 + step * 3, b.y1, t.bg))) { x1 += step; if (center) x0 -= step; }
+    while (y1 < b.y1 + gap * 2 && empty(b.x0, y1 + 3, b.x1, y1 + step + h * 0.6, t.bg)) y1 += step;
+    const top = Math.max(h, b.role === 'small' ? 15 * s.px : 0);
+    for (let k = top; k >= h * 0.74; k -= Math.max(0.5, h * 0.04)) {
+      g.font = `${r.bold ? 700 : 400} ${k}px ${face}`; const L = wrapText(g, r.new, x1 - x0), lh = Math.max(gap * k / h, k * 1.08), tall = k * 0.76 + (L.length - 1) * lh;
+      if (b.y0 + tall + k * 0.2 > Math.max(y1, b.y1 + 2) || L.some(q => g.measureText(q).width > x1 - x0 + 1)) continue;
+      for (const q of b.ls) erase(q.x0 - 3, q.y0 - 3, q.x1 + 4, q.y1 + 4, bg, q.fg);
+      g.fillStyle = hex(fg); g.textBaseline = 'alphabetic'; g.textAlign = center ? 'center' : 'left'; let l = s.w, e = 0;
+      L.forEach((q, i) => { const w = g.measureText(q).width, x = center ? mid : x0; g.fillText(q, x, b.y0 + k * 0.76 + i * lh); l = Math.min(l, center ? mid - w / 2 : x0); e = Math.max(e, center ? mid + w / 2 : x0 + w); });
+      return { x: l / s.w, y: b.y0 / s.h, w: (e - l) / s.w, h: (tall + k * 0.2) / s.h };
+    }
+    return null;
+  }
+  function drawLabel(r) {
+    const p = W.button; if (!p || !box) return null;
+    const x = box.x * s.w, y = box.y * s.h, w = box.w * s.w, h = box.h * s.h, t = p.line, k = w / (p.x1 - p.x0 + 1), fill = px(x + Math.max(4, w * 0.05), y + h / 2), out = p.out;
+    const size = Math.min(t.size * s.px * k, h * 0.5), pad = h * 0.45; let q = size, tw = 0, X = x, wide = w;
+    const fit = z => { g.font = `${r.bold ? 700 : 600} ${z}px ${face}`; return tw = g.measureText(r.new).width; };
+    while (fit(q) > w - 2 * Math.min(pad, w * 0.12) && q > size * 0.74) q -= 0.5;
+    if (tw > w - 2 * Math.min(pad, w * 0.12)) {
+      // still too long: make the button wider if there's nothing next to it
+      wide = tw + 2 * pad; const more = wide - w, mid = Math.abs(x + w / 2 - s.w / 2) < s.w * 0.02, m = 8 * s.px;
+      if (mid ? !empty(x - more / 2 - m, y, x - 4, y + h, out) || !empty(x + w + 4, y, x + w + more / 2 + m, y + h, out) : !empty(x + w + 4, y, x + w + more + m, y + h, out)) return null;
+      if (mid) X = x - more / 2;
+      let e = 0; while (e < h / 2 && cdist(px(x + e, y + e), fill) > 14) e++; // how round its corners are
+      const line = px(x + w / 2, y + 1), rad = Math.min(h / 2, Math.max(0, e - 1) / 0.293);
+      g.fillStyle = hex(out); g.fillRect(x - 1, y - 1, w + 2, h + 2); g.beginPath(); g.roundRect(X, y, wide, h, rad); g.fillStyle = hex(fill); g.fill();
+      if (cdist(line, fill) > 30) { g.strokeStyle = hex(line); g.lineWidth = 1.5 * s.px; g.stroke(); }
+    } else { const m = Math.min(h * 0.3, w * 0.1); g.fillStyle = hex(fill); g.fillRect(x + m, y + h * 0.14, w - 2 * m, h * 0.72); }
+    g.fillStyle = hex(ratio(t.fg, fill) >= 4.6 ? t.fg : inkOn(fill)); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(r.new, X + wide / 2, y + h / 2 + q * 0.36);
+    return box = { x: X / s.w, y: box.y, w: wide / s.w, h: box.h };
+  }
+  // no headline or no button on the first screen: open up the page at an empty strip and add them there
+  const addHead = has('head') && !R.headline_seen && R.headline, addBtn = ((has('none') && !R.button_seen) || has('fold')) && (R.button || R.blocks.find(r => B[r.n - 1]?.role === 'button')?.new);
+  let canvas = c, Y = 0, tall = 0;
+  if ((addHead || addBtn) && !wordsOnly) {
+    const H = B.find(b => b.role === 'headline'), menu = Math.max(0, ...s.lines.filter(t => t.y0 / s.px < 90 && t.size < 24).map(t => t.y1)), under = B.filter(b => H && b.role === 'text' && b.y0 > H.y1 && b.y0 < H.y1 + 120 * s.px).map(b => b.y1);
+    const center = !H || (H.ls.length > 1 && Math.abs(H.ls[0].x0 - H.ls[1].x0) > 8) || Math.abs((H.x0 + H.x1) / 2 - s.w / 2) < s.w * 0.02, low = H ? Math.max(H.y1, ...under) : 0, u = s.px;
+    Y = center ? emptyRow(s, addHead || !H ? menu + 2 : low + 2, s.w * 0.2, s.w * 0.8) : emptyRow(s, addHead ? menu + 2 : low + 2, H.x0, Math.min(s.w - 2, H.x0 + (addHead ? 700 : 280) * u));
+    const label = addBtn || '', name = addHead ? (label ? 'Added a headline and a button' : 'Added a headline') : 'Added a button on the first screen', copy = [addHead && R.headline, addHead && R.sentence, label].filter(Boolean).join(' / ');
+    let over = null;
+    if (Y === null && H && !addHead) {
+      // no strip to open up: put the button over the picture, right under the words, if no other words are there
+      const size = 18 * u; g.font = `700 ${size}px ${face}`; const w = Math.max(150 * u, g.measureText(label).width + 56 * u), h = 54 * u, x = center ? (s.w - w) / 2 : H.x0, m = 14 * u, end = Math.min(s.h, s.w * (s.phone ? 1.6 : 0.62)) - h - m;
+      const calm = y => { // no words or sharp edges there
+        if ([...s.lines, ...s.pills].some(t => t.x0 < x + w + m && t.x1 > x - m && t.y0 < y + h + m && t.y1 > y - m)) return false;
+        let n = 0, sharp = 0; for (let b = y - m; b < y + h + m; b += 2) for (let a = Math.max(0, x - m); a < Math.min(s.w - 3, x + w + m); a += 2) { n++; if (cdist(s.at(Math.round(a), Math.round(b)), s.at(Math.round(a) + 2, Math.round(b))) > 30) sharp++; }
+        return sharp / n < 0.004;
+      };
+      let y = low + 26 * u; while (y < end && !calm(y)) y += 8 * u;
+      if (y < end) {
+        const bg = px(x + w / 2, y + h / 2), fill = [W.button?.fill, ...brandColors(), [255, 255, 255], [29, 78, 216]].find(q => q && (spread(q) >= 60 || q[0] === 255) && ratio(q, bg) >= 3) || inkOn(bg);
+        g.fillStyle = hex(fill); g.beginPath(); g.roundRect(x, y, w, h, 10 * u); g.fill(); g.fillStyle = hex(inkOn(fill)); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillText(label, x + w / 2, y + h / 2 + size * 0.36);
+        over = box = { x: x / s.w, y: y / s.h, w: w / s.w, h: h / s.h };
+      }
+    }
+    if (over) { did.push({ t: name, boxes: [over], from: [] }); words.push({ name, was: '', now: copy, drawn: true }); }
+    else if (Y === null) words.push({ name, was: '', now: copy, drawn: false });
+    else {
+      const bg = px(center ? s.w / 2 : H.x0 + 2, Y), L = [], ink = inkOn(bg), wMax = s.w - 48 * u, pad = (addHead ? 44 : 20) * u;
+      let y = pad; const add = (t, size, weight, color, wMost, lh) => { g.font = `${weight} ${size}px ${face}`; for (const q of wrapText(g, t, Math.min(wMax, wMost))) { L.push({ q, size, weight, color, y: y + size * 0.8, w: g.measureText(q).width }); y += size * lh; } };
+      if (addHead) { add(R.headline, (s.phone ? 32 : 46) * u, 700, ink, (s.phone ? 340 : 820) * u, 1.15); if (R.sentence) { y += 10 * u; add(R.sentence, (s.phone ? 17 : 19) * u, 400, ink, (s.phone ? 340 : 640) * u, 1.45); } y += 18 * u; }
+      let bb = null;
+      if (label) {
+        const own = [W.button?.fill, ...brandColors(), [29, 78, 216], [194, 65, 12], [250, 204, 21]].find(q => q && spread(q) >= 60 && ratio(q, bg) >= 3) || inkOn(bg), size = 18 * u; g.font = `700 ${size}px ${face}`;
+        const w = Math.max(150 * u, g.measureText(label).width + 56 * u), h = 54 * u; bb = { x: center ? (s.w - w) / 2 : H.x0, y, w, h, fill: own, size }; y += h;
+      }
+      tall = Math.round(y + pad); canvas = document.createElement('canvas'); canvas.width = s.w; canvas.height = s.h + tall;
+      const n = canvas.getContext('2d', { willReadFrequently: true }); n.drawImage(c, 0, 0, s.w, Y, 0, 0, s.w, Y); n.drawImage(c, 0, Y, s.w, s.h - Y, 0, Y + tall, s.w, s.h - Y);
+      n.drawImage(c, 0, Y, s.w, 1, 0, Y, s.w, tall); // the same background goes on behind the new part
+      n.textAlign = center ? 'center' : 'left'; for (const l of L) { n.font = `${l.weight} ${l.size}px ${face}`; n.fillStyle = hex(l.color); n.fillText(l.q, center ? s.w / 2 : H.x0, Y + l.y); }
+      if (bb) { n.fillStyle = hex(bb.fill); n.beginPath(); n.roundRect(bb.x, Y + bb.y, bb.w, bb.h, 10 * u); n.fill(); n.font = `700 ${bb.size}px ${face}`; n.fillStyle = hex(inkOn(bb.fill)); n.textAlign = 'center'; n.fillText(label, bb.x + bb.w / 2, Y + bb.y + bb.h / 2 + bb.size * 0.36); }
+      const T = s.h + tall, move = b => ({ ...b, y: (b.y * s.h + (b.y * s.h >= Y ? tall : 0)) / T, h: b.h * s.h / T });
+      for (const d of did) { d.from ||= d.boxes; d.boxes = d.boxes.map(move); }
+      const ws = [...L.map(l => l.w), bb ? bb.w : 0], wide = Math.max(...ws), x = center ? (s.w - wide) / 2 : H.x0;
+      did.push({ t: name, boxes: [{ x: x / s.w, y: (Y + pad * 0.7) / T, w: wide / s.w, h: (tall - pad * 1.4) / T }], from: [] }); words.push({ name, was: '', now: copy, drawn: true });
+      box = bb ? { x: bb.x / s.w, y: (Y + bb.y) / T, w: bb.w / s.w, h: bb.h / T } : box && move(box);
+    }
+  }
+  // score it with the same check as the page itself
+  const sal = computeSaliency(canvas), lum = buildLum(canvas), keep = state.lum, f = whyFold(s, v); state.lum = state.lumFor = lum;
+  const D = diagnose(scanPage(canvas), sal, gazePath(sal), state.goal, box, f && f * s.h / canvas.height); state.lum = keep; state.lumFor = null;
+  if (D.score < base.score && !wordsOnly) return aiPage(v, B, R, true); // the new words made it worse: keep them as a list
+  return { canvas, box, did, words, score: D.score, left: D.issues, todo: R.todo, ai: true };
+}
+function emptyRow(s, from, x0, x1) {
+  // the first strip on the first screen that looks the same from top to bottom, and is plain between x0 and x1. The page can be pulled apart there
+  const need = Math.round(12 * s.px), end = Math.min(s.h, s.w * (s.phone ? 1.6 : 0.62)); let run = 0;
+  for (let y = Math.max(1, Math.round(from)); y < end; y++) {
+    let ok = true; for (let x = 0; x < s.w && ok; x += 2) ok = cdist(s.at(x, y), s.at(x, y - 1)) < 8;
+    const o = s.at(Math.round(x0), y); for (let x = Math.round(x0); x < x1 && ok; x += 3) ok = cdist(s.at(x, y), o) < 10;
+    run = ok ? run + 1 : 0; if (run >= need) return y - (need >> 1);
+  }
+  return null;
+}
+let aiJob = null;
+const aiSay = (t, bad) => { const m = $('#aiMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
+function openAi() {
+  const v = curV(); if (needPro('Fix it with AI')) return; if (!v?.why || v.why.notPage) { openAiEmpty(); return; }
+  aiSay(''); $('#aiGo').disabled = false; $('#aiGo').textContent = v.ai ? 'Try again' : 'Fix my page'; $('#aiDlg').showModal();
+}
+function openAiEmpty() { $('#aiGo').disabled = true; aiSay('Add a picture of a web page first.'); $('#aiDlg').showModal(); }
+$('#aiBtn').addEventListener('click', openAi);
+$('#aiDlg').addEventListener('close', () => aiJob?.abort('closed'));
+$('#aiForm').addEventListener('submit', async e => {
+  e.preventDefault(); const v = curV(); if (aiJob || !v?.why) return;
+  const stop = aiJob = new AbortController(), limit = setTimeout(() => stop.abort('slow'), 60000), why = v.why; $('#aiGo').disabled = true; aiSay('The AI is reading your page. This can take up to 30 seconds.');
+  try {
+    const { B, body } = aiRequest(v, $('#aiNote').value.trim()); let res, d;
+    try { res = await fetch(AI_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, key: pro.key }), signal: stop.signal }); d = await res.json(); }
+    catch (x) { throw stop.signal.reason === 'slow' ? 'busy' : 'unavailable'; }
+    if (!res.ok || !Array.isArray(d.blocks)) throw d.error || 'unavailable';
+    if (stop.signal.aborted || curV() !== v || v.why !== why) { aiSay(''); return; } // the page or the goal changed while waiting
+    v.ai = null; const r = aiPage(v, B, d);
+    if (!r.did.length && !r.words.length) { aiSay('The AI had nothing to change on this page.'); return; }
+    v.ai = r; aiSay(''); $('#aiDlg').close(); setView('better'); if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' });
+  } catch (x) { if (stop.signal.reason !== 'closed') aiSay(AI_ERR[x] || AI_ERR.unavailable, true); if (typeof x !== 'string') console.error(x); }
+  finally { clearTimeout(limit); aiJob = null; $('#aiGo').disabled = false; }
+});
+const aiText = b => b.words.map(w => `${w.name}${w.drawn ? '' : ' (not in the picture)'}\n${w.was ? `  Before: ${w.was}\n` : ''}  New: ${w.now}`).join('\n\n');
+function aiCard(b) {
+  // the list under the scores when the AI made the page
+  const off = b.words.filter(w => !w.drawn);
+  return `${b.words.length ? `<h4>Your new words</h4>${b.words.map(w => `<div class="fix aiw"><b>${w.name}</b>${w.was ? `<s>${esc(w.was)}</s>` : ''}<div>${esc(w.now)}</div></div>`).join('')}${off.length ? `<p class="hint">${off.length === 1 ? 'One of these' : `${off.length} of these`} didn't fit in the picture, so ${off.length === 1 ? 'it is' : 'they are'} only in this list: ${off.map(w => esc(w.name.toLowerCase())).join(', ')}.</p>` : ''}<button type="button" id="aiCopy" style="width:100%">Copy the new words</button>` : ''}
+    <div class="row2"><button type="button" id="aiSave">Save picture</button><button type="button" id="aiUse">Keep editing it</button></div>
+    ${b.todo.length ? `<h4>Only you can add these</h4><ul class="ask">${b.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+    <p class="hint">AI can get things wrong. Check that every word is true before you use it. This is a picture of the fixes, so you still make the changes on your real page.</p>
+    <div class="row2"><button type="button" class="gold" id="aiAgain">Try again</button><button type="button" id="aiOff">Remove the AI changes</button></div>`;
+}
+$('#why').addEventListener('click', async e => {
+  const id = e.target.closest('button')?.id, v = curV(); if (!v) return;
+  if (id === 'aiFix' || id === 'aiAgain') openAi();
+  else if (id === 'aiOff') { v.ai = null; render(); renderWhy(); }
+  else if (id === 'aiSave') download(v.ai.canvas, 'glance-improved.png');
+  else if (id === 'aiCopy') { const b = $('#aiCopy'), ok = await copyText(aiText(v.ai)); b.textContent = ok ? 'Copied!' : 'Copy failed'; setTimeout(() => { b.textContent = 'Copy the new words'; }, 1600); }
+  else if (id === 'aiUse') {
+    // the improved page becomes the next version, open in the editor
+    const img = new Image(); img.onload = () => { setView('why'); loadImage(img, null, { keepHistory: true, name: 'AI version' }); state.dirty = true; enterEdit(); }; img.src = v.ai.canvas.toDataURL();
+  }
+});
 
 /* PDF report: fills #report, which only shows when printing */
 $('#reportBtn').addEventListener('click', () => {
