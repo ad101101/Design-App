@@ -60,6 +60,27 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Fix checklist**: tick **Fixed** next to each problem as you fix it on your page, then tap **Check my link again** or **Upload my new screenshot**. Glance shows your old and new score, which problems are gone, which are still there and which are new. If you ticked something off but Glance still sees it, it tells you. Your ticks are still there when you come back later
 - **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
 
+### Check a video
+Open **File → Check a video**, or drop a video on the page. It works with ads, promos and screen recordings up to 3 minutes long, and it's free.
+
+- **Video score** from 0 to 100 and a list of what may make people scroll on, worst first. Tap a problem to jump to that moment
+
+  | Problem | What Glance checks |
+  |---|---|
+  | The end doesn't show a clear next step | No button in the last seconds |
+  | It starts with an empty screen | A blank picture at the start |
+  | No opening words that stand out | No large, clear words in the first 3 seconds |
+  | Hard to follow without sound | It has sound, but few words on the screen |
+  | The picture is dark, or the sound is too quiet | Brightness and loudness over the whole video |
+  | It stands still for too long | 6 seconds or more with no movement and no sound |
+  | Nothing moves at the start | The same picture for the first 3 seconds |
+  | Small or faint words | Their size and contrast |
+  | No sound, too long or low quality | Sound, length and size of the video |
+
+- **Make a better copy**: Glance cuts the empty start and still parts, brightens the picture, makes the sound louder, and can turn a wide video into a tall one for phones or a square one. You see both videos side by side with their scores, and can save the new one
+- Your own video isn't changed, and it never leaves your device. Making the copy takes about as long as the video lasts
+- Chrome, Edge and Safari can save MP4. A browser that can't saves a WebM file instead
+
 ### Go deeper: hierarchy check
 - **Auto-find elements**: tap **✨ Auto-find elements** and Glance boxes the main headings, images, buttons and text blocks for you. It also guesses what each one is (Headline, Button, Image, Text, Logo, Nav link or Badge) and names it for you. Rename them, delete the ones you don't need, and put them in order. If something important *isn't* found, that's a clue it doesn't stand out
 - **Box what matters**: drag on the design to draw a box around a button, headline, image or anything else. Type a name for it in the list on the right
@@ -134,7 +155,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 89
-- **Private**: your images stay on your device, unless you use **Fix it with AI**
+- **Private**: your images and videos stay on your device, unless you use **Fix it with AI**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
 - **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report, share my score), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
 - **Tutorial**: the first time you visit, Glance offers a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button. It's only offered once per browser
@@ -149,6 +170,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscription) that adds:
 
 - **Fix it with AI**: AI reads your page and writes a better headline, button and text. Glance puts them on a copy of your page together with the design fixes, and adds a headline or a button if the first screen has none. You see both pages side by side with their scores and can copy the new words, save the picture or keep editing it. Up to 20 times a day. Your real website isn't changed, and AI can get things wrong, so check every word
+- **Fix it with AI for videos**: AI listens to your video and looks at 12 small pictures from it, then writes opening words, captions of what is said, and an end screen with a button. Glance puts them into a new copy together with the other fixes. You can change every word and make it again. Up to 10 videos a day. AI can mishear, so check the words
 - **Compare with a competitor**: add a screenshot of their page and see both pages side by side with their scores, a check-by-check table, what they do better and how to catch up. Save it all as one picture, or get it in the PDF report
 - **Check many pages**: check up to 12 screenshots at once. The page that needs the most work comes first, and you see which problems show up on more than one page. Copy the list as text
 - **Test button colors**: Glance recolors the real button on your page in seven colors, plus your brand colors or any color you pick, and ranks them by how much of the attention the button gets. Tap one to use it as a new version
@@ -178,7 +200,7 @@ Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn
 
 ## How it works
 
-Glance is a single web page with no account. The screenshots you add stay on your device unless you use **Fix it with AI**, which sends a picture of the top of your page to an AI hosted by Cloudflare. If you check a link, the address is sent to Cloudflare so its browser can take the picture. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
+Glance is a single web page with no account. The screenshots you add stay on your device unless you use **Fix it with AI**, which sends a picture of the top of your page, or 12 small pictures and the sound of your video, to an AI hosted by Cloudflare. If you check a link, the address is sent to Cloudflare so its browser can take the picture. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
 
 - **Reading the page**: Glance traces edges in the full-size picture, joins them into letters and lines, and measures each line's color, background and size. A shape with straight sides around a line is treated as a button. Text on top of photos and gradients usually can't be measured, so check that by eye
 - **Page score**: starts at 100 and loses points for each problem, more for the ones most likely to stop people. The points are a judgment, not a statistic, and the score can't promise more sign-ups or sales
