@@ -56,6 +56,10 @@
   .editbar select { min-height: 40px; font-size: 14px; width: 104px; }
   .editbar input[type=number] { width: 58px; height: 40px; padding: 4px; text-align: center; border: 1px solid var(--line); background: var(--panel2); color: inherit; font: inherit; border-radius: 0; margin-left: -1px; }
   .editbar .hint { margin: 0; }
+  #edCancel, body.framing #edSave { display: none; } body.framing #edCancel { display: block; } body.framing #edDone { background: var(--intent); border-color: var(--intent); color: #fff; font-weight: 600; }
+  body.framing aside, body.framing #asideGrip, body.framing .viewbar, body.framing .menu, body.framing #proBtn { display: none; } body.framing main { grid-template-columns: minmax(0, 1fr); }
+  .strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 360px; overflow-y: auto; padding: 2px; } .strip button { padding: 4px; min-width: 0; font-size: 12px; } .strip img { display: block; width: 100%; height: 84px; object-fit: contain; background: #000; border-radius: 6px; margin-bottom: 3px; }
+  .fedit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px; margin-bottom: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); } .fedit img { width: 64px; height: 48px; object-fit: contain; background: #000; border-radius: 5px; } .fedit label { flex: 1; min-width: 180px; font-size: 13px; }
   #edMain { display: flex; gap: 6px; margin-left: auto; } #edMain[hidden] { display: none; } #edMain button { padding: 9px 12px; font-size: 15px; white-space: nowrap; }
   #edMain svg, .editbar svg { width: 19px; height: 19px; vertical-align: -4px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .editbar .dot { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6); vertical-align: -3px; }
@@ -386,6 +390,7 @@
       <div id="edMain" hidden>
         <div class="seg" role="group" aria-label="Undo and redo"><button id="edUndo" title="Undo (Ctrl/⌘+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button><button id="edRedo" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4"/></svg></button></div>
         <button id="edSave" class="primary" title="Download your design with your changes, without boxes or heatmap">Save picture</button>
+        <button id="edCancel">Cancel</button>
         <button id="edDone">Done</button>
       </div>
     </div>
@@ -598,7 +603,7 @@
 </dialog>
 <dialog id="vidDlg" class="wide" aria-labelledby="vidTitle">
   <h2 id="vidTitle">Check a video</h2>
-  <p class="hint">Add an ad, a promo or a screen recording, up to 3 minutes long. Glance shows what may make people scroll on, then makes a better copy. Your own video isn't changed.</p>
+  <p class="hint">Add an ad, a promo or a screen recording, up to 3 minutes long. Glance shows what may make people scroll on, then makes a better copy. You can also edit it frame by frame. Your own video isn't changed.</p>
   <div class="seg goalseg" role="group" aria-label="What should people do after watching?"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
   <label class="btn primary" for="vidFile" id="vidPick" style="display:block;text-align:center;margin-top:10px">Choose a video</label><input type="file" id="vidFile" accept="video/*,.mov,.m4v">
   <p class="linkmsg" id="vidMsg" role="status" style="margin:10px 0"></p>
@@ -2121,7 +2126,7 @@ function save() {
   clearTimeout(saveT); saveT = setTimeout(saveNow, 500);
 }
 function saveNow() {
-  clearTimeout(saveT); saveT = 0; if (!state.img) return;
+  clearTimeout(saveT); saveT = 0; if (!state.img || state.frame) return; // a frame of a video isn't their design
   try {
     if (savedImg !== state.img) { savedUrl = state.views.original.toDataURL(); if (savedUrl.length > 1.8e6) savedUrl = state.views.original.toDataURL('image/jpeg', 0.9); // PNG keeps colors exact, but big photos need JPEG
       savedImg = state.img; }
@@ -3258,7 +3263,7 @@ function edSlide(t) {
   refreshLayers(false);
 }
 $('#editBtn').addEventListener('click', () => state.edit ? exitEdit() : enterEdit());
-$('#edDone').addEventListener('click', exitEdit);
+$('#edDone').addEventListener('click', () => (state.frame ? leaveFrame(true) : exitEdit()));
 $('#edUndo').addEventListener('click', () => stepLayers(state.lundo, state.lredo));
 $('#edRedo').addEventListener('click', () => stepLayers(state.lredo, state.lundo));
 $('#edRail').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; ed.tab = b.dataset.tab; ed.page = ''; ed.kit = ''; ed.meas = ed.hover = null; ed.tool = ed.tab === 'draw' ? 'pen' : ''; if (ed.tool) pick([]); edBar(); render(); });
@@ -3429,7 +3434,7 @@ $('#blankForm').addEventListener('submit', e => { e.preventDefault(); const w = 
 /* what the Tools tab shows */
 function kitHtml() {
   const k = ed.kv, on = t => ed.tool === t, sel = (key, list) => `<select class="full" data-do="kit-${key}" aria-label="${key}">${list.map(([v, n]) => `<option value="${v}"${String(k[key]) === String(v) ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
-  if (!ed.kit) return `<h3>Tools for designers</h3>${KIT.map(([id, n, key0]) => doBtn('kit:' + id, n + key(key0), 'full side')).join('')}`;
+  if (!ed.kit) return `<h3>Tools for designers</h3>${KIT.filter(k => !state.frame || k[0] !== 'crop').map(([id, n, key0]) => doBtn('kit:' + id, n + key(key0), 'full side')).join('')}`;
   const top = doBtn('kit:', '← All tools', 'full'), go = (t, start, stop) => doBtn('tool:' + t, on(t) ? stop : start, 'full ' + (on(t) ? 'on' : 'primary'));
   if (ed.kit === 'color') { const c = ed.got, [h, s, l] = c ? toHsl(rgb(c)) : []; return `${top}<h3>Pick a color</h3>${go('color', 'Pick from my page', 'Stop picking')}${c ? `${chips([c])}<div class="tiles two">${[`rgb(${rgb(c).join(', ')})`, `hsl(${Math.round(h)}, ${Math.round(s)}%, ${Math.round(l)}%)`].map(t => doBtn('say:' + t, t)).join('')}</div><p class="hint">Tap a value to copy it. The color is also saved under From your design.</p>` : '<p class="hint">Point at your page and tap the color you want.</p>'}<p class="hint" id="kitMsg" role="status"></p>`; }
   if (ed.kit === 'contrast') {
@@ -3447,7 +3452,7 @@ function kitHtml() {
   const { width: bw, height: bh } = curV().base; return `${top}<h3>Download as</h3>${sel('type', [['png', 'PNG, sharpest'], ['jpg', 'JPG, small file'], ['webp', 'WebP, for websites']])}<h3>Size</h3>${sel('size', [0.5, 1, 2, 3].map(z => [z, `${z}x (${Math.round(realW() * z)} × ${Math.round(realW() * z * bh / bw)})`]))}${doBtn('onlymine', k.clear ? 'Only what I added, no page behind' : 'My page and what I added', 'full gapped ' + (k.clear ? 'on' : ''))}${doBtn('savepic', 'Download', 'full primary')}<p class="hint">Text and shapes are redrawn at the bigger size, so they stay sharp. A picture of a page can't get sharper than it was. Very tall pages stop at 8000 pixels.</p><p class="hint" id="kitMsg" role="status"></p>`;
 }
 const kitSay = async text => { const ok = await copyText(text), m = $('#kitMsg'); if (m) m.textContent = ok ? `Copied ${text.length > 40 ? 'it all' : text}` : "Couldn't copy it. Your browser blocked it."; };
-function openKit(id) { ed.tab = 'tools'; ed.page = ''; ed.kit = id; ed.tool = KIT_TOOLS[id] || ''; ed.probe = 'got'; ed.meas = ed.hover = null; pick([]); edBar(); render(); }
+function openKit(id) { if (state.frame && id === 'crop') return; ed.tab = 'tools'; ed.page = ''; ed.kit = id; ed.tool = KIT_TOOLS[id] || ''; ed.probe = 'got'; ed.meas = ed.hover = null; pick([]); edBar(); render(); }
 function kitDo(k, a) {
   // true when the button belongs to the Tools tab
   const v = ed.kv, z = curV();
@@ -3630,7 +3635,7 @@ for (const d of document.querySelectorAll('dialog')) {
 const FREE_TOUR = [
   ['#linkBtn', 'Check a link', 'Type your website address and Glance opens the page and takes the picture for you. The page has to be open to everyone, without signing in.'],
   ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
-  ['#vidBtn', 'Check a video', 'Add an ad, a promo or a screen recording. Glance scores it, shows what may make people scroll on, and makes a better copy.'],
+  ['#vidBtn', 'Check a video', 'Add an ad, a promo or a screen recording. Glance scores it, shows what may make people scroll on, and makes a better copy. You can also edit it frame by frame, like a picture.'],
   ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
@@ -4387,7 +4392,7 @@ async function makeVideo(q, plan, say, signal) {
   const { v } = await openVid(q.url, R.dur), k = Math.min(W / R.W, H / R.H), vw = R.W * k, vh = R.H * k, vx = (W - vw) / 2, vy = (H - vh) / 2, tall = H > W, bars = vy > H * 0.12;
   const w = plan.words, on = w ? w.on : {}, starts = R.frames.filter(f => f.lines && f.t <= HOOK + 0.5);
   // the opening words go where the video has no words of its own
-  const busy = y => starts.reduce((n, f) => n + f.lines.filter(l => Math.abs((l.y + l.h / 2) * vh + vy - y * H) < H * 0.1).length, 0), hookY = bars ? Math.max(0.16, vy / H * 0.62) : [0.17, 0.34, 0.5].reduce((a, b) => (busy(b) < busy(a) ? b : a));
+  const busy = y => starts.reduce((n, f) => n + f.lines.filter(l => Math.abs((l.y + l.h / 2) * vh + vy - y * H) < H * 0.1).length, 0) + plan.edits.reduce((n, e) => n + (e.span[0] < plan.cut + HOOK ? e.layers.filter(l => Math.abs((l.y + l.h / 2) * vh + vy - y * H) < H * 0.1 + l.h * vh / 2).length : 0), 0), hookY = bars ? Math.max(0.16, vy / H * 0.62) : [0.17, 0.34, 0.5].reduce((a, b) => (busy(b) < busy(a) ? b : a));
   const capY = bars ? Math.min(0.8, (vy + vh) / H + 0.07) : tall ? 0.76 : 0.88; // apps put their buttons over the bottom of tall videos
   const backdrop = (from, dark) => { tg.drawImage(from, 0, 0, 24, 24); g.imageSmoothingQuality = 'high'; g.drawImage(tiny, 0, 0, W, H); g.fillStyle = `rgba(10,12,18,${dark})`; g.fillRect(0, 0, W, H); };
   const picture = () => {
@@ -4396,9 +4401,10 @@ async function makeVideo(q, plan, say, signal) {
     if (plan.light) { g.save(); g.globalCompositeOperation = 'screen'; for (let l = plan.light; l > 0; l -= 1) { g.globalAlpha = Math.min(1, l); g.drawImage(v, vx, vy, vw, vh); } g.restore(); }
   };
   const draw = t => {
-    picture(); if (on.hook && w.hook && t < plan.cut + HOOK) sign(g, w.hook, W / 2, hookY * H, U * 0.075, W * 0.8);
+    picture(); for (const e of plan.edits) if (t >= e.span[0] - 0.01 && t < e.span[1]) stamp(e.layers); if (on.hook && w.hook && t < plan.cut + HOOK) sign(g, w.hook, W / 2, hookY * H, U * 0.075, W * 0.8);
     const l = on.caps && w.caps.find(l => t >= l.s && t < l.e); if (l && l.t) sign(g, l.t, W / 2, capY * H, U * 0.052, W * 0.82, { max: 2 });
   };
+  const stamp = layers => { g.save(); g.beginPath(); g.rect(vx, vy, vw, vh); g.clip(); g.translate(vx, vy); for (const l of layers) drawLayer(g, l, vw, vh); g.restore(); };
   const logo = pro && logoPics.get(brand.logo), brandFill = brandColors()[0], fill = brandFill || [255, 196, 46];
   const endCard = p => {
     g.save(); picture(); g.globalAlpha = Math.min(1, p * 4); backdrop(v, 0.72);
@@ -4447,14 +4453,62 @@ async function makeVideo(q, plan, say, signal) {
   } finally { if (rec && rec.state !== 'inactive') rec.stop(); v.pause(); v.removeAttribute('src'); v.load(); ac.close(); c.width = c.height = 1; }
 }
 
+/* frames: the video as pictures. Each one opens in Add to picture, and what was added is drawn over the moving video for as long as the person picks */
+const gapsFor = dur => [0.5, 1, 2, 5, 10].filter(g => dur / g >= 1 && dur / g <= 120);
+const STAYS = [['one', 'Only this frame'], ['3', '3 seconds'], ['5', '5 seconds'], ['end', 'Until the end'], ['all', 'The whole video']];
+const editSpan = (q, e) => (e.stay === 'all' ? [0, Infinity] : [e.t, e.stay === 'end' ? Infinity : e.t + (e.stay === 'one' ? e.len : +e.stay)]);
+const sinceStart = t => (t % 1 ? `${clock(t)}.${Math.round(t % 1 * 10)}` : clock(t));
+async function splitFrames(q, say, signal) {
+  const { v } = await openVid(q.url, q.R.dur), k = 200 / Math.max(q.R.W, q.R.H), c = document.createElement('canvas'), last = Math.max(0, q.R.dur - 0.15), times = []; c.width = Math.round(q.R.W * k); c.height = Math.round(q.R.H * k);
+  for (let i = 0; i * q.gap < q.R.dur - 0.05; i++) times.push(i * q.gap);
+  for (const e of q.edits) if (!times.some(t => Math.abs(t - e.t) < 0.01)) times.push(e.t); // an edited frame stays in the list when the gap changes
+  const list = []; try { for (const [i, t] of times.sort((a, b) => a - b).entries()) { if (signal.aborted) throw 'stopped'; await seekTo(v, Math.min(t, last), signal); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); list.push({ t, url: c.toDataURL('image/jpeg', 0.75) }); say(`Splitting your video into frames… ${Math.round(100 * (i + 1) / times.length)}%`); } }
+  finally { v.removeAttribute('src'); v.load(); }
+  q.strip = list;
+}
+function framesHtml(q) {
+  if (!q.strip) return '';
+  return `<h3>Edit your video frame by frame</h3><p class="hint">Tap a frame to edit it like a picture: add text, shapes, icons, your own pictures or drawings, or cover a part. Then make the new video below.</p>
+    <label class="field" style="max-width:260px">One frame every<select id="vidGap">${gapsFor(q.R.dur).map(g => `<option value="${g}"${g === q.gap ? ' selected' : ''}>${g === 1 ? 'second' : g === 0.5 ? 'half second' : g + ' seconds'}</option>`).join('')}</select></label>
+    <div class="strip">${q.strip.map((f, i) => { const e = q.edits.find(e => Math.abs(e.t - f.t) < 0.01); return `<button type="button" data-frame="${i}" class="${e ? 'on' : ''}" aria-label="Edit the frame at ${sinceStart(f.t)}${e ? ', edited' : ''}"><img src="${e ? e.url : f.url}" alt=""><span>${sinceStart(f.t)}${e ? ' · Edited' : ''}</span></button>`; }).join('')}</div>
+    ${q.edits.length ? `<h4>Your edited frames</h4>${q.edits.map((e, i) => `<div class="fedit"><img src="${e.url}" alt=""><b>${sinceStart(e.t)}</b><label>On screen for <select data-stay="${i}">${STAYS.map(([k, t]) => `<option value="${k}"${k === e.stay ? ' selected' : ''}>${k === 'one' ? `${t} (${e.len} s)` : t}</option>`).join('')}</select></label><button type="button" data-unedit="${i}">Remove</button></div>`).join('')}<p class="hint">The video keeps moving under what you added. Your edits are kept until you reload or close Glance.</p>` : ''}`;
+}
+// the design that was open is put aside while a frame is edited, and comes back after
+const ASIDE = ['img', 'views', 'view', 'sal', 'lum', 'gaze', 'els', 'sel', 'nextId', 'undo', 'versions', 'cur', 'demoFixed', 'fold', 'phone', 'zoom', 'pan', 'lids', 'lundo', 'lredo', 'dirty', 'rival', 'picking', 'rechecked'];
+async function editFrame(q, t, signal) {
+  const old = q.edits.find(e => Math.abs(e.t - t) < 0.01), { v } = await openVid(q.url, q.R.dur), k = Math.min(1, 1600 / Math.max(q.R.W, q.R.H)), c = document.createElement('canvas');
+  c.width = Math.round(q.R.W * k); c.height = Math.round(q.R.H * k); await seekTo(v, Math.min(t, Math.max(0, q.R.dur - 0.15)), signal); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); v.removeAttribute('src'); v.load();
+  if (saveT) saveNow(); if (state.edit) exitEdit();
+  const was = {}; for (const key of ASIDE) was[key] = state[key]; state.frame = { q, t, old, was };
+  document.body.classList.add('framing'); $('#edDone').textContent = 'Save this frame'; $('#vidDlg').close();
+  Object.assign(state, { versions: [], cur: -1, els: [], undo: [], img: null, rival: null, view: 'original' });
+  loadImage(c, [], { name: `Frame at ${sinceStart(t)}` }); enterEdit(); if (old) { curV().layers = JSON.parse(JSON.stringify(old.layers)); refreshLayers(true); edBar(); }
+}
+function leaveFrame(keep) {
+  const F = state.frame; if (!F) return; stopType(); const v = curV(), q = F.q, layers = v.layers.filter(l => !l.hide);
+  if (keep) {
+    q.edits = q.edits.filter(e => e !== F.old);
+    if (layers.length) { const c = shrink(composeLayers(v), 400); q.edits.push({ t: F.t, len: q.gap, stay: 'one', ...(F.old && { len: F.old.len, stay: F.old.stay }), layers: JSON.parse(JSON.stringify(v.layers)), url: c.toDataURL('image/jpeg', 0.8) }); q.edits.sort((a, b) => a.t - b.t); }
+  }
+  exitEdit(); clearTimeout(whyT); clearTimeout(saveT); saveT = 0; Object.assign(state, F.was); state.frame = null; document.body.classList.remove('framing'); $('#edDone').textContent = 'Done';
+  updZoom(); setView(state.view); update(); if (state.img) queueWhy(); else renderWhy();
+  $('#vidDlg').showModal(); renderVid(); vidSay(keep && layers.length ? 'Frame saved. Edit more frames, or make the new video below.' : ''); $('#vidOut .strip')?.scrollIntoView({ block: 'nearest' });
+}
+$('#edCancel').addEventListener('click', () => leaveFrame(false));
+$('#vidOut').addEventListener('change', e => {
+  const d = e.target.dataset; if (!vid || vidJob) return;
+  if (e.target.id === 'vidGap') { vid.gap = +e.target.value; vidRun(splitFrames); } else if (d.stay) vid.edits[d.stay].stay = e.target.value;
+});
+
 /* the window */
 function vidPlan(q, simple) {
   const on = id => { const b = $(`#vidOut [data-fix=${id}]`); return !b || b.checked; }, F = q.simple, w = simple ? null : q.words;
-  return { cut: on('cut') ? F.cut : 0, skip: on('skip') ? F.skip : [], light: on('light') ? F.light : 0, gain: on('gain') ? F.gain : 0, shape: $('#vidShape')?.value || 'same', words: w && { ...w, caps: w.caps.map(l => ({ ...l })), on: { ...w.on } } };
+  const shown = (a, b) => q.edits.some(e => { const [x, y] = editSpan(q, e); return e.stay !== 'all' && x < b && Math.min(y, x + e.len) > a; }); // a part with an edited frame isn't cut away
+  return { cut: on('cut') && !shown(0, F.cut) ? F.cut : 0, skip: on('skip') ? F.skip.filter(s => !shown(s.a, s.b)) : [], edits: q.edits.map(e => ({ layers: e.layers, span: editSpan(q, e) })), light: on('light') ? F.light : 0, gain: on('gain') ? F.gain : 0, shape: $('#vidShape')?.value || 'same', words: w && { ...w, caps: w.caps.map(l => ({ ...l })), on: { ...w.on } } };
 }
 function vidDid(p, q) {
   const [W, H] = vidSize(q.R, p.shape);
-  return [p.cut && `Cut the empty ${p.cut.toFixed(1)} seconds at the start`, p.skip.length && `Cut ${Math.round(p.skip.reduce((n, s) => n + s.b - s.a, 0))} seconds where nothing happens`, p.light && 'Made the picture brighter', p.gain && 'Made the sound louder', p.shape !== 'same' && `Changed the shape to ${W} by ${H}, for ${p.shape === 'tall' ? 'phones' : 'feeds'}`,
+  return [p.edits.length && `Added your changes to ${p.edits.length === 1 ? 'a frame' : p.edits.length + ' frames'}`, p.cut && `Cut the empty ${p.cut.toFixed(1)} seconds at the start`, p.skip.length && `Cut ${Math.round(p.skip.reduce((n, s) => n + s.b - s.a, 0))} seconds where nothing happens`, p.light && 'Made the picture brighter', p.gain && 'Made the sound louder', p.shape !== 'same' && `Changed the shape to ${W} by ${H}, for ${p.shape === 'tall' ? 'phones' : 'feeds'}`,
     p.words?.on.hook && p.words.hook && `Added opening words: "${p.words.hook}"`, p.words?.on.caps && 'Added captions of what is said', p.words?.on.end && (p.words.end || p.words.button) && `Added an end screen${p.words.button ? ` with a "${p.words.button}" button` : ''}`].filter(Boolean);
 }
 async function vidRun(job) {
@@ -4470,11 +4524,11 @@ function openVideo(file) {
   if (!$('#vidDlg').open) $('#vidDlg').showModal(); if (!file) return;
   if (!isVideo(file)) { vidSay(VID_ERR.open, true); return; } if (file.size > VID_MB * 1e6) { vidSay(VID_ERR.big, true); return; }
   if (vid) { URL.revokeObjectURL(vid.url); if (vid.out) URL.revokeObjectURL(vid.out.url); }
-  vid = { file, url: URL.createObjectURL(file), name: fileName(file) }; renderVid(); vidSay('Opening your video…');
-  vidRun(async (q, say, signal) => { const R = await studyVideo(file, q.url, 0, say, signal); if (R.dur > VID_SEC + 1) throw 'long'; if (R.allBlank) throw 'open'; q.R = R; q.why = judgeVideo(R, state.goal); q.simple = simpleFixes(R); });
+  vid = { file, url: URL.createObjectURL(file), name: fileName(file), edits: [] }; renderVid(); vidSay('Opening your video…');
+  vidRun(async (q, say, signal) => { const R = await studyVideo(file, q.url, 0, say, signal); if (R.dur > VID_SEC + 1) throw 'long'; if (R.allBlank) throw 'open'; q.R = R; q.why = judgeVideo(R, state.goal); q.simple = simpleFixes(R); const g = gapsFor(R.dur); q.gap = g.find(v => R.dur / v <= 60) || g[g.length - 1] || Math.max(0.1, R.dur / 2); await splitFrames(q, say, signal); });
 }
 async function vidMake(q, say, signal, simple) {
-  const plan = vidPlan(q, simple), did = vidDid(plan, q); if (!did.length) return 'Nothing to change. Pick a fix or a new shape first.';
+  const plan = vidPlan(q, simple), did = vidDid(plan, q); if (!did.length) return 'Nothing to change. Edit a frame, or pick a fix or a new shape first.';
   const o = await makeVideo(q, plan, say, signal); o.url = URL.createObjectURL(o.blob); o.did = did; o.at = plan;
   say('Checking the new video…'); try { o.R = await studyVideo(o.blob, o.url, o.dur, t => say(t.replace('your video', 'the new video')), signal); o.why = judgeNew(q, o.R); } catch (e) { if (e === 'stopped') { URL.revokeObjectURL(o.url); throw e; } o.why = null; }
   if (q.out) URL.revokeObjectURL(q.out.url); q.out = o; q.top = true;
@@ -4492,6 +4546,7 @@ function renderVid() {
     ${O.blob.type.includes('webm') ? '<p class="hint" style="margin-top:8px">It is a WebM file, because this browser can\'t make MP4. Some apps only take MP4: open Glance in Chrome on a computer, or in Safari, to get one.</p>' : ''}
     ${O.why?.issues.length ? `<h4>Still open</h4><ul>${O.why.issues.map(i => `<li>${esc(i.title)}. ${esc(i.fix)}</li>`).join('')}</ul>` : ''}
     ${w?.todo.length ? `<h4>Only you can add these</h4><ul>${w.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}` : ''}
+  ${framesHtml(q)}
   <div class="vcols"><div>${O ? '' : `<video id="vidPlay" src="${q.url}" controls playsinline preload="metadata"></video>`}
     <p class="hint">${esc(q.name)} · ${clock(q.R.dur)} · ${q.R.W} by ${q.R.H}</p>
     <h4>Make a better copy</h4>${easy || '<p class="hint">No simple fixes needed. You can still change the shape.</p>'}
@@ -4505,7 +4560,7 @@ function renderVid() {
       <label class="field">Anything the AI should know? (optional)<input id="vidNote" maxlength="300" autocomplete="off" placeholder="Example: I run a bakery in Austin and want more cake orders"></label>
       <button type="button" class="gold" data-vid="ai" style="width:100%">Fix it with AI${LOCK}</button>
       <p class="hint" style="margin:8px 0">Adds opening words, captions and an end screen with a button, and makes the fixes above. It sends 12 small pictures from your video, its sound and your note to an AI hosted by Cloudflare. Glance doesn't save them. Don't use it on a video with private details. <a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a></p>
-      <button type="button" data-vid="simple" style="width:100%">Only make the simple fixes</button>`}
+      <button type="button" data-vid="simple" style="width:100%">Make it without AI</button>`}
     <p class="hint" style="margin-top:8px">Making it takes about as long as the video lasts.</p></div>
   <div>${O ? '' : `<div class="score"><div class="num" style="color:${col}">${W.score}</div><div><b>Video score, out of 100</b><div class="muted">${say}</div></div></div>`}
     <h4>${W.issues.length ? `What may stop people from ${GOALS[state.goal].wait}` : 'Glance found nothing that gets in the way'}</h4>
@@ -4519,7 +4574,9 @@ $('#vidOut').addEventListener('input', e => {
 });
 $('#vidOut').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || vidJob) return; const k = b.dataset.vid;
-  if (b.dataset.at) { const p = $('#vidOut video'); p.currentTime = +b.dataset.at; p.scrollIntoView({ block: 'nearest' }); }
+  if (b.dataset.frame) { const t = vid.strip[b.dataset.frame].t; vidSay('Opening the frame…'); editFrame(vid, t, new AbortController().signal).catch(x => { vidSay(VID_ERR.open, true); console.error(x); }); }
+  else if (b.dataset.unedit) { vid.edits.splice(+b.dataset.unedit, 1); renderVid(); }
+  else if (b.dataset.at) { const p = $('#vidOut video'); p.currentTime = +b.dataset.at; p.scrollIntoView({ block: 'nearest' }); }
   else if (k === 'save') { const a = document.createElement('a'); a.href = vid.out.url; a.download = `${vid.name}-improved.${vid.out.blob.type.includes('mp4') ? 'mp4' : 'webm'}`; a.click(); }
   else if (k === 'simple') vidRun((q, say, signal) => vidMake(q, say, signal, true));
   else if (k === 'again') vidRun((q, say, signal) => vidMake(q, say, signal));
