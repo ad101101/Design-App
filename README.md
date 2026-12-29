@@ -79,6 +79,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 
 - **Make a better copy**: Glance cuts the empty start and still parts, brightens the picture, makes the sound louder, and can turn a wide video into a tall one for phones or a square one. You see both videos side by side with their scores, and can save the new one. **File → Export video** makes and saves it in one step, with your edited frames in it
 - **Edit it frame by frame**: your video is split into frames, one every half second to 10 seconds. Tap one to open it in the same editor as **Add to picture** and add text, shapes, icons, your own pictures or drawings, or cover or blur a part. Pick how long your changes stay on screen: only that frame, 3 or 5 seconds, until the end or the whole video. The video keeps moving under them
+- **Record yourself**: **File → Record yourself** records with your camera, or only your voice, for up to 3 minutes. A voice recording becomes a video with a moving sound wave, and you can add pictures and words to it. Recordings and your edits are kept in your browser, so you can open them again later and go on editing
 - Your own video isn't changed, and it never leaves your device. Making the copy takes about as long as the video lasts
 - Chrome, Edge and Safari can save MP4. A browser that can't saves a WebM file instead
 
@@ -216,7 +217,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
 - **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
-- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save are kept there too (IndexedDB). They aren't sent anywhere
+- **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save and the recordings you make are kept there too (IndexedDB). They aren't sent anywhere
 - **Checking a link**: `functions/api/shot.js` is a small Cloudflare Pages Function that opens the page in Cloudflare Browser Run on a 1280 × 800 screen and passes the picture back. It doesn't save anything. The free plan allows 10 minutes of browser time a day and about one page every 10 seconds, so Glance waits its turn when it's busy
 - **Fix it with AI**: `functions/api/fix.js` checks the license key, then asks an AI model on Cloudflare Workers AI (Gemma 4) for new words. New words with numbers or promises that aren't on your page, like a discount or a guarantee, are thrown away. Your browser draws the rest into the picture. The free plan allows 10,000 neurons a day for everyone together, and one page takes about 20
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
