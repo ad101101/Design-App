@@ -27,8 +27,8 @@ const WAKE = `(async () => {
 })()`;
 
 // a downloaded copy of index.html sends the origin "null"
-const allowed = o => o === 'null' || SITE.test(o);
-const headers = origin => ({
+export const allowed = o => o === 'null' || SITE.test(o);
+export const headers = origin => ({
   'Content-Type': 'application/json', 'Cache-Control': 'no-store', Vary: 'Origin',
   ...(allowed(origin) && { 'Access-Control-Allow-Origin': origin, 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }),
 });
