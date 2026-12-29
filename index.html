@@ -4305,9 +4305,9 @@ function judgeNew(q, R) {
 // what the simple fixes can do for this video
 function simpleFixes(R) {
   const skip = stillParts(R).map(g => ({ a: g.a + 3, b: g.b }));
-  let from = R.from; const heard = R.S.db.findIndex(v => v > -50); if (heard >= 0) from = Math.min(from, heard / 4); // someone may already be talking over the empty screen
   const mean = R.frames.map(f => f.mean).sort((a, b) => a - b)[R.frames.length >> 1], has = id => vid.why.issues.some(i => i.id === id);
-  return { cut: from > 0.3 ? from : 0, skip, light: has('dark') ? Math.min(2, Math.max(0.3, 105 / Math.max(20, mean) - 1)) : 0, gain: has('quiet') ? Math.min(20, -16 - R.S.level) : 0 };
+  return { cut: R.from > 0.3 ? R.from : 0, talk: !quietIn(R.S, 0, R.from), skip, // `talk`: someone may already be talking over the empty screen, so cutting it is their choice
+    light: has('dark') ? Math.min(2, Math.max(0.3, 105 / Math.max(20, mean) - 1)) : 0, gain: has('quiet') ? Math.min(20, -16 - R.S.level) : 0 };
 }
 
 /* the words: what is said, and what the AI writes */
@@ -4485,7 +4485,7 @@ function renderVid() {
   const W = q.why, O = q.out, F = q.simple, w = q.words, [col, say] = grade(W.score), who = { simple: 'Glance can fix this', ai: 'Fix it with AI can do this', you: 'Only you can fix this' };
   const num = (s, t) => `<div class="cap"><b style="color:${s ? grade(s.score)[0] : 'inherit'}">${s ? s.score : '–'}</b><span>${t}</span></div>`, box = (id, t, on = true) => `<label class="vfix"><input type="checkbox" data-fix="${id}"${on ? ' checked' : ''}> ${t}</label>`;
   const keep = {}; for (const b of out.querySelectorAll('[data-fix]')) keep[b.dataset.fix] = b.checked; const shape = $('#vidShape')?.value || 'same';
-  const easy = [F.cut && box('cut', `Cut the empty start (${F.cut.toFixed(1)} s)`, keep.cut), F.skip.length && box('skip', 'Cut the parts where nothing happens', keep.skip), F.light && box('light', 'Make the picture brighter', keep.light), F.gain && box('gain', 'Make the sound louder', keep.gain)].filter(Boolean).join('');
+  const easy = [F.cut && box('cut', `Cut the empty start (${F.cut.toFixed(1)} s)${F.talk ? '. This also cuts its sound' : ''}`, keep.cut ?? !F.talk), F.skip.length && box('skip', 'Cut the parts where nothing happens', keep.skip), F.light && box('light', 'Make the picture brighter', keep.light), F.gain && box('gain', 'Make the sound louder', keep.gain)].filter(Boolean).join('');
   out.innerHTML = `${O ? `<h3>Your new video</h3><div class="duo"><div>${num(W, 'Before')}<video src="${q.url}" controls playsinline preload="metadata"></video></div><div>${num(O.why, 'After')}<video src="${O.url}" controls playsinline preload="metadata"></video></div></div>
     <h4>What changed</h4><ul>${O.did.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
     <button type="button" class="primary" data-vid="save" style="width:100%">Save the new video</button>
