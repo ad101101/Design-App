@@ -383,6 +383,7 @@
   .admsw { display: flex; gap: 2px; height: 16px; border-radius: 4px; overflow: hidden; }
   .admsw i { display: block; height: 100%; }
   .admchip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; border: 1px solid rgba(128,128,128,.5); margin-right: 4px; }
+  .scrbar { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; } .scrbar i { display: block; height: 100%; border-radius: 4px; }
 </style>
 </head>
 <body class="home">
@@ -471,6 +472,7 @@
         <button data-view="heat">Heatmap</button>
         <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
         <button data-view="thumb" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
+        <button data-view="scroll" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
         <button data-view="real" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
         <button data-view="squint">Squint</button>
         <button data-view="gray">Grayscale</button>
@@ -519,6 +521,11 @@
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
     <div class="textsize" role="group" aria-label="Panel text size">Text size <button id="aSmaller" title="Smaller text" aria-label="Smaller text">A−</button><span id="aSize">100%</span><button id="aBigger" title="Bigger text" aria-label="Bigger text">A+</button></div>
+    <div id="scrollPanel" hidden>
+      <h3>Scroll reach</h3>
+      <p class="hint">Everyone sees the first screen, and fewer people get each screen further down. Darker parts of the page are seen by fewer visitors.</p>
+      <div id="scrollTips"></div>
+    </div>
     <div id="thumbPanel" hidden>
       <h3>Thumb reach</h3>
       <p class="hint">Most people hold their phone in one hand and tap with their thumb. <b style="color:#12b76a">Green</b> is easy to reach, <b style="color:#d99a00">yellow</b> takes a stretch, <b style="color:#ff4d5e">red</b> needs a second hand or a change of grip.</p>
@@ -1870,6 +1877,8 @@ function drawDesign(views, L, v = curV()) {
     drawGaze(ctx, L, state.gazeT ?? 1); return;
   } else if (state.view === 'real') {
     drawReal(ctx, L, v); return;
+  } else if (state.view === 'scroll') {
+    drawScroll(ctx, L, views); return;
   } else if (state.view === 'thumb') {
     ctx.drawImage(views.original, L.x, L.y, L.w, L.h); drawThumb(ctx, L, views); return;
   } else if (state.view === 'layout') {
@@ -2202,7 +2211,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2573,7 +2582,7 @@ document.addEventListener('paste', e => {
   if (!item) return;
   if ($('#adDlg').open) runAdMatch(item.getAsFile()); else if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real', 'scroll'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
@@ -2584,8 +2593,8 @@ function setView(v) {
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
   sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
-  render(); renderLayoutTips(); renderWhy(); renderThumb();
-  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real') $('aside').scrollTop = 0;
+  render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll();
+  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 $('#cvd').addEventListener('change', e => setView(e.target.value || 'why'));
@@ -3770,6 +3779,7 @@ const FREE_TOUR = [
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
+  ['[data-view=scroll]', 'Scroll reach', 'For long pages: shows how many visitors are likely to scroll far enough to see each part, including your main button.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
   ['[data-view=real]', 'Real life', 'Shows your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can’t read there and tells you what to change.'],
   ['#firstBtn', 'Make it first', 'Pick any part of your design. Glance finds the smallest change in size, color or surroundings that makes people notice it first.'],
@@ -5689,6 +5699,71 @@ $('#adBtn').addEventListener('click', () => {
 $('#adFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; runAdMatch(f); });
 $('#adDlg').addEventListener('dragover', e => e.preventDefault());
 $('#adDlg').addEventListener('drop', e => { e.preventDefault(); e.stopPropagation(); runAdMatch(e.dataTransfer.files[0]); });
+
+/* ---------- scroll reach: how many visitors get far enough down to see each part ---------- */
+// A rough, typical drop-off: everyone sees the first screen, and fewer people get each screen further down.
+// These are estimates from common scroll patterns, not measurements of your visitors.
+function scrScreen(o) {
+  // a full-page computer screenshot is tall like a phone screen, so go by its width
+  const src = state.img && Math.abs(state.img.height / state.img.width - o.height / o.width) < 0.01 ? state.img : o; // judge by the real size, not the shrunk copy
+  const w = src.width, ar = src.height / w, known = [640, 720, 750, 780, 828, 1080, 1125, 1170, 1179, 1206, 1242, 1284, 1290, 1320];
+  const phone = state.phone ?? (w <= 500 || known.includes(w) || (ar > 1.95 && ar < 2.4 && w < 1000));
+  return o.width * (phone ? 844 / 390 : 0.6);
+}
+const scrReachAt = s => s <= 0 ? 1 : 0.2 + 0.8 * Math.exp(-0.45 * s); // s = screens scrolled
+function scrReach(yN, o) { // share of visitors who scroll far enough to see a point at yN (0 top, 1 bottom)
+  const sp = scrScreen(o); return scrReachAt((yN * o.height - sp * 0.85) / sp);
+}
+const scrPct = p => Math.round(p * 100) + '%';
+function scrTall(o) { return o.height > scrScreen(o) * 1.3; }
+function drawScroll(c, L, views) {
+  const o = views.original, dpr = L.dpr, sp = scrScreen(o);
+  c.drawImage(o, L.x, L.y, L.w, L.h);
+  if (!scrTall(o)) {
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(L.x, L.y, L.w, L.h);
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `600 ${15 * dpr}px system-ui, sans-serif`; c.fillText('This picture is about one screen tall.', L.x + L.w / 2, L.y + L.h / 2 - 12 * dpr);
+    c.font = `${13 * dpr}px system-ui, sans-serif`; c.fillText('Add a full-page screenshot to see how far people scroll.', L.x + L.w / 2, L.y + L.h / 2 + 12 * dpr);
+    return;
+  }
+  // darker means fewer people get there
+  const gr = c.createLinearGradient(0, L.y, 0, L.y + L.h);
+  for (let i = 0; i <= 40; i++) gr.addColorStop(i / 40, `rgba(10,10,14,${((1 - scrReach(i / 40, o)) * 0.78).toFixed(3)})`);
+  c.fillStyle = gr; c.fillRect(L.x, L.y, L.w, L.h);
+  c.save(); c.setLineDash([6 * dpr, 5 * dpr]); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5 * dpr;
+  for (let k = 1; k * sp < o.height; k++) {
+    const yN = k * sp / o.height, y = L.y + yN * L.h;
+    c.beginPath(); c.moveTo(L.x, y); c.lineTo(L.x + L.w, y); c.stroke();
+    tag(c, `Screen ${k + 1}: about ${scrPct(scrReach(yN + 0.85 * sp / o.height, o))} get here`, L.x + 8 * dpr, y + 6 * dpr, dpr, L.x + L.w);
+  }
+  c.restore();
+  const b = thumbButton();
+  if (b) {
+    const x = L.x + b.x * L.w, y = L.y + b.y * L.h, w = b.w * L.w, h = b.h * L.h;
+    c.lineWidth = 3 * dpr; c.strokeStyle = '#fff'; c.strokeRect(x - 3 * dpr, y - 3 * dpr, w + 6 * dpr, h + 6 * dpr);
+    tag(c, `Main button: ${scrPct(scrReach(b.y + b.h / 2, o))} see it`, x, Math.max(L.y + 4 * dpr, y - 26 * dpr), dpr, L.x + L.w);
+  }
+  renderScroll();
+}
+function renderScroll() {
+  const on = state.view === 'scroll' && !!state.img; $('#scrollPanel').hidden = !on; if (!on) return;
+  const o = state.views.original, box = $('#scrollTips');
+  if (!scrTall(o)) { box.innerHTML = '<div class="fix"><b>Add a full-page screenshot</b>Scroll reach needs the whole page, top to bottom. Most browsers can take one: in Chrome, open the developer tools, press Ctrl+Shift+P (⌘+Shift+P on Mac) and run “Capture full size screenshot”.</div>'; return; }
+  const sp = scrScreen(o), screens = o.height / sp, tips = [], G = GOALS[state.goal] || GOALS.signup;
+  tips.push(['', `Your page is about ${screens.toFixed(1)} screens long`, `About ${scrPct(scrReach(1, o))} of visitors are likely to reach the bottom. Whatever matters most should sit in the first one or two screens.`]);
+  const b = thumbButton();
+  if (b) {
+    const p = scrReach(b.y + b.h / 2, o);
+    if (p >= 0.95) tips.push(['ok', `Everyone sees your ${G.noun}`, 'It is on the first screen.']);
+    else tips.push([p < 0.7 ? 'bad' : '', `About ${scrPct(p)} of visitors scroll far enough to see your ${G.noun}`, `The rest leave before they get to it. Put a copy of the button on the first screen, and repeat it after each main section so it is always close by.`]);
+  }
+  const els = state.els.map((e, i) => ({ e, i, p: scrReach(e.y + e.h / 2, o) }));
+  const late = els.filter(x => x.i < 3 && x.p < 0.7);
+  if (late.length) tips.push(['bad', 'Some of your most important parts are far down', late.map(x => `“${esc(x.e.label || 'Untitled')}” (your #${x.i + 1}) is seen by about ${scrPct(x.p)}.`).join(' ') + ' Move them higher, or shorten what comes before them.']);
+  if (els.length) tips.push(['', 'How many people see each boxed part', '<div style="margin-top:6px">' + els.map(x => `<div class="srow"><span>${esc(x.e.label || 'Untitled')}</span><div class="scrbar"><i style="width:${Math.round(x.p * 100)}%;background:${x.p >= 0.8 ? 'var(--good)' : x.p >= 0.55 ? 'var(--warn)' : 'var(--bad)'}"></i></div><span>${scrPct(x.p)}</span></div>`).join('') + '</div>']);
+  else tips.push(['', 'Box the parts that matter', 'Draw boxes on the design, or use Edit, then Auto-find elements, to see how many visitors reach each one.']);
+  box.innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${t}</b><div>${why}</div></div>`).join('') + '<p class="hint" style="margin-top:8px">These are estimates from typical scrolling, not your own visitors. Real numbers depend on your page and where people come from.</p>';
+}
 render(); renderList(); update(); renderWhy(); restore(); openShared();
 })();
 </script>
