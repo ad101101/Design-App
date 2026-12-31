@@ -54,6 +54,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 
 - **Colors that work**: for hard-to-read text, Glance gives you the closest color that passes, with a before and after sample
 - **Tap a problem** to see where it is on your page, or tap a marked spot to read about it
+- **Point at a box** to see about how many people may notice that part. On a phone, tap it. The percent is an estimate from the picture, not a count of real visitors
 - **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **✕ Close**, or press **Esc**, to go back
 - **Not a web page?** If a picture has no text or buttons, like a drawing or a photo, Glance says so and points to the tools that work on any picture
 - **Wrong button? Choose it**: tap the right button or draw a box around it. To remove your box, tap its **✕**, **Remove my box** or the empty space around the picture, or press **Delete**. **Undo** works too
@@ -222,6 +223,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 - **Predicting attention**: Glance looks at what catches the eye before you start reading. It measures how much each spot's color and brightness stand out from what's around it, at small, medium and large sizes, how rare that color is on the page, and how much text and fine detail is packed into each area (people are drawn to words). It adds a small boost for the center and top-left, where people tend to look first
 - **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
+- **How many people may notice a box**: the share of all the attention on its screen that lands on or right next to the box, assuming people look at about 12 spots in the first few seconds. On long pages it is lowered for parts people have to scroll to. It's rounded to the nearest 5%, because it's an estimate and wasn't measured from real people
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
 - **Out in the world**: runs the same attention model on the whole scene. Words count as readable when their capital letters are about 1/360 of the viewing distance tall (1 inch at 30 feet, a common sign-making limit) and stand out from their background
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element

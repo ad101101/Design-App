@@ -126,6 +126,8 @@
   #stage { flex: 1; position: relative; min-height: 0; }
   #canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
   #stage.has-img #canvas { touch-action: none; }
+  #seeTip { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(250px, calc(100% - 16px)); padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); font-size: 14px; line-height: 1.35; pointer-events: none; } #seeTip[hidden] { display: none; }
+  #seeTip b, #seeTip span, #seeTip small { display: block; } #seeTip b { font-size: 24px; line-height: 1.15; } #seeTip small { margin-top: 5px; color: var(--muted); font-size: 12px; }
   #closeBetter { position: absolute; top: 6px; right: 8px; z-index: 2; min-height: 40px; padding: 4px 12px; font-size: 15px; font-weight: 600; }
   /* first screen: what to do on the left, a live example on the right */
   #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 40px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
@@ -520,6 +522,7 @@
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
+      <div id="seeTip" hidden></div>
       <div class="seg" id="zoomSeg" role="group" aria-label="Zoom">
         <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="zoomLbl" title="Fit to screen">100%</button>
@@ -1943,6 +1946,7 @@ function caption(text, x, w, dpr, color) {
   ctx.fillStyle = color; ctx.fillText(text, x + w / 2, 18 * dpr);
 }
 function render() {
+  hideSee(); // the boxes may have moved from under it
   if (state.img) { const o = state.views.original; document.documentElement.style.setProperty('--ar', (o.height / o.width).toFixed(3)); }
   $('#stage').classList.toggle('has-img', !!state.img); document.body.classList.toggle('home', !state.img); if (state.img) document.body.classList.remove('side');
   $('#closeBetter').hidden = state.view !== 'better' || !state.img;
@@ -2395,8 +2399,45 @@ function overUnpick(ev) {
   const q = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1, m = (ev.pointerType === 'touch' ? 12 : 3) * d, x = (ev.clientX - q.left) * d, y = (ev.clientY - q.top) * d;
   return x >= u.x - m && x <= u.x + u.w + m && y >= u.y - m && y <= u.y + u.h + m;
 }
+/* how many people may notice a box: a small popup when the mouse is over it, or after a tap */
+const GLANCES = 12, NEAR = 0.03; // about how many spots people look at in the first few seconds, and how close to a box (part of the page's width) still counts as seeing it
+function noticeOdds(b) {
+  // the box's share of all the attention on its screen, given a dozen looks, times how many people scroll that far
+  const { w, h, S } = state.sal, fold = state.fold, mid = b.y + b.h / 2;
+  const top = fold ? Math.max(0, Math.min(1 - fold, mid - fold / 2)) : 0, end = fold ? Math.min(1, top + fold) : 1;
+  const x0 = Math.floor((b.x - NEAR) * w), x1 = Math.ceil((b.x + b.w + NEAR) * w), y0 = Math.floor(b.y * h - NEAR * w), y1 = Math.ceil((b.y + b.h) * h + NEAR * w);
+  let mine = 0, all = 0; // the heatmap's numbers are sharpened to look clear; this undoes that, or faint parts would count for nothing
+  for (let y = Math.floor(top * h); y < Math.min(h, Math.ceil(end * h)); y++) for (let x = 0; x < w; x++) {
+    const v = Math.pow(S[y * w + x], 1 / 1.6); all += v; if (x >= x0 && x < x1 && y >= y0 && y < y1) mine += v;
+  }
+  return (1 - Math.pow(1 - mine / (all || 1), GLANCES)) * (fold ? scrReachAt((mid - fold * 0.85) / fold) : 1);
+}
+const oddsText = p => (p < 0.05 ? 'Under 5%' : p > 0.95 ? 'Over 95%' : `About ${Math.round(p * 20) * 5}%`); // in steps of 5, because it's an estimate
+function boxUnder(p) {
+  // the smallest box drawn under the pointer, with a name for it
+  const v = curV(), W = v && v.why, L = state.layout, mx = 4 * L.dpr / L.w, my = 4 * L.dpr / L.h, list = [];
+  if (state.view === 'why') {
+    if (!W || W.notPage) return null;
+    if (W.box) list.push({ b: W.box, name: v.pick ? 'Your button' : 'Main button' });
+    W.issues.forEach((o, i) => { if (v.issue < 0 || v.issue === i) for (const b of o.boxes) if (!W.box || !within(b, W.box) || !within(W.box, b)) list.push({ b, name: o.title }); });
+  } else if (['original', 'heat', 'gray', 'squint', ...Object.keys(CVD)].includes(state.view)) for (const e of state.els) list.push({ b: e, name: e.label || 'Untitled' });
+  return list.filter(({ b }) => p.x >= b.x - mx && p.x <= b.x + b.w + mx && p.y >= b.y - my && p.y <= b.y + b.h + my).sort((a, c) => a.b.w * a.b.h - c.b.w * c.b.h)[0] || null;
+}
+function hideSee() { $('#seeTip').hidden = true; }
+function showSee(ev) {
+  const tip = $('#seeTip'), o = state.img && state.sal && !state.drag && !state.edit && !state.picking && state.layout ? boxUnder(toNorm(ev)) : null;
+  if (!o) { hideSee(); return; }
+  const html = `<b>${oddsText(noticeOdds(o.b))}</b><span>of people may notice this</span><small>${esc(o.name)}</small><small>Glance's estimate, not real visitors</small>`;
+  if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
+  tip.hidden = false;
+  const r = $('#stage').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, w = tip.offsetWidth, h = tip.offsetHeight, gap = 16;
+  const left = ev.pointerType === 'touch' ? x - w / 2 : x + gap + w > r.width - 8 ? x - gap - w : x + gap, up = y - gap - h;
+  tip.style.transform = `translate(${Math.round(Math.max(8, Math.min(r.width - w - 8, left)))}px, ${Math.round(up >= 8 ? up : Math.min(r.height - h - 8, y + gap + 8))}px)`;
+}
+canvas.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') showSee(ev); });
+canvas.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') hideSee(); });
 canvas.addEventListener('pointerdown', ev => {
-  if (!state.img) return;
+  hideSee(); if (!state.img) return;
   canvas.setPointerCapture(ev.pointerId);
   if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
   if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
@@ -2472,6 +2513,7 @@ canvas.addEventListener('pointerup', () => {
   }
   update();
 });
+canvas.addEventListener('pointerup', ev => { if (state.view !== 'why' || curV()?.issue >= 0 || ev.pointerType !== 'touch') showSee(ev); }); // a second tap on a problem closes it again
 canvas.addEventListener('pointercancel', () => { const d = state.drag; state.drag = null; if (d && d.mode[0] === 'l' && d.mode !== 'ltap') editUp(d); });
 const help = $('#help');
 function showHelp(on) { help.style.display = on ? 'flex' : 'none'; if (on) { $('#helpClose').focus({ preventScroll: true }); $('#help .card').scrollTop = 0; } }
