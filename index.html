@@ -1735,7 +1735,7 @@ function inPictures(s) {
 }
 // Bricks, leaves and signs in a photo can look like a short word. Around a real word the background goes on in one color
 function inPhoto(s, t) {
-  if (t.x1 - t.x0 > t.size * s.px * 6) return false;
+  if (t.pill || t.x1 - t.x0 > t.size * s.px * 6) return false; // a badge or label has its own background
   const g = Math.round((t.y1 - t.y0 + 1) * 0.6) + 2, x0 = t.x0 - g, w = t.x1 - t.x0 + 2 * g; let n = 0, same = 0;
   for (let k = 0; k <= 20; k++) for (const y of [t.y0 - g, t.y1 + g]) {
     const x = Math.round(x0 + w * k / 20); if (x < 0 || y < 0 || x >= s.w || y >= s.h) continue;
