@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Leaves the site owner's own visits out of the visit statistics, in browsers where /?nocount was opened. Cloudflare adds its counter to the page by itself, so this only lets the site's own scripts run there. A script from any other site must be added to the list here too. -->
+<script>try { if (localStorage.getItem('glance:nocount')) { const m = document.createElement('meta'); m.httpEquiv = 'Content-Security-Policy'; m.content = "script-src 'self' 'unsafe-inline' 'unsafe-eval' blob: data:"; document.head.append(m); } } catch (e) { /* storage off */ }</script>
+<title>What do you notice first? · Glance</title>
+<meta name="description" content="Look at a design for 5 seconds, then tap what you noticed first. No account needed.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark light">
+<meta property="og:title" content="What do you notice first?">
+<meta property="og:description" content="Look at a design for 5 seconds, then tap what you noticed first. No account needed.">
+<meta property="og:image" content="https://glance-design.pages.dev/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Cpath d='M8 32c6-11 14-17 24-17s18 6 24 17c-6 11-14 17-24 17S14 43 8 32z' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%230f1115'/%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem('glance:theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) { /* storage off */ }</script>
+<link rel="stylesheet" href="/legal.css">
+<style>
+  /* the picture keeps the same place and size from looking to tapping, so nothing jumps */
+  body { height: 100dvh; display: flex; flex-direction: column; }
+  [hidden] { display: none !important; }
+  button, .btn { min-height: 48px; padding: 10px 22px; border: 0; border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; font-weight: 600; line-height: 1.4; cursor: pointer; text-decoration: none; display: inline-block; }
+  .primary { background: var(--text); color: var(--bg); } button:disabled { opacity: .45; cursor: default; }
+  #card { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; justify-content: center; }
+  #card h1 { margin: 0 0 12px; font-size: clamp(30px, 7vw, 42px); } #card h1:focus { outline: none; } #card p { font-size: 18px; } #card .btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  #card .small, footer { font-size: 14px; color: var(--muted); }
+  #look { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #ask { min-height: 60px; padding: 8px 16px; display: grid; place-items: center; text-align: center; font-size: 18px; font-weight: 650; }
+  #time { height: 4px; background: var(--line); } #time i { display: block; height: 100%; background: #ff8a3d; transform-origin: left; }
+  #room { flex: 1; min-height: 0; display: grid; place-items: center; padding: 8px; overflow: hidden; }
+  .pic { position: relative; line-height: 0; } .pic img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+  #room .pic.tap { cursor: crosshair; touch-action: manipulation; }
+  .dot { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255,138,61,.55); border: 3px solid #ff8a3d; box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(0,0,0,.6); pointer-events: none; }
+  .guess { position: absolute; border: 3px dashed #fff; outline: 2px solid rgba(0,0,0,.7); border-radius: 6px; pointer-events: none; }
+  #end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 8px 16px 16px; } #end.off { visibility: hidden; }
+  #after { margin: 0 0 18px; } #after .pic { max-width: 100%; margin: 0 auto; border: 1px solid var(--line); }
+  footer { width: 100%; margin-top: 0; padding-top: 14px; padding-bottom: 18px; }
+</style>
+</head>
+<body>
+<section id="card" aria-live="polite"><p>Getting the design ready…</p></section>
+<section id="look" hidden>
+  <div id="ask" role="status"></div>
+  <div id="time"><i></i></div>
+  <div id="room"><div class="pic"><img alt="The design you are looking at" draggable="false"></div></div>
+  <div id="end" class="off"><button type="button" id="none">Nothing stood out</button><button type="button" id="send" class="primary" disabled>Send my answer</button></div>
+</section>
+<footer id="foot"><a href="/privacy">Privacy</a> · <a id="report" href="#">Report this picture</a> · Made with <a href="/">Glance</a></footer>
+<script>
+(() => {
+const $ = s => document.querySelector(s), card = $('#card'), look = $('#look'), room = $('#room'), pic = room.querySelector('.pic'), img = pic.querySelector('img');
+const id = location.hash.slice(1), SECONDS = 5;
+const saved = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || '[]') || []; localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage off */ } return []; };
+const mine = saved('glance:tests').some(t => t && t.id === id); // the person who made the test can try it, but isn't counted
+$('#report').href = `mailto:apikeys434@gmail.com?subject=${encodeURIComponent('Report a picture on Glance')}&body=${encodeURIComponent('Test: ' + id + '\nWhat is wrong with it: ')}`;
+addEventListener('hashchange', () => location.reload());
+
+function say(title, html) {
+  look.hidden = true; card.hidden = $('#foot').hidden = false;
+  card.innerHTML = `<h1 tabindex="-1">${title}</h1>${html}`; card.querySelector('h1').focus();
+}
+async function ask(body) {
+  try {
+    const r = await fetch('/api/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, ...body }) });
+    return await r.json();
+  } catch (e) { return { error: 'unavailable' }; }
+}
+const OWN = '<a class="btn primary" href="/">Check my own page</a>';
+const DONE = `<p>Glance shows what people are likely to notice on a page, and what may stop them from signing up or buying. It's free.</p><div class="btns">${OWN}</div>`;
+const WRONG = {
+  gone: ['This test has ended', '<p>It was deleted, it is more than 30 days old, or part of the link is missing.</p>'],
+  closed: ['This test is full', '<p>It already has all the answers it can take. Thank you for trying.</p>'],
+  limit: ['That was a lot of answers', '<p>Your network has sent as many answers as Glance takes in a day. Try again tomorrow.</p>'],
+};
+const wrong = e => say(...(WRONG[e] || ['Something went wrong', '<p>Check your connection, then try again.</p><div class="btns"><button type="button" class="primary" onclick="location.reload()">Try again</button></div>']));
+
+let size = { w: 1, h: 1 }, at = null, tapping = false;
+function fitPic(box, w, h) { const k = Math.min(w / size.w, h / size.h); box.style.width = size.w * k + 'px'; box.style.height = size.h * k + 'px'; }
+const fit = () => { if (!look.hidden) fitPic(pic, room.clientWidth - 16, room.clientHeight - 16); };
+addEventListener('resize', fit);
+
+function mark(x, y) {
+  at = { x: Math.max(0, Math.min(1, x)), y: Math.max(0, Math.min(1, y)) };
+  let d = pic.querySelector('.dot'); if (!d) { d = document.createElement('i'); d.className = 'dot'; pic.append(d); }
+  d.style.left = at.x * 100 + '%'; d.style.top = at.y * 100 + '%'; $('#send').disabled = false;
+}
+pic.addEventListener('click', e => { if (!tapping) return; const r = pic.getBoundingClientRect(); mark((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
+pic.addEventListener('keydown', e => {
+  const m = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!tapping || !m) return;
+  e.preventDefault(); const p = at || { x: 0.5, y: 0.5 }, s = e.shiftKey ? 0.08 : 0.025; mark(p.x + m[0] * s, p.y + m[1] * s);
+});
+
+function start() {
+  card.hidden = $('#foot').hidden = true; look.hidden = false; fit();
+  $('#ask').textContent = 'Just look.';
+  const bar = $('#time i'), t0 = performance.now();
+  const step = now => {
+    const left = Math.max(0, 1 - (now - t0) / (SECONDS * 1000)); bar.style.transform = `scaleX(${left})`;
+    if (left) requestAnimationFrame(step); else blink();
+  };
+  requestAnimationFrame(step);
+}
+function blink() { // a short gap, so the answer comes from memory and not from where the eye is right now
+  pic.style.visibility = 'hidden'; $('#ask').textContent = 'What did you notice first?';
+  setTimeout(() => {
+    pic.style.visibility = ''; tapping = true; pic.classList.add('tap'); pic.tabIndex = 0; pic.setAttribute('role', 'application'); pic.setAttribute('aria-label', 'The design. Tap what you noticed first, or move the marker with the arrow keys.');
+    $('#ask').textContent = 'Tap what you noticed first.'; $('#end').classList.remove('off');
+  }, 1200);
+}
+async function send(p) {
+  $('#send').disabled = $('#none').disabled = true; tapping = false; $('#ask').textContent = 'Sending…';
+  const r = mine ? {} : await ask({ do: 'answer', x: p ? p.x : null, y: p ? p.y : null });
+  if (r.error && WRONG[r.error]) { wrong(r.error); return; }
+  if (r.error) { // keep their answer, so they can send it again
+    $('#ask').textContent = "Couldn't send it. Check your connection and try again."; tapping = true; $('#send').disabled = !at; $('#none').disabled = false; return;
+  }
+  if (mine) { say('That is what people will see', '<p>You made this test, so your own answer isn\'t counted. Send the link to people who haven\'t seen the design.</p><div class="btns"><a class="btn primary" href="/">Back to Glance</a></div>'); return; }
+  saved('glance:answered', [...saved('glance:answered'), id].slice(-200));
+  const g = r.guess, near = p && p.x >= g.x - 0.02 && p.x <= g.x + g.w + 0.02 && p.y >= g.y - 0.02 && p.y <= g.y + g.h + 0.02;
+  say('Thank you!', `<p>${near ? 'You and Glance picked the same spot.' : p ? 'Glance guessed a different spot, so your answer really helps.' : "Good to know. That's a useful answer too."}</p><div id="after"></div><p class="small">The dashed box is what Glance guessed people notice first.${p ? ' The orange dot is your answer.' : ''}</p>${DONE}`);
+  const c = pic.cloneNode(true); c.className = 'pic'; c.removeAttribute('tabindex'); c.removeAttribute('role'); c.removeAttribute('aria-label'); c.style.visibility = ''; if (!p) c.querySelector('.dot')?.remove();
+  const b = document.createElement('i'); b.className = 'guess'; b.style.cssText = `left:${g.x * 100}%;top:${g.y * 100}%;width:${g.w * 100}%;height:${g.h * 100}%`; c.append(b);
+  $('#after').append(c); fitPic(c, $('#after').clientWidth - 2, innerHeight * 0.4);
+}
+$('#send').addEventListener('click', () => at && send(at));
+$('#none').addEventListener('click', () => send(null));
+
+(async () => {
+  if (!mine && saved('glance:answered').includes(id)) { say('You already answered this one', `<p>Thank you! Each person can answer once.</p>${DONE}`); return; }
+  const r = await ask({ do: 'open' }); if (r.error) { wrong(r.error); return; }
+  size = r; img.src = 'data:image/jpeg;base64,' + r.pic;
+  try { await img.decode(); } catch (e) { wrong(); return; }
+  const turn = r.w > r.h * 1.2 && innerWidth < 600 && innerHeight > innerWidth;
+  say('What do you notice first?', `<p>You'll see a design for 5 seconds. Then tap the first thing you noticed. There are no wrong answers.</p>${turn ? '<p>Turn your phone sideways to see it bigger.</p>' : ''}
+    <div class="btns"><button type="button" class="primary" id="go">Show me the design</button></div>
+    <p class="small" style="margin-top:20px">${mine ? "You made this test, so your own answer isn't counted." : 'The spot you tap is saved, without your name.'}</p>`);
+  $('#go').addEventListener('click', start);
+})();
+})();
+</script>
+</body>
+</html>

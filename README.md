@@ -132,6 +132,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: pick **Red-blind**, **Green-blind** or **Blue-blind** under **More** to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
+- **Test with real people**: **Check → Test with real people** makes a link to send. People see your design's first screen for 5 seconds, then tap what they noticed first, with no account. You see every tap on your design, how many people noticed each part, and how often Glance's guess was right. Find the answers again under **File → Open test answers**. The picture is stored online for 30 days, or until you delete the test
 - **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
@@ -165,9 +166,9 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
 - **Example ad**: **Try it with an example ad** on the first screen shows a made-up lamp ad out in the world
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
-- **Private**: your images and videos stay on your device, unless you use **Fix it with AI**
+- **Private**: your images and videos stay on your device, unless you use **Fix it with AI** or **Test with real people**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, test with real people, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
 - **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
@@ -216,7 +217,7 @@ Tap **Go Pro** to see every Pro tool. Once you turn Pro on, that button becomes 
 
 ## How it works
 
-Glance is a single web page with no account. The screenshots you add stay on your device unless you use **Fix it with AI**, which sends a picture of the top of your page, or 12 small pictures and the sound of your video, to an AI hosted by Cloudflare. If you check a link, the address is sent to Cloudflare so its browser can take the picture. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
+Glance is a single web page with no account. The screenshots you add stay on your device unless you use **Fix it with AI**, which sends a picture of the top of your page, or 12 small pictures and the sound of your video, to an AI hosted by Cloudflare, or **Test with real people**, which stores a picture of the first screen so others can see it. If you check a link, the address is sent to Cloudflare so its browser can take the picture. The website sends cookie-free visit statistics to Cloudflare, and a Pro license key is sent to check it with Gumroad.
 
 - **Reading the page**: Glance traces edges in the full-size picture, joins them into letters and lines, and measures each line's color, background and size. A shape with straight sides around a line is treated as a button. Text on top of photos and gradients usually can't be measured, so check that by eye
 - **Page score**: starts at 100 and loses points for each problem, more for the ones most likely to stop people. The points are a judgment, not a statistic, and the score can't promise more sign-ups or sales
@@ -231,6 +232,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 - **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save and the recordings you make are kept there too (IndexedDB). They aren't sent anywhere
 - **Checking a link**: `functions/api/shot.js` is a small Cloudflare Pages Function that opens the page in Cloudflare Browser Run on a 1280 × 800 screen and passes the picture back. It doesn't save anything. The free plan allows 10 minutes of browser time a day and about one page every 10 seconds, so Glance waits its turn when it's busy
 - **Fix it with AI**: `functions/api/fix.js` checks the license key, then asks an AI model on Cloudflare Workers AI (Gemma 4) for new words. New words with numbers or promises that aren't on your page, like a discount or a guarantee, are thrown away. Your browser draws the rest into the picture. The free plan allows 10,000 neurons a day for everyone together, and one page takes about 20
+- **Test with real people**: `test.html` is the page people open, and `functions/api/test.js` keeps the picture and the taps in a Cloudflare D1 database (tables in `schema.sql`). A tap counts for the smallest part under it. One network can make 10 tests and send 60 answers a day, a test takes up to 500 answers, and new tests stop before the free 500 MB are full
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model
 - **Sizes** are worked out from the picture's width, so they are estimates. Passing the contrast check doesn't mean a page meets every accessibility rule

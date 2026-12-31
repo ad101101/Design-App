@@ -10,3 +10,10 @@ binding = "BROWSER"
 # writes the new words for "Fix it with AI" (functions/api/fix.js). The free plan allows 10,000 neurons a day, then it stops until the next day.
 [ai]
 binding = "AI"
+
+# keeps the pictures and answers for "Test with real people" (functions/api/test.js). Its tables are in schema.sql.
+# The free plan holds 500 MB, and test.js stops taking new tests before that.
+[[d1_databases]]
+binding = "TESTS"
+database_name = "glance-tests"
+database_id = "7703f23f-588f-4d94-9d6b-b9c030851035"
