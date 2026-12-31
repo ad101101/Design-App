@@ -1666,6 +1666,9 @@ function readLine(l, at, w, h, px) {
     if (t > 0.35) rows[c.y - y0] += t;
   }
   if (off / pix.length > 0.12) return null;
+  // around a word there is background. When the edge all the way round is another color, this is a filled button, and its label is read by itself
+  const rim = []; for (let k = 0; k <= 12; k++) { const x = Math.round(x0 + (x1 - x0) * k / 12), y = Math.round(y0 + (y1 - y0) * k / 12); rim.push(at(x, y0), at(x, y1), at(x0, y), at(x1, y)); }
+  if (rim.filter(c => Math.hypot(c[0] - bg[0], c[1] - bg[1], c[2] - bg[2]) > mx * 0.4).length > rim.length * 0.75) return null;
   const peak = Math.max(...rows); let a = 0, b = rows.length - 1;
   while (a < b && rows[a] < peak * 0.03) a++;
   while (b > a && rows[b] < peak * 0.4) b--; // rows with little ink at the bottom are the tails of g, p and y
@@ -1729,6 +1732,23 @@ function inPictures(s) {
   const specks = s.lines.filter(t => t.size < 8.5), near = 160 * s.px, mid = t => [(t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2];
   const hits = new Set(s.lines.filter(t => { const [x, y] = mid(t); return t.size < 20 && specks.filter(q => { const [u, v] = mid(q); return q !== t && Math.abs(u - x) < near && Math.abs(v - y) < near; }).length >= 3; }));
   return s.lines.filter(t => !hits.has(t) && t.size >= 12).length >= 5 ? hits : new Set();
+}
+// Bricks, leaves and signs in a photo can look like a short word. Around a real word the background goes on in one color
+function inPhoto(s, t) {
+  if (t.x1 - t.x0 > t.size * s.px * 6) return false;
+  const g = Math.round((t.y1 - t.y0 + 1) * 0.6) + 2, x0 = t.x0 - g, w = t.x1 - t.x0 + 2 * g; let n = 0, same = 0;
+  for (let k = 0; k <= 20; k++) for (const y of [t.y0 - g, t.y1 + g]) {
+    const x = Math.round(x0 + w * k / 20); if (x < 0 || y < 0 || x >= s.w || y >= s.h) continue;
+    n++; if (cdist(s.at(x, y), t.bg) < 26) same++;
+  }
+  return n > 0 && same / n < 0.55;
+}
+// Wide spaces split a line into words. They count as one line, as tall as its tallest letters ("common" has none, so it measures small)
+const sameRow = (a, b) => Math.abs(a.y1 - b.y1) <= Math.max(a.y1 - a.y0, b.y1 - b.y0) * 0.4 && Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1) < Math.max(a.y1 - a.y0, b.y1 - b.y0) * 2.5 && cdist(a.bg, b.bg) < 16 && cdist(a.fg, b.fg) < 90;
+function rowsOf(lines) {
+  const rows = [];
+  for (const t of [...lines].sort((a, b) => a.x0 - b.x0)) { const r = rows.find(r => r.some(q => sameRow(q, t))); if (r) r.push(t); else rows.push([t]); }
+  return rows.map(ls => ({ ls, size: Math.max(...ls.map(t => t.size)) }));
 }
 // What each problem says. Built only from the goal, whole numbers and color swaps, so a shared link can carry those instead of the words.
 const SAY = {
@@ -1804,6 +1824,7 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   // faint text, one entry per color pair
   const groups = [];
   for (const t of read) {
+    if (inPhoto(s, t)) continue;
     const need = t.size >= 24 ? 3 : 4.5; if (t === label || t.ratio >= need - 0.05) continue;
     if (t.ratio < 3 && t.x1 - t.x0 < t.size * s.px * 2.5) continue; // a short faint speck is more likely part of a photo than a word
     const q = groups.find(q => q.need === need && cdist(q.t.fg, t.fg) < 16 && cdist(q.t.bg, t.bg) < 8);
@@ -1812,11 +1833,12 @@ function diagnose(s, sal, gaze, goal, picked, fold) {
   const chars = q => q.ls.reduce((n, t) => n + t.x1 - t.x0, 0);
   groups.sort((a, b) => chars(b) / b.t.ratio - chars(a) / a.t.ratio);
   if (groups.length) {
-    const n = groups.reduce((v, q) => v + q.ls.length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3);
+    const n = groups.reduce((v, q) => v + rowsOf(q.ls).length, 0), low = Math.min(...groups.map(q => q.t.ratio)), top = groups.slice(0, 3);
     add('faint', Math.min(12, (low < 3 ? 7 : 4) + groups.length), [n, Math.round(low * 10), top.length], groups.flatMap(q => q.ls.map(t => tb.get(t))), top.map(q => swapFor(q.t, q.need)).filter(Boolean));
   }
-  const tiny = read.filter(t => t.size < 11.5);
-  if (tiny.length > 1) add('tiny', tiny.length > 5 ? 8 : 5, [tiny.length, Math.round(Math.min(...tiny.map(t => t.size)))], tiny.map(t => tb.get(t)));
+  // letters are measured in whole pixels, so 12-pixel text can come out as 11: only count what is surely smaller
+  const tiny = rowsOf(read.filter(t => !inPhoto(s, t))).filter(r => r.size < 11.5 - 0.9 / s.px);
+  if (tiny.length > 1) add('tiny', tiny.length > 5 ? 8 : 5, [tiny.length, Math.round(Math.min(...tiny.map(r => r.size)))], tiny.flatMap(r => r.ls.map(t => tb.get(t))));
   const many = s.phone ? 22 : 38;
   if (above.length > many) add('much', 8, [above.length], []);
   out.sort((a, b) => b.cost - a.cost);
