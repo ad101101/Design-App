@@ -7,15 +7,13 @@
 //   delete  { id, key }         → { ok: true }
 // Errors: { error: "bad" | "gone" | "limit" | "full" | "closed" | "unavailable" }. The key is only kept scrambled, so only its owner can read answers.
 import { allowed, headers } from './shot.js';
+import { code, hash, underLimit } from './limit.js';
 
 const DAY = 864e5, KEEP = 30 * DAY;
 const MAX_PIC = 480000, MAX_ALL = 380e6; // characters in one picture, and in all of them: the free database holds 500 MB
 const MAX_ANSWERS = 500, NEW_A_DAY = 10, ANSWERS_A_DAY = 60; // the last two are per network
 const ID = /^[a-z0-9]{12}$/, KEY = /^[a-z0-9]{24}$/;
 
-const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-const hash = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
-const code = n => [...crypto.getRandomValues(new Uint8Array(n))].map(b => (b % 32).toString(32)).join('');
 const part01 = n => typeof n === 'number' && n >= 0 && n <= 1;
 
 function goodParts(list) {
@@ -26,16 +24,6 @@ function goodParts(list) {
     out.push({ n: p.n.slice(0, 40), x: p.x, y: p.y, w: p.w, h: p.h });
   }
   return out;
-}
-
-// true while this network is under its limit for today
-async function underLimit(db, request, kind, max) {
-  const day = new Date().toISOString().slice(0, 10);
-  await db.prepare('INSERT OR IGNORE INTO salts VALUES (?, ?)').bind(day, code(24)).run();
-  const { salt } = await db.prepare('SELECT salt FROM salts WHERE day = ?').bind(day).first();
-  const who = kind + (await hash(salt + (request.headers.get('CF-Connecting-IP') || ''))).slice(0, 24);
-  const { n } = await db.prepare('INSERT INTO uses VALUES (?, ?, 1) ON CONFLICT (day, who) DO UPDATE SET n = n + 1 RETURNING n').bind(day, who).first();
-  return n <= max;
 }
 
 // old tests and yesterday's counts go away whenever someone uses a test

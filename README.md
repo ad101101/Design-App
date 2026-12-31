@@ -34,7 +34,7 @@ It's made for small business owners, freelancers and students who can't pay for 
 - **Check it again** after a fix with **Check my link again** or **File → Check a link**, and the new score shows up in **Versions**
 - It works on pages anyone can see without signing in. Some websites block automatic visits. For those, upload a screenshot
 - Common cookie pop-ups and pop-ups that darken the whole page are left out, and long pages are cut to their first three screens (2,400 pixels)
-- Link checks are shared by everyone and limited each day. Screenshots always work
+- Link checks are shared by everyone and limited each day, with up to 20 a day from one network. Screenshots always work
 
 ### What's stopping people
 Glance finds your main button and text by itself, then looks for these problems:
