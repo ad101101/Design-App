@@ -142,15 +142,14 @@
   #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 40px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
   #drop.hover::after { content: 'Drop it here'; position: fixed; inset: 12px; z-index: 4; display: grid; place-items: center; border: 2px solid var(--intent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent); font-size: 28px; font-weight: 600; pointer-events: none; }
   #drop h2 { margin: 0; font-size: clamp(38px, 4.7vw, 70px); font-weight: 650; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
-  #drop h2 span { display: block; text-wrap: balance; } #drop h2 span + span { margin-top: .28em; font-size: .6em; line-height: 1.12; letter-spacing: -0.025em; } /* bigger is read first, so the headline does what it says */
   #drop .eg { margin: 0 0 14px; font-size: 15px; } #demoBtn2, #tutYes { min-height: 0; padding: 0; border: none; border-radius: 3px; background: none; color: var(--text); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } #demoBtn2:hover, #tutYes:hover { background: none; text-decoration-thickness: 2px; }
   #drop .lead { margin: 18px 0 30px; max-width: 520px; font-size: 18px; color: var(--muted); text-wrap: pretty; }
   #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 14px; color: var(--muted); }
   #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
   #peek { margin: 0; min-width: 0; }
-  #outBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 56px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
-  #outBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #outBand p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; }
-  .outs { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; aspect-ratio: 2.4; } .outs canvas { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 10px; } .outs canvas:first-child { grid-row: 1 / 3; } .outs canvas:nth-child(2) { object-position: 70% 50%; } .outs canvas:nth-child(3) { object-position: 60% 50%; }
+  #fixBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 56px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
+  #fixBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #fixBand p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; }
+  #fixBand .fine { font-size: 14px; margin: 0; } .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo figure { margin: 0; min-width: 0; } .duo canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; } .duo figcaption { margin-top: 8px; font-size: 16px; } .duo b { font-size: 20px; }
   #peekView { position: relative; overflow: hidden; border-radius: 10px; background: var(--panel2); aspect-ratio: 1280 / 820; cursor: none; touch-action: pan-y; box-shadow: 0 0 0 1px var(--line); --x: 50%; --y: 40%; --r: 90px; }
   #peekView canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #peekLens { -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); }
@@ -426,8 +425,8 @@
     #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 88px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; justify-self: stretch; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
-    #outBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #outBand button { width: 100%; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
-    #drop .also { display: grid; grid-template-columns: 1fr 1fr; } #drop .also > * { padding-inline: 8px; text-align: center; } #drop .also > :first-child { grid-column: 1 / -1; }
+    #fixBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
+    #drop .also > * { flex: 1; text-align: center; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     #toolbar { flex-wrap: wrap; overflow: visible; }
@@ -485,9 +484,10 @@
       <div class="mlist" role="menu" aria-label="File">
         <button id="linkBtn" class="onpage" role="menuitem">Check a link</button>
         <label class="btn onpage" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
-        <button id="vidBtn" class="onpage" role="menuitem">Upload a video</button>
-        <button id="recBtn" class="onpage" role="menuitem" title="Record with your camera or only your voice, and open recordings you made before">Record yourself</button>
+        <button id="vidBtn" role="menuitem">Upload a video</button>
+        <button id="recBtn" role="menuitem" title="Record with your camera or only your voice, and open recordings you made before">Record yourself</button>
         <button id="demoBtn" class="onpage" role="menuitem">Try an example</button>
+        <button id="worldTry" role="menuitem" title="A made-up lamp ad on a billboard, a bus stop, a phone, a magazine page and a train platform">Try an example ad</button>
         <button id="blankBtn" role="menuitem" title="Start with an empty page, a post, a story or a slide">New blank page</button>
         <button id="saveMenuBtn" class="picmenu" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
         <button id="openSavedBtn" role="menuitem">Open saved designs</button>
@@ -607,21 +607,21 @@
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
-          <h2><span>See what visitors notice first.</span> <span>Fix what they miss.</span></h2>
-          <p class="lead">Paste a link to your page. Glance shows what may be stopping people from signing up or buying, and how to fix it.</p>
+          <h2>Find out why visitors don't sign up or buy.</h2>
+          <p class="lead">For small businesses and freelancers. Paste a link to your page, and Glance shows what may be stopping people and how to fix it. Free, no account.</p>
           <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
           <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
-          <div class="also"><label class="btn" for="file">Upload a screenshot</label><button id="vidBtn2">Upload a video</button><button id="recBtn2">Record yourself</button></div>
+          <div class="also"><label class="btn" for="file">Upload a screenshot</label></div>
           <p class="eg">No page yet? <button type="button" id="demoBtn2">Try an example</button></p>
-          <p class="fine">You can also drop or paste a picture here. Videos can be 3 minutes long. What you add stays on your device unless you use Fix it with AI or Test with real people.</p>
+          <p class="fine">You can also drop or paste a picture here. Have a video or an ad? Look in the File menu. What you add stays on your device unless you use Fix it with AI or Test with real people.</p>
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
           <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
-        <section id="outBand" aria-labelledby="outT"><div><h3 id="outT">Making an ad?<br>See it where people will.</h3><p>Put your design on a billboard, a bus stop, a phone, a magazine page or a train platform. Find out if it stands out there, and which words people can still read.</p><button type="button" id="worldTry">Try it with an example ad</button></div>
-          <div class="outs"><canvas data-at="street" role="img" aria-label="A yellow lamp ad on a city billboard at night"></canvas><canvas data-at="bus" role="img" aria-label="The same ad on a bus stop"></canvas><canvas data-at="mag" role="img" aria-label="The same ad on a magazine page"></canvas></div></section>
+        <section id="fixBand" aria-labelledby="fixT"><div><h3 id="fixT">Same words, clearer page.</h3><p>On this made-up page, the picture and the sale badge pull eyes away from a pale button. A bold button and a calmer picture take its score from 40 to 89.</p><p class="fine">The score is an estimate from one picture. It can't promise more sales.</p></div>
+          <div class="duo"><figure><canvas data-fixed="" role="img" aria-label="The example page with a pale button next to a loud picture"></canvas><figcaption>Before <b>40</b></figcaption></figure><figure><canvas data-fixed="1" role="img" aria-label="The same page with a bold orange button and a calm picture"></canvas><figcaption>After <b>89</b></figcaption></figure></div></section>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
       </div>
     </div>
@@ -2821,7 +2821,7 @@ function demoPage(fixed, small) { // `small`: shown at about half size, so the s
   if (fixed) {
     g.fillStyle = '#e8430c'; g.beginPath(); g.roundRect(64, 396, 250, 68, 12); g.fill();
     g.fillStyle = '#fff'; g.font = '700 24px system-ui, sans-serif'; g.fillText('Start free  →', 104, 438);
-    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 334, 436);
+    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; print('No credit card needed', 334, 436);
   } else {
     g.fillStyle = '#dfe6ee'; g.beginPath(); g.roundRect(64, 400, 170, 50, 10); g.fill();
     g.fillStyle = '#7d8fa3'; g.font = '600 18px system-ui, sans-serif'; g.fillText('Start free', 106, 431);
@@ -5223,7 +5223,7 @@ onVid('change', async e => {
   const id = +e.target.closest('.clip')?.dataset.id; if (!id) { if (!rec && !vidJob) keepClip(vid); return; }
   const name = e.target.value.trim() || 'Recording'; try { const c = await clips('readonly', s => s.get(id)); if (c) await clips('readwrite', s => s.put({ ...c, name })); if (vid?.clip?.id === id) { vid.clip.name = vid.name = name; } } catch (err) { vidSay("Couldn't rename it.", true); }
 });
-for (const id of ['#recBtn', '#recBtn2']) $(id).addEventListener('click', () => { closeMenus(); showRec(); });
+$('#recBtn').addEventListener('click', () => { closeMenus(); showRec(); });
 addEventListener('beforeunload', e => { if (rec?.on) e.preventDefault(); }); // a recording that isn't finished would be lost
 
 onVid('input', e => {
@@ -5244,7 +5244,7 @@ $('#vidStop').addEventListener('click', () => vidJob?.abort());
 $('#vidExport').addEventListener('click', () => { closeMenus(); exportVideo(); });
 $('#vidClose').addEventListener('click', () => showVid(false));
 $('#vidFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; if (f) openVideo(f); });
-for (const id of ['#vidBtn', '#vidBtn2']) $(id).addEventListener('click', () => openVideo());
+$('#vidBtn').addEventListener('click', () => openVideo());
 $('#vidMain').addEventListener('dragover', e => { e.preventDefault(); $('#vidLeft').classList.add('hover'); });
 $('#vidMain').addEventListener('dragleave', () => $('#vidLeft').classList.remove('hover'));
 $('#vidMain').addEventListener('drop', e => { e.preventDefault(); $('#vidLeft').classList.remove('hover'); const f = e.dataTransfer.files[0]; if (!f) return; if (f.type.startsWith('image/')) askSave(() => loadFile(f), 'continue'); else openVideo(f); });
@@ -6518,7 +6518,7 @@ function tallCut(v) {
   return v.cut = { img: c, sal: computeSaliency(c), scan: scanPage(c), views: {} };
 }
 $('#worldBtn').addEventListener('click', openWorld);
-$('#worldTry').addEventListener('click', () => { wld.at = 'street'; wld.night = true; wld.view = 'see'; exampleAd(openWorld); });
+$('#worldTry').addEventListener('click', () => askSave(() => { wld.at = 'street'; wld.night = true; wld.view = 'see'; exampleAd(openWorld); }, 'continue'));
 $('#worldDlg').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !wld.info) return; if (b.dataset.place) wld.at = b.dataset.place; else if (b.dataset.wview) wld.view = b.dataset.wview; else if (b.dataset.sky) wld.night = b.dataset.sky === '1'; else return; renderWorld();
 });
@@ -6550,10 +6550,10 @@ $('#sizesAll').addEventListener('click', async () => {
   try { for (const A of ADS) { const f = await adFile(A); files.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) }); } saveBlob(zip(files), 'glance-ad-sizes.zip'); $('#sizesMsg').textContent = 'Saved as one zip file.'; } catch (err) { $('#sizesMsg').textContent = "Couldn't make the files. Try downloading them one at a time."; }
   b.disabled = false;
 });
-/* first screen: the example ad in three places */
+/* first screen: the example page before and after. The scores next to them are what Try an example gives, so check them there when the example or the check changes */
 setTimeout(() => {
-  if (state.img || videoOn()) return; const c = lampAd(), info = { img: c, P: null, lines: [], sal: null }; info.P = adParts(c); if (info.P) { info.P.pic = info.P.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a)); info.P.rest = info.P.parts.filter(p => p !== info.P.pic); }
-  document.querySelectorAll('#outBand canvas').forEach(t => { const S = placeScene(t.dataset.at, info, { night: t.dataset.at !== 'mag', move: true, z: 0.6 }); t.width = S.c.width; t.height = S.c.height; t.getContext('2d').drawImage(S.c, 0, 0); });
+  if (state.img || videoOn()) return;
+  document.querySelectorAll('#fixBand canvas').forEach(t => { const { c } = demoPage(!!t.dataset.fixed, true); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0); });
 }, 400);
 
 
