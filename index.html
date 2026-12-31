@@ -53,6 +53,9 @@
   body > header { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
   body > header h1 { display: flex; align-items: center; gap: 8px; margin: 0 12px 0 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; }
   body > header h1 svg { width: 28px; height: 20px; display: block; }
+  /* with Pro on, the name turns into a gold "Glance Pro" and a star. The gold is darker on the light look so it stays readable */
+  body.pro > header h1 { color: light-dark(#8f6200, var(--gold)); white-space: nowrap; } body:not(.pro) .ispro { display: none; }
+  body.pro > header h1::after { content: ''; width: 16px; height: 16px; margin-left: -2px; background: light-dark(#d99a00, var(--gold)); -webkit-mask: var(--star) center / contain no-repeat; mask: var(--star) center / contain no-repeat; }
   .icon { display: inline-grid; place-items: center; width: 40px; min-width: 40px; padding: 0; } .icon svg, #findBtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   #findBtn { display: flex; align-items: center; gap: 8px; min-width: 210px; padding: 0 10px 0 12px; color: var(--muted); font-size: 14px; } #findBtn kbd { margin-left: auto; font: 500 12px system-ui, sans-serif; }
   .moon { display: none; } :root[data-look=light] .moon { display: block; } :root[data-look=light] .sun { display: none; }
@@ -461,7 +464,7 @@
 </head>
 <body class="home">
 <header>
-  <h1><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10C5 3.500 9 1 14 1s9 2.500 13 9c-4 6.500-8 9-13 9S5 16.500 1 10z" fill="currentColor"/><circle cx="14" cy="10" r="5.600" fill="#ff8a3d"/><circle cx="14" cy="10" r="2.300" fill="#171717"/></svg>Glance</h1>
+  <h1><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 10C5 3.500 9 1 14 1s9 2.500 13 9c-4 6.500-8 9-13 9S5 16.500 1 10z" fill="currentColor"/><circle cx="14" cy="10" r="5.600" fill="#ff8a3d"/><circle cx="14" cy="10" r="2.300" fill="#171717"/></svg><span>Glance<span class="ispro"> Pro</span></span></h1>
   <div class="toolbar" id="toolbar">
     <input type="file" id="file" accept="image/*">
     <input type="file" id="recheckFile" accept="image/*">
@@ -726,6 +729,11 @@
     <button type="button" class="primary" id="tourBtn" style="width:100%">Show me how it works</button>
     <div class="row"><button type="button" id="proOff">Remove from this browser</button></div>
   </div>
+</dialog>
+<dialog id="proOffDlg" role="alertdialog" aria-labelledby="proOffTitle" aria-describedby="proOffText">
+  <h2 id="proOffTitle">Are you sure?</h2>
+  <p id="proOffText">This removes Glance Pro from this browser. You can turn it back on any time with the license key from your Gumroad receipt.</p>
+  <div class="row"><button type="button" id="proOffYes">Yes</button><button type="button" data-close autofocus>No</button></div>
 </dialog>
 <dialog id="findDlg" aria-label="Find a tool">
   <input id="findIn" type="text" placeholder="Find a tool, like heatmap" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="findOut" aria-label="Find a tool">
@@ -4076,7 +4084,8 @@ function offerTour() {
 function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
 const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
 for (const id of ['#proBtn', '#proSetBtn']) $(id).addEventListener('click', () => openPro());
-$('#proOff').addEventListener('click', () => { setPro(null); proMsg('Removed. Your license key still works if you paste it again.'); });
+$('#proOff').addEventListener('click', () => $('#proOffDlg').showModal());
+$('#proOffYes').addEventListener('click', () => { $('#proOffDlg').close(); setPro(null); proMsg('Removed. Your license key still works if you paste it again.'); });
 $('#proForm').addEventListener('submit', async e => {
   e.preventDefault();
   const key = $('#proKey').value.trim(), go = $('#proGo');

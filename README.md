@@ -210,9 +210,9 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 - **PDF report**: a clean report with your own name or studio on it, your page score and every problem found, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
 - **All views**: your design, heatmap, gaze path, squint, grayscale, color blindness views and layout map together in one picture
 
-Tap **Go Pro** to see every Pro tool. Once you turn Pro on, that button becomes a **Pro** menu with the tools in it.
+Tap **Go Pro** to see every Pro tool. Once you turn Pro on, that button becomes a **Pro** menu with the tools in it, and the name at the top left turns into a gold **Glance Pro** with a star.
 
-**To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a tour of how everything works. You can take it again from **⭐ Pro**.
+**To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a tour of how everything works. You can take it again from **⭐ Pro**. To take Pro off a browser, open **Pro → Your Pro license → Remove from this browser** and answer **Yes**.
 
 ## How to use it
 
