@@ -579,6 +579,7 @@
           <button data-view="real" role="menuitem" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
           <button data-view="thumb" role="menuitem" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
           <button data-view="scroll" role="menuitem" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
+          <button data-view="breath" role="menuitem" title="Crowded spots, and how much clear space your main button has">Breathing room</button>
           <hr>
           <button data-view="squint" role="menuitem" title="Blurred, so only the strongest shapes are left">Squint</button>
           <button data-view="gray" role="menuitem" title="Without color, so only light and dark are left">Grayscale</button>
@@ -629,6 +630,11 @@
   </section>
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
+    <div id="breathPanel" hidden>
+      <h3>Breathing room</h3>
+      <p class="hint">Orange marks where text, shapes and pictures are packed tightly. Green shows the clear space around your main button.</p>
+      <div id="breathTips"></div>
+    </div>
     <div id="scrollPanel" hidden>
       <h3>Scroll reach</h3>
       <p class="hint">Everyone sees the first screen, and fewer people get each screen further down. Darker parts of the page are seen by fewer visitors.</p>
@@ -2039,6 +2045,8 @@ function drawDesign(views, L, v = curV()) {
     drawGaze(ctx, L, state.gazeT ?? 1); return;
   } else if (state.view === 'real') {
     drawReal(ctx, L, v); return;
+  } else if (state.view === 'breath') {
+    drawBreath(ctx, L, views); return;
   } else if (state.view === 'scroll') {
     drawScroll(ctx, L, views); return;
   } else if (state.view === 'thumb') {
@@ -2370,7 +2378,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length) && !curV()?.fromEdit; $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderBreath(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length) && !curV()?.fromEdit; $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2781,7 +2789,7 @@ document.addEventListener('paste', e => {
   if (!item) return;
   if ($('#adDlg').open) runAdMatch(item.getAsFile()); else if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real', 'scroll'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real', 'scroll', 'breath'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
@@ -2792,8 +2800,8 @@ function setView(v) {
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const more = $(`#moreViews [data-view=${v}]`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
   mb.textContent = more ? more.textContent : 'More'; mb.classList.toggle('on', !!more);
-  render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll();
-  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll') $('aside').scrollTop = 0;
+  render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll(); renderBreath();
+  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll' || v === 'breath') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 window.addEventListener('resize', render);
@@ -4147,6 +4155,7 @@ const FREE_TOUR = [
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. More has the rest, like Squint, Grayscale and color blindness.'],
+  ['[data-view=breath]', 'Breathing room', 'Shows where your page is crowded, and how much clear space your main button has. Crowded pages make it hard to know where to look.'],
   ['[data-view=scroll]', 'Scroll reach', 'For long pages: shows how many visitors are likely to scroll far enough to see each part, including your main button.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
   ['[data-view=real]', 'Real life', 'Shows your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can’t read there and tells you what to change.'],
@@ -6683,6 +6692,91 @@ function openPrivate() { // the owner's private link, opened on this or another 
   openAnswers(pplAll().find(t => t.id === m[1]) || { id: m[1], key: m[2] });
 }
 addEventListener('hashchange', openPrivate); pplMenu();
+
+/* ---------- breathing room: crowded spots, and the clear space around the main button ---------- */
+function brmMap(v) {
+  // how much detail (edges of text, shapes and pictures) is packed into each small area
+  if (v.brm && v.brm.lum === v.lum) return v.brm;
+  const { w, h, L } = v.lum, N = w * h, edge = new Float32Array(N);
+  for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+    const i = y * w + x; edge[i] = Math.abs(L[i + 1] - L[i - 1]) + Math.abs(L[i + w] - L[i - w]) > 14 ? 1 : 0;
+  }
+  const r = Math.max(3, Math.round(Math.max(w, h) / 32)), t = new Float32Array(N), D = new Float32Array(N); // wide enough that one big headline with space around it isn't 'crowded'
+  boxPass(edge, t, w, h, r, true); boxPass(t, D, w, h, r, false);
+  return v.brm = { lum: v.lum, w, h, edge, D };
+}
+const BRM_BUSY = 0.16; // more than this share of tiny edges nearby reads as crowded
+function brmPxScale(v) { const o = v.views.original; return (scrScreen(o) / o.width > 1.5 ? 390 : 1280) / v.lum.w; } // lum pixels → page points
+function brmClear(m, b) {
+  // how far each side of the button can go out before running into something else; the tightest side counts
+  const { w, h, edge } = m, x0 = Math.floor(b.x * w), y0 = Math.floor(b.y * h), x1 = Math.ceil((b.x + b.w) * w) - 1, y1 = Math.ceil((b.y + b.h) * h) - 1;
+  const side = (fn, len) => { for (let k = 2; k < 90; k++) { let hit = 0, n = 0; for (let t = 0; t < len; t++) { const q = fn(k, t); if (q < 0) continue; n++; hit += edge[q]; } if (!n) return 90; if (hit / n > 0.04) return k - 1; } return 90; };
+  const at = (x, y) => x < 0 || y < 0 || x >= w || y >= h ? -1 : y * w + x;
+  const d = {
+    left: side((k, t) => at(x0 - k, y0 + t), y1 - y0 + 1), right: side((k, t) => at(x1 + k, y0 + t), y1 - y0 + 1),
+    above: side((k, t) => at(x0 + t, y0 - k), x1 - x0 + 1), below: side((k, t) => at(x0 + t, y1 + k), x1 - x0 + 1),
+  };
+  const near = Object.keys(d).sort((a, c) => d[a] - d[c])[0];
+  return { px: d[near], side: near, d };
+}
+function brmSpots(m, foldN) {
+  // the busiest areas, one per neighborhood
+  const { w, h, D } = m, S = Float32Array.from(D), out = [], rad = Math.round(Math.max(w, h) / 8);
+  for (let k = 0; k < 3; k++) {
+    let mi = -1, mv = BRM_BUSY + 0.08;
+    for (let i = 0; i < S.length; i++) if (S[i] > mv && (i / w | 0) < foldN * h) { mv = S[i]; mi = i; }
+    if (mi < 0) break;
+    const x = mi % w, y = mi / w | 0; out.push({ x: x / w, y: y / h, v: mv });
+    for (let yy = Math.max(0, y - rad); yy < Math.min(h, y + rad); yy++) for (let xx = Math.max(0, x - rad); xx < Math.min(w, x + rad); xx++) S[yy * w + xx] = 0;
+  }
+  return out;
+}
+function brmReport(v) {
+  const m = brmMap(v), o = v.views.original, foldN = Math.min(1, scrScreen(o) / o.height), rows = Math.max(1, Math.round(foldN * m.h));
+  let busy = 0; for (let i = 0; i < rows * m.w; i++) if (m.D[i] > BRM_BUSY) busy++;
+  const b = thumbButton(), cl = b ? brmClear(m, b) : null, clear = cl ? Math.round(cl.px * brmPxScale(v)) : null;
+  return { m, foldN, share: busy / (rows * m.w), spots: brmSpots(m, foldN), b, clear, cl, phone: scrScreen(o) / o.width > 1.5 };
+}
+let brmCache = null;
+function brmLayer(m) {
+  if (brmCache && brmCache.m === m) return brmCache.c;
+  const c = document.createElement('canvas'); c.width = m.w; c.height = m.h; const g = c.getContext('2d'), img = g.createImageData(m.w, m.h), d = img.data;
+  for (let i = 0; i < m.D.length; i++) {
+    const t = Math.max(0, Math.min(1, (m.D[i] - 0.09) / 0.16)); if (!t) continue;
+    d[i * 4] = 255; d[i * 4 + 1] = Math.round(170 - 120 * t); d[i * 4 + 2] = 40; d[i * 4 + 3] = Math.round(150 * t);
+  }
+  g.putImageData(img, 0, 0); brmCache = { m, c }; return c;
+}
+function drawBreath(c, L, views) {
+  const v = curV(); c.globalAlpha = 0.55; c.drawImage(views.original, L.x, L.y, L.w, L.h); c.globalAlpha = 1;
+  if (!v || !v.lum) return;
+  const r = brmReport(v), dpr = L.dpr;
+  c.save(); c.imageSmoothingEnabled = true; c.drawImage(brmLayer(r.m), L.x, L.y, L.w, L.h);
+  if (r.share >= 0.18) r.spots.forEach((s, i) => tag(c, `Crowded ${i + 1}`, L.x + s.x * L.w - 30 * dpr, L.y + s.y * L.h - 10 * dpr, dpr, L.x + L.w));
+  if (r.b) {
+    const d = r.cl.d, sx = L.w / r.m.w, sy = L.h / r.m.h; // each side's clear space, in canvas pixels
+    const x = L.x + r.b.x * L.w, y = L.y + r.b.y * L.h, w = r.b.w * L.w, h = r.b.h * L.h;
+    const bx = x - d.left * sx, by = y - d.above * sy, bw = w + (d.left + d.right) * sx, bh = h + (d.above + d.below) * sy;
+    c.fillStyle = 'rgba(18,183,106,.22)'; c.fillRect(bx, by, bw, bh);
+    c.lineWidth = 2 * dpr; c.strokeStyle = '#12b76a'; c.setLineDash([5 * dpr, 4 * dpr]); c.strokeRect(bx, by, bw, bh); c.setLineDash([]);
+    tag(c, `Closest thing: ${r.clear} px ${r.cl.side === 'left' || r.cl.side === 'right' ? 'to the ' + r.cl.side : r.cl.side}`, bx, Math.max(L.y + 4 * dpr, by - 26 * dpr), dpr, L.x + L.w);
+  }
+  c.restore(); renderBreath();
+}
+function renderBreath() {
+  const on = state.view === 'breath' && !!state.img; $('#breathPanel').hidden = !on; if (!on) return;
+  const v = curV(); if (!v || !v.lum) return;
+  const r = brmReport(v), G = GOALS[state.goal] || GOALS.signup, tips = [], pct = Math.round(r.share * 100), want = r.phone ? 16 : 24;
+  if (pct >= 35) tips.push(['bad', `About ${pct}% of the first screen is crowded`, 'When everything is packed together, nothing stands out and people don\u2019t know where to look. Remove or move what isn\u2019t needed to decide, and leave more space between groups.']);
+  else if (pct >= 18) tips.push(['', `About ${pct}% of the first screen is crowded`, 'Some areas are packed tightly. More space around the most important parts helps them stand out.']);
+  else tips.push(['ok', 'The first screen has room to breathe', `Only about ${pct}% of it is crowded, so the important parts can stand out.`]);
+  if (r.spots.length && pct >= 18) tips.push(['', 'Most crowded spots', r.spots.map((s, i) => `${i + 1}) ${where(s.x, s.y / r.foldN)}`).join(', ') + '. Split these into smaller groups with space between them, or cut what people don\u2019t need.']);
+  if (r.b) {
+    if (r.clear < want) tips.push(['bad', `Your ${G.noun} is squeezed`, `The next thing starts only about ${r.clear} px ${r.cl.side === 'left' || r.cl.side === 'right' ? 'to the ' + r.cl.side + ' of it' : r.cl.side + ' it'}. Aim for at least ${want} px so it reads as the one thing to do.`]);
+    else tips.push(['ok', `Your ${G.noun} has room`, `At least ${r.clear} px of clear space on every side, so it stands on its own.`]);
+  } else tips.push(['', 'No main button found', 'Pick your goal in What\u2019s stopping people, or choose the button yourself, to check the space around it.']);
+  $('#breathTips').innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b><div>${why}</div></div>`).join('') + `<p class="hint" style="margin-top:8px">Sizes are in ${r.phone ? 'phone' : 'web'} pixels, guessed from the picture's width. Orange shows where text, shapes and edges are packed tightly.</p>`;
+}
 render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate();
 })();
 </script>
