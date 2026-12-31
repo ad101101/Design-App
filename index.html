@@ -111,6 +111,12 @@
   #edPanel .try { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; } #edPanel .try b { font-size: 24px; line-height: 1.2; } #edPanel .bigr { margin: 8px 0 4px; font-size: 30px; font-weight: 800; }
   #edPanel .passrow { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; } #frameOut canvas { display: block; width: 100%; border-radius: 8px; }
   #blankOut { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; margin: 12px 0; } #blankOut button { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; font-size: 14px; } #blankOut i { align-self: center; margin: auto; border: 2px solid var(--intent); border-radius: 4px; } #blankOut button { grid-template-rows: 50px auto auto; } #blankOut span { font-size: 12px; color: var(--muted); }
+  .pictool { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; margin: 12px 0; } .picview { display: grid; place-items: center; min-height: 200px; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); }
+  .picview canvas { max-width: 100%; max-height: min(54vh, 520px); } .picview canvas.pickable { cursor: crosshair; } #picForm > button, #picForm > .btn { display: block; width: 100%; margin: 6px 0; text-align: center; }
+  #picForm label.rng { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 12px 0; font-size: 13px; } #picForm label.rng input { grid-column: 1 / -1; width: 100%; height: 24px; margin: 0; padding: 0; border: none; background: none; accent-color: var(--text); } #picForm label.rng output { color: var(--muted); }
+  #picDlg { padding-bottom: 0; } #picDlg > .row { position: sticky; bottom: 0; margin: 0 -4px; padding: 8px 4px 18px; background: var(--panel); }
+  .picrow { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; } .picrow button { padding: 8px 6px; font-size: 14px; } .picdots { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; } .picdots button { width: 100%; aspect-ratio: 1; min-width: 0; min-height: 0; padding: 0; border-radius: 50%; border: 1px solid rgba(128,128,128,.55); } .picdots button.on { outline: 3px solid var(--text); outline-offset: 2px; } #picForm .dot { display: inline-block; width: 16px; height: 16px; margin-right: 6px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6); vertical-align: -3px; }
+  @media (max-width: 700px) { .pictool { grid-template-columns: minmax(0, 1fr); } .picview canvas { max-height: 34vh; } }
   #edType { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: #7c5cff; resize: none; overflow: hidden; transform-origin: center; }
   #edType::selection { background: rgba(124,92,255,.35); color: transparent; }
   #zoomSeg { position: absolute; right: 14px; bottom: 14px; z-index: 2; background: var(--panel); box-shadow: var(--shadow); } #stage:not(.has-img) #zoomSeg { display: none; }
@@ -448,6 +454,16 @@
       <div class="mlist" role="menu" aria-label="Edit">
         <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
         <button id="editBtn" role="menuitem" title="Edit your design: text, shapes, icons, pictures, paint, and moving parts of the page">Add to picture</button>
+        <button id="wordsBtn" role="menuitem" title="Tap a line of words on your page and type new ones">Change the words</button>
+        <hr>
+        <button data-pictool="swap" id="swapBtn" role="menuitem" title="Pick a color on your page and change it everywhere">Swap a color</button>
+        <button data-pictool="light" id="lightBtn" role="menuitem" title="Brightness, contrast, color, warmth and sharpness, or an automatic fix">Light and color</button>
+        <button data-pictool="dark" id="darkBtn" role="menuitem" title="See your page with a dark background">Dark version</button>
+        <hr>
+        <button data-pictool="size" id="resizeBtn" role="menuitem" title="Set the exact width and height in pixels">Resize</button>
+        <button data-pictool="turn" id="turnBtn" role="menuitem" title="Turn, mirror or straighten the picture">Turn and flip</button>
+        <button data-pictool="space" id="spaceBtn" role="menuitem" title="A colored border with round corners if you want them">Add space around it</button>
+        <button data-pictool="join" id="joinBtn" role="menuitem" title="Put a second picture next to this one, like before and after">Join another picture</button>
         <button id="sizesBtn" role="menuitem" title="One ad laid out as a story, posts, banners, a leaderboard and a skyscraper">Every ad size</button>
       </div>
     </div>
@@ -761,6 +777,14 @@
   <p class="hint">Estimates from drawn scenes and typical distances, not a test with real people.</p>
   <div class="row"><label class="btn" for="file" id="worldMine">Use my own ad</label><button type="button" id="worldSave" class="primary">Save this picture</button><button type="button" data-close>Close</button></div>
 </dialog>
+<dialog id="picDlg" class="wide" aria-labelledby="picTitle">
+  <h2 id="picTitle"></h2>
+  <div class="pictool"><div class="picview"><canvas id="picCv"></canvas></div><div id="picForm"></div></div>
+  <input type="file" id="picFile" accept="image/*">
+  <p id="picMsg" class="hint" role="status"></p>
+  <p class="hint">It opens as a new version. The one you have now stays under Versions.</p>
+  <div class="row"><button type="button" id="picUse" class="primary">Use it</button><button type="button" id="picBefore">Show before</button><button type="button" data-close>Close</button></div>
+</dialog>
 <dialog id="sizesDlg" class="wide" aria-labelledby="sizesTitle">
   <h2 id="sizesTitle">Every ad size</h2>
   <p class="hint">Your design in the sizes ad networks and apps ask for. On a plain background, Glance moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole.</p>
@@ -848,6 +872,7 @@
       <tr><td><kbd>R</kbd> <kbd>C</kbd> <kbd>L</kbd></td><td>Add a box, circle or line</td></tr>
       <tr><td><kbd>A</kbd> <kbd>S</kbd> <kbd>Y</kbd></td><td>Add an arrow, star or triangle</td></tr>
       <tr><td><kbd>T</kbd> <kbd>B</kbd></td><td>Add text or a button</td></tr>
+      <tr><td><kbd>W</kbd></td><td>Change the words on your page</td></tr>
       <tr><td><kbd>M</kbd></td><td>Move a part of your page</td></tr>
       <tr><td><kbd>I</kbd> <kbd>K</kbd></td><td>Pick a color, measure</td></tr>
       <tr><td><kbd>G</kbd> <kbd>X</kbd></td><td>Show or hide the grid, crop the page</td></tr>
@@ -2276,7 +2301,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length) && !curV()?.fromEdit; $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2322,7 +2347,7 @@ function restore() {
   img.src = data.img;
 }
 function snap() { state.dirty = true; state.undo.push(JSON.stringify(state.els)); if (state.undo.length > 60) state.undo.shift(); }
-function undo() { if (state.edit && state.lundo.length) { stepLayers(state.lundo, state.lredo); return; } if (!state.undo.length) return;
+function undo() { if (state.edit && state.lundo.length) { stepLayers(state.lundo, state.lredo); return; } if (!state.undo.length) { dropEdit(); return; }
   const u = JSON.parse(state.undo.pop());
   if (Array.isArray(u)) { state.els = u; state.sel = -1; update(); return; }
   const v = state.versions[u.cur]; if (v) v.pick = u.pick; update(); if (v && v === curV()) queueWhy(); // a chosen button
@@ -3077,9 +3102,9 @@ const TARGETS = [['ink', 'Text', l => isWords(l) && !l.hollow], ['ink', 'Color',
 const targetsOf = p => { const seen = new Set(); return TARGETS.filter(t => p.some(t[2]) && !seen.has(t[0]) && seen.add(t[0])); };
 function edBar() {
   const v = curV(), p = state.edit ? picked() : [], l = selLayer(), words = p.length && p.every(isWords); if (!state.edit) return;
-  $('#edUndo').disabled = !state.lundo.length; $('#edRedo').disabled = !state.lredo.length; $('#undoBtn').disabled = !state.lundo.length && !state.undo.length;
+  $('#edUndo').disabled = !state.lundo.length; $('#edRedo').disabled = !state.lredo.length; $('#undoBtn').disabled = !state.lundo.length && !state.undo.length && !v.fromEdit;
   const btn = (k, label, title, on) => `<button data-do="${k}" title="${title}" aria-label="${title}"${on === undefined ? '' : ` class="${on ? 'on' : ''}" aria-pressed="${!!on}"`}>${label}</button>`, page = (k, label, title) => btn('page:' + k, label, title, ed.page === k);
-  $('#editBar').innerHTML = !l ? `<span class="hint">${{ color: 'Tap a color on your page.', measure: 'Drag between two points to measure. Press V to stop.', crop: 'Drag around the part of the page to keep.', pen: 'Draw on your page. Press V to stop.', erase: 'Drag over a drawing to erase it. Press V to stop.', blur: 'Drag around a part of your page to blur it, like a name or an email.', style: 'Now tap the thing that should look the same.', lift: 'Drag around a part of your page to pick it up, or tap a button on it.', cover: 'Drag around a part of your page to remove it.' }[ed.tool] || (v.layers.length ? 'Tap something you added to change it.' : 'Pick something from the panel to add it to your page.')}</span>`
+  $('#editBar').innerHTML = !l ? `<span class="hint">${{ words: 'Tap a line of words to change it. Press V to stop.', color: 'Tap a color on your page.', measure: 'Drag between two points to measure. Press V to stop.', crop: 'Drag around the part of the page to keep.', pen: 'Draw on your page. Press V to stop.', erase: 'Drag over a drawing to erase it. Press V to stop.', blur: 'Drag around a part of your page to blur it, like a name or an email.', style: 'Now tap the thing that should look the same.', lift: 'Drag around a part of your page to pick it up, or tap a button on it.', cover: 'Drag around a part of your page to remove it.' }[ed.tool] || (v.layers.length ? 'Tap something you added to change it.' : 'Pick something from the panel to add it to your page.')}</span>`
     : (words ? (p.length === 1 ? btn('type', svgOf('M4 20l1-5L16 4l4 4L9 19zM13 7l4 4'), 'Change the words (or tap them twice)') : '')
         + `<select data-do="font" aria-label="Font">${Object.entries(FONTS).map(([k, f]) => `<option value="${k}" style="font-family:${esc(f[1])}"${(l.font || '') === k ? ' selected' : ''}>${f[0]}</option>`).join('')}</select>
         <div class="seg" role="group" aria-label="Text size">${btn('small', '−', 'Smaller text')}<input type="number" data-do="size" min="4" max="600" value="${Math.round(layerFont(l, v.base.height).fs)}" aria-label="Text size">${btn('big', '+', 'Bigger text')}</div>
@@ -3173,7 +3198,7 @@ function edPanel() {
   } else if (ed.tab === 'tools') {
     box.innerHTML = kitHtml(); const f = $('#frameOut'); if (f) f.append(framed(ed.kv.frame, ed.kv.back, 420));
   } else if (ed.tab === 'page') {
-    box.innerHTML = `<h3>Change what's already there</h3><p class="hint">Glance only has a picture of your page, but you can still take parts of it, move them and remove them.</p>${doBtn('tool:lift', 'Move a part of my page', 'full ' + (ed.tool === 'lift' ? 'on' : ''))}${doBtn('tool:cover', 'Remove a part of my page', 'full ' + (ed.tool === 'cover' ? 'on' : ''))}${doBtn('tool:blur', 'Blur a part of my page', 'full ' + (ed.tool === 'blur' ? 'on' : ''))}<p class="hint">When you move or remove a part, the gap is filled with the color around it, so it works best on plain backgrounds.</p>`;
+    box.innerHTML = `<h3>Change what's already there</h3><p class="hint">Glance only has a picture of your page, but you can still take parts of it, move them and remove them.</p>${doBtn('tool:words', 'Change the words' + key('W'), 'full ' + (ed.tool === 'words' ? 'on' : ''))}${doBtn('tool:lift', 'Move a part of my page', 'full ' + (ed.tool === 'lift' ? 'on' : ''))}${doBtn('tool:cover', 'Remove a part of my page', 'full ' + (ed.tool === 'cover' ? 'on' : ''))}${doBtn('tool:blur', 'Blur a part of my page', 'full ' + (ed.tool === 'blur' ? 'on' : ''))}<p class="hint">When you move or remove a part, the gap is filled with the color around it, so it works best on plain backgrounds.</p>`;
   } else {
     const ls = [...v.layers].reverse();
     box.innerHTML = `<h3>Layers</h3>${ls.length ? '<p class="hint">The top of the list is in front.</p>' : '<p class="hint">Everything you add shows up here.</p>'}${ls.map(x => `<div class="lay ic ${state.lids.includes(x.id) ? 'on' : ''} ${x.hide ? 'off' : ''}" data-lay="${x.id}"><button class="nm" data-lay-do="pick">${esc(layerName(x))}</button>
@@ -3245,7 +3270,7 @@ function useStyle() {
 function useBrush(k) { ed.tab = 'draw'; ed.page = ''; ed.tool = 'pen'; ed.pen.kind = k; if (k === 'mark' && ed.pen.c === '#e11d48') ed.pen.c = '#ffc83d'; pick([]); edBar(); render(); }
 /* one key for each tool, while editing. They stay clear of 1 to 9, 0, + and -, which change the view */
 const TOOL_KEYS = { t: () => addLayer('text'), b: () => addLayer('button'), r: () => addLayer('shape', { shape: 'rect' }), c: () => addLayer('shape', { shape: 'ellipse' }), o: () => addLayer('shape', { shape: 'ellipse' }), l: () => addLayer('shape', { shape: 'line' }), a: () => addLayer('shape', { shape: 'arrow' }), s: () => addLayer('shape', { shape: 'star' }), y: () => addLayer('shape', { shape: 'triangle' }), p: () => useBrush('pen'), h: () => useBrush('mark'), e: () => { ed.tab = 'draw'; ed.page = ''; ed.tool = 'erase'; pick([]); edBar(); render(); }, m: () => { ed.tab = 'page'; ed.page = ''; ed.tool = 'lift'; pick([]); edBar(); render(); }, v: () => { ed.tool = ''; edBar(); render(); } };
-Object.assign(TOOL_KEYS, { i: () => openKit('color'), k: () => openKit('measure'), x: () => openKit('crop'), g: () => { const v = ed.kv; v.grid = v.grid ? '' : v.last || 'cols'; edPanel(); render(); } });
+Object.assign(TOOL_KEYS, { w: openWords, i: () => openKit('color'), k: () => openKit('measure'), x: () => openKit('crop'), g: () => { const v = ed.kv; v.grid = v.grid ? '' : v.last || 'cols'; edPanel(); render(); } });
 const SHAPE_KEYS = { rect: 'R', ellipse: 'C', triangle: 'Y', star: 'S', arrow: 'A', line: 'L' };
 function copies(ls, dx = 0.02) {
   const g = new Map(), v = curV(), ar = v.base.width / v.base.height, out = ls.map(l => { const o = { ...JSON.parse(JSON.stringify(l)), id: layerId++, lock: false, x: l.x + dx, y: l.y + dx * ar }; if (o.group) { if (!g.has(o.group)) g.set(o.group, 'g' + layerId++); o.group = g.get(o.group); } return o; });
@@ -3262,7 +3287,7 @@ function reorder(p, way) {
 function startType(l) {
   if (!l || !isWords(l)) return; stopType(); pick([l.id]); ed.typing = l.id;
   const t = document.createElement('textarea'); t.id = 'edType'; t.value = l.text; t.maxLength = 600; t.spellcheck = false; t.setAttribute('aria-label', 'Type your text'); $('#stage').append(t);
-  let first = true; const was = JSON.stringify(curV().layers);
+  let first = !ed.swap; const was = JSON.stringify(curV().layers); // changing words on the page has saved its undo step already
   t.addEventListener('input', () => { if (first) { snapLayers(was); first = false; } l.text = l.type === 'button' ? t.value.replace(/\n/g, ' ') : t.value; fitText(l); refreshLayers(false); $('#edUndo').disabled = false; });
   t.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape' || (e.key === 'Enter' && (l.type === 'button' || e.ctrlKey || e.metaKey))) { e.preventDefault(); stopType(); } });
   t.addEventListener('blur', () => { if (ed.typing === l.id) stopType(); });
@@ -3270,6 +3295,7 @@ function startType(l) {
 }
 function stopType() {
   const t = $('#edType'), v = curV(); if (!t) return; const l = v.layers.find(o => o.id === ed.typing); ed.typing = 0; t.remove();
+  if (ed.swap) undoSwap(l);
   if (l && !l.text.trim()) { v.layers = v.layers.filter(o => o !== l); pick([]); }
   refreshLayers(true); edBar();
 }
@@ -3317,6 +3343,7 @@ function editDown(p, ev) {
   if (ed.tool === 'pen') { state.drag = { ...base, mode: 'lpen', pts: [[p.x, p.y]] }; return; }
   if (ed.tool === 'erase') { state.drag = { ...base, mode: 'lerase' }; eraseAt(state.drag, p); return; }
   if (ed.tool === 'style') { const to = hitLayer(p); if (to) { pick([to.id]); useStyle(); } ed.tool = ''; edBar(); render(); return; }
+  if (ed.tool === 'words') { const on = hitLayer(p); state.drag = { ...base, mode: 'lwords', p, on: on && isWords(on) && !on.lock ? on : null }; return; }
   if (ed.tool === 'color') { gotColor(p); state.drag = { ...base, mode: 'lmeas', idle: true }; return; }
   if (ed.tool === 'measure') { ed.meas = null; state.drag = { ...base, mode: 'lmeas' }; render(); return; }
   if (ed.tool) { state.drag = { ...base, mode: 'lbox', x1: p.x, y1: p.y }; return; }
@@ -3363,7 +3390,7 @@ function editMove(p, ev) {
   if (!d && ed.tool === 'color' && ev.pointerType !== 'touch') { ed.hover = p; render(); }
   if (!d) { const h = ed.tool ? null : layerHandle(p, ev); canvas.style.cursor = ed.tool ? 'crosshair' : h ? (h.key === 'turn' ? 'grab' : ['ns-resize', 'nesw-resize', 'ew-resize', 'nwse-resize'][Math.round(((Math.atan2(h.sx, -h.sy) * 180 / Math.PI + (selLayer()?.rot || 0)) % 180 + 180) / 45) % 4]) : hitLayer(p) ? 'move' : 'default'; return; }
   if (!d.moved && Math.hypot(ev.clientX - d.sx, ev.clientY - d.sy) < 3) return; d.moved = true;
-  if (d.mode === 'ltap') return;
+  if (d.mode === 'ltap' || d.mode === 'lwords') return;
   if (d.mode === 'lpen') { if (ev.shiftKey) d.pts = [d.pts[0], [p.x, p.y]]; else d.pts.push([p.x, p.y]); render(); return; }
   if (d.mode === 'lerase') { eraseAt(d, p); return; }
   if (d.mode === 'lmeas') { if (d.idle) return; let x1 = clamp01(p.x), y1 = clamp01(p.y); if (ev.shiftKey) { if (Math.abs(x1 - d.x0) * L.w > Math.abs(y1 - d.y0) * L.h) y1 = d.y0; else x1 = d.x0; } ed.meas = { x0: d.x0, y0: d.y0, x1, y1 }; render(); return; }
@@ -3386,6 +3413,7 @@ function editMove(p, ev) {
 }
 function editUp(d) {
   if (d.mode === 'lerase') { if (d.gone) { snapLayers(d.was); refreshLayers(true); edBar(); } return; }
+  if (d.mode === 'lwords') { if (d.on) startType(d.on); else changeWords(d.p); return; }
   if (d.mode === 'lmeas') return;
   if (d.mode === 'ltap') { if (d.type) startType(d.type); return; }
   const v = curV(), W = v.base.width, H = v.base.height;
@@ -3405,7 +3433,7 @@ function editUp(d) {
 function drawEditUI(L) {
   const dpr = L.dpr, d = state.drag, v = curV(), k = L.w / v.base.width, p = picked(), c = ctx, frame = (l, dash) => {
     c.save(); c.translate(L.x + (l.x + l.w / 2) * L.w, L.y + (l.y + l.h / 2) * L.h); c.rotate((l.rot || 0) * Math.PI / 180); const w = l.w * L.w + 6 * dpr, h = l.h * L.h + 6 * dpr; c.setLineDash(dash ? [4 * dpr, 4 * dpr] : []); c.strokeRect(-w / 2, -h / 2, w, h); c.restore(); };
-  drawGrid(c, L); c.save(); c.strokeStyle = '#7c5cff';
+  drawGrid(c, L); if (ed.tool === 'words' && !ed.typing) drawLines(c, L); c.save(); c.strokeStyle = '#7c5cff';
   c.lineWidth = dpr; if (p.length > 1) p.forEach(l => frame(l, true)); else if (p[0]?.group) frame(around(together(p[0])), true);
   c.lineWidth = 2 * dpr; if (p.length) frame(p.length === 1 ? p[0] : around(p));
   if (d && (d.mode === 'lmove') && d.moved) {
@@ -3699,6 +3727,147 @@ function kitDo(k, a) {
   return true;
 }
 function kitSet(k, t) { const n = k.slice(4); if (n === 'fg' || n === 'bg') ed.con[n] = t.value; else if (n === 'got') ed.got = t.value; else ed.kv[n] = ['back', 'qr', 'type'].includes(n) ? t.value : +t.value; if (t.type === 'range') t.previousElementSibling.textContent = Math.round(t.value) + (t.dataset.unit || ''); render(); }
+/* ---------- Edit menu: tools that change the whole picture. Each one opens its result as a new version ---------- */
+const PIC = { mode: '', src: null, small: null, v: {}, pal: [], other: null, before: false, scan: null };
+function wholePicture() {
+  // the design as it looks now, with everything that was added
+  const v = curV(); if (v.base) return finished(1); const c = document.createElement('canvas'), k = Math.min(1, 8000 / Math.max(v.img.width, v.img.height)); c.width = Math.round(v.img.width * k); c.height = Math.round(v.img.height * k); const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(v.img, 0, 0, c.width, c.height); return c;
+}
+const newCanvas = (w, h, back) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; if (back) { g.fillStyle = back; g.fillRect(0, 0, c.width, c.height); } return [c, g]; };
+function pixelsOf(src, fn) { const [c, g] = newCanvas(src.width, src.height); g.drawImage(src, 0, 0); const im = g.getImageData(0, 0, c.width, c.height); fn(im.data, c.width, c.height); g.putImageData(im, 0, 0); return c; }
+function lightRange(src) {
+  // the darkest and brightest parts, leaving out the last half percent on both sides
+  const s = shrink(src, 300), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data, n = new Array(256).fill(0); for (let i = 0; i < d.length; i += 4) n[Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2])]++;
+  const cut = d.length / 4 * 0.005; let lo = 0, hi = 255, a = 0, b = 0; while (lo < 254 && (a += n[lo]) < cut) lo++; while (hi > lo + 1 && (b += n[hi]) < cut) hi--; return [lo, hi];
+}
+function relight(src, a, k) { // `k`: how big this picture is next to the real one
+  const [lo, hi] = a.auto || [0, 255], span = 255 / Math.max(60, hi - lo), co = 1 + a.contrast / 100, add = a.light * 1.27, s = 1 + a.color / 100, t = a.warm * 0.5, sharp = a.sharp / 100 * 1.4 * Math.min(1, k * 1.5);
+  return pixelsOf(src, (d, w, h) => {
+    if (sharp) { const o = d.slice(); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) for (let q = 0, i = (y * w + x) * 4; q < 3; q++, i++) d[i] = o[i] + sharp * (o[i] - (o[i - 4] + o[i + 4] + o[i - w * 4] + o[i + w * 4]) / 4); }
+    for (let i = 0; i < d.length; i += 4) { const f = v => ((v - lo) * span - 128) * co + 128 + add, r = f(d[i]) + t, g = f(d[i + 1]), b = f(d[i + 2]) - t, y = 0.299 * r + 0.587 * g + 0.114 * b; d[i] = y + (r - y) * s; d[i + 1] = y + (g - y) * s; d[i + 2] = y + (b - y) * s; }
+  });
+}
+function swapColor(src, from, to, near) {
+  // colors close to the old one move by the same amount, so shading and soft edges stay
+  const a = rgb(from), b = rgb(to), m = a.map((v, i) => b[i] - v); return pixelsOf(src, d => { for (let i = 0; i < d.length; i += 4) { const k = 1 - (Math.hypot(d[i] - a[0], d[i + 1] - a[1], d[i + 2] - a[2]) - near) / near; if (k > 0) { const w = Math.min(1, k); d[i] += m[0] * w; d[i + 1] += m[1] * w; d[i + 2] += m[2] * w; } } });
+}
+function darkVersion(src, scan, dim) {
+  // turns light plain areas dark and dark words light. Colored parts, and the white words on them, stay
+  return pixelsOf(src, (d, w, h) => {
+    const N = w * h, id = new Int32Array(N), todo = new Int32Array(N), grayish = i => Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 46, size = [0], edge = [false]; let n = 0;
+    for (let s = 0; s < N; s++) {
+      if (id[s] || !grayish(s * 4)) continue; let k = 0, c = 0, side = false; n++; id[s] = n; todo[k++] = s;
+      while (k) { const i = todo[--k], x = i % w; c++; if (!x || x === w - 1 || i < w || i >= N - w) side = true; if (x && !id[i - 1] && grayish(i * 4 - 4)) { id[i - 1] = n; todo[k++] = i - 1; } if (x < w - 1 && !id[i + 1] && grayish(i * 4 + 4)) { id[i + 1] = n; todo[k++] = i + 1; } if (i >= w && !id[i - w] && grayish((i - w) * 4)) { id[i - w] = n; todo[k++] = i - w; } if (i < N - w && !id[i + w] && grayish((i + w) * 4)) { id[i + w] = n; todo[k++] = i + w; } }
+      size.push(c); edge.push(side);
+    }
+    const flip = new Uint8Array(N); for (let i = 0; i < N; i++) if (id[i] && (edge[id[i]] || size[id[i]] > N * 0.004)) flip[i] = 1;
+    // colored words on a plain background have to get lighter too, and so does the inside of letters like o
+    if (scan) for (const t of scan.lines) if (Math.max(...t.bg) - Math.min(...t.bg) < 46) { const X = v => Math.round(v / scan.w * w), Y = v => Math.round(v / scan.h * h); for (let y = Math.max(0, Y(t.y0) - 1); y <= Math.min(h - 1, Y(t.y1) + 1); y++) for (let x = Math.max(0, X(t.x0) - 1); x <= Math.min(w - 1, X(t.x1) + 1); x++) flip[y * w + x] = 1; }
+    const lowest = 14 + dim * 0.5; for (let i = 0; i < N; i++) if (flip[i]) { const j = i * 4, y = 0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2], to = lowest + (255 - y) * (238 - lowest) / 255; for (let q = 0; q < 3; q++) d[j + q] = to + (d[j + q] - y) * 0.9; }
+  });
+}
+function resized(src, w, h, how, back) {
+  const [c, g] = newCanvas(w, h, back), k = (how === 'fill' ? Math.max : Math.min)(w / src.width, h / src.height); if (how === 'stretch') g.drawImage(src, 0, 0, w, h); else g.drawImage(src, (w - src.width * k) / 2, (h - src.height * k) / 2, src.width * k, src.height * k); return c;
+}
+function turned(src, quarter, mirror, upside, tilt) {
+  const q = ((quarter % 4) + 4) % 4, W = q % 2 ? src.height : src.width, H = q % 2 ? src.width : src.height, a = tilt * Math.PI / 180, s = Math.abs(Math.sin(a)), z = Math.cos(a) + s * Math.max(W / H, H / W), [c, g] = newCanvas(W, H); // zooms in just enough to hide the empty corners
+  g.translate(W / 2, H / 2); g.rotate(a); g.scale((mirror ? -1 : 1) * z, (upside ? -1 : 1) * z); g.rotate(q * Math.PI / 2); g.drawImage(src, -src.width / 2, -src.height / 2); return c;
+}
+function spaced(src, a) {
+  const m = Math.round(a.space / 100 * Math.min(src.width, src.height)), [c, g] = newCanvas(src.width + 2 * m, src.height + 2 * m, a.back), r = a.round / 100 * Math.min(src.width, src.height); g.beginPath(); g.roundRect(m, m, src.width, src.height, r); g.clip(); g.drawImage(src, m, m); return c;
+}
+function joined(src, other, a, k) {
+  // the second picture is scaled to line up with the first
+  const side = a.where === 'right' || a.where === 'left', z = side ? src.height / other.height : src.width / other.width, w = other.width * z, h = other.height * z, gap = a.gap * k, first = a.where === 'left' || a.where === 'above', [c, g] = newCanvas(side ? src.width + gap + w : src.width, side ? src.height : src.height + gap + h, a.back);
+  if (side) { g.drawImage(src, first ? w + gap : 0, 0); g.drawImage(other, first ? 0 : src.width + gap, 0, w, h); } else { g.drawImage(src, 0, first ? h + gap : 0); g.drawImage(other, 0, first ? 0 : src.height + gap, w, h); } return c;
+}
+const picRange = (k, label, min, max, unit = '') => range('pic-' + k, label, min, max, PIC.v[k], unit), picBtn = (k, label, on) => `<button type="button" data-pic="${k}" class="${on ? 'on' : ''}">${label}</button>`, picColor = (k, label) => `<label class="field">${label}<input type="color" data-do="pic-${k}" value="${PIC.v[k]}"></label>`;
+const PICS = {
+  light: { title: 'Light and color', name: 'New light and color', start: () => ({ light: 0, contrast: 0, color: 0, warm: 0, sharp: 0, auto: null }), keep: true, make: (s, a, k) => relight(s, a, k),
+    form: a => picBtn('auto', a.auto ? 'Automatic fix is on' : 'Fix it automatically', a.auto) + picRange('light', 'Brightness', -100, 100) + picRange('contrast', 'Contrast', -100, 100) + picRange('color', 'Color strength', -100, 100) + picRange('warm', 'Warmth', -100, 100) + picRange('sharp', 'Sharpness', 0, 100) },
+  swap: { title: 'Swap a color', name: 'New color', start: () => ({ from: '', to: brandColors()[0] ? hex(brandColors()[0]) : '#2f6bff', near: 40 }), keep: true, make: (s, a) => (a.from ? swapColor(s, a.from, a.to, a.near) : s),
+    form: a => `<p class="hint">Tap the color to change, here or on the picture.</p><div class="picdots">${PIC.pal.map(c => `<button type="button" data-pic="from:${c}" class="${c === a.from ? 'on' : ''}" style="background:${c}" title="${c}" aria-label="Change ${c}"></button>`).join('')}</div>${a.from ? `<p><i class="dot" style="background:${a.from}"></i>${a.from}</p>${picColor('to', 'New color')}${picRange('near', 'Change similar colors too', 8, 120)}` : ''}` },
+  dark: { title: 'Dark version', name: 'Dark version', start: () => ({ dim: 10 }), keep: true, make: (s, a) => darkVersion(s, PIC.scan, a.dim),
+    form: () => picRange('dim', 'Background brightness', 0, 60) + '<p class="hint">Light areas turn dark and dark words turn light. Colored parts stay as they are. Photos with a lot of white or gray in them can look odd.</p>' },
+  size: { title: 'Resize', name: 'New size', start: () => ({ w: PIC.src.width, h: PIC.src.height, lock: true, how: 'fit', back: designPalette(PIC.src)[0] }), make: (s, a, k) => resized(s, a.w * k, a.h * k, a.lock ? 'stretch' : a.how, a.back),
+    form: a => `<div class="row"><label class="field">Width<input type="number" data-do="pic-w" value="${a.w}" min="20" max="8000"></label><label class="field">Height<input type="number" data-do="pic-h" value="${a.h}" min="20" max="8000"></label></div>${picBtn('lock', a.lock ? 'Shape is kept' : 'Keep the shape', a.lock)}${a.lock ? '' : `<p class="hint">When the shape changes:</p><div class="picrow">${[['fit', 'Add space'], ['fill', 'Crop'], ['stretch', 'Stretch']].map(([v, n]) => picBtn('how:' + v, n, a.how === v)).join('')}</div>${a.how === 'fit' ? picColor('back', 'Color of the space') : ''}`}<p class="hint">Making a picture bigger doesn't add detail.</p>` },
+  turn: { title: 'Turn and flip', name: 'Turned', start: () => ({ q: 0, mirror: false, upside: false, tilt: 0 }), make: (s, a) => turned(s, a.q, a.mirror, a.upside, a.tilt),
+    form: a => `<div class="picrow">${picBtn('q:-1', 'Turn left')}${picBtn('q:1', 'Turn right')}${picBtn('mirror', 'Mirror', a.mirror)}${picBtn('upside', 'Upside down', a.upside)}</div>${picRange('tilt', 'Straighten', -15, 15, '°')}` },
+  space: { title: 'Add space around it', name: 'With space around it', start: () => ({ space: 8, round: 0, back: frameColor(PIC.src) }), make: (s, a) => spaced(s, a),
+    form: () => picRange('space', 'Space', 0, 40, '%') + picRange('round', 'Round corners', 0, 25, '%') + picColor('back', 'Color') },
+  join: { title: 'Join another picture', name: 'Joined pictures', start: () => ({ where: 'right', gap: 0, back: '#ffffff' }), make: (s, a, k) => (PIC.other ? joined(s, PIC.other, a, k) : s),
+    form: a => `<label class="btn" for="picFile">${PIC.other ? 'Choose a different picture' : 'Choose the other picture'}</label>${PIC.other ? `<div class="picrow">${[['right', 'On the right'], ['left', 'On the left'], ['below', 'Below'], ['above', 'Above']].map(([v, n]) => picBtn('where:' + v, n, a.where === v)).join('')}</div>${picRange('gap', 'Gap', 0, 200, ' px')}${picColor('back', 'Color of the gap')}` : '<p class="hint">Good for before and after, or two screens side by side. It stays on your device.</p>'}` },
+};
+const frameColor = src => { const e = rgb(pageColor({ x: 0.01, y: 0.01 })); return picColors(shrink(src, 300)).find(c => cdist(rgb(c), e) > 90) || '#d9d9d9'; }; // one that shows up next to the page
+const picSame = () => JSON.stringify(PIC.v) === JSON.stringify(PICS[PIC.mode].start());
+function openPic(mode) {
+  if (!state.img) return; const P = PICS[mode]; PIC.mode = mode; PIC.src = wholePicture(); PIC.small = shrink(PIC.src, Math.min(PIC.src.width, Math.round(900 * Math.min(1, PIC.src.width / PIC.src.height * 1.4)))); PIC.other = null; PIC.before = false; PIC.scan = null; PIC.v = P.start(); PIC.pal = mode === 'swap' ? picColors(PIC.small) : [];
+  if (mode === 'dark') PIC.scan = curV().scan || scanPage(PIC.src);
+  $('#picTitle').textContent = P.title; $('#picMsg').textContent = ''; picForm(); picShow(); $('#picDlg').showModal();
+}
+function picColors(c) {
+  // colors worth changing: the most used ones that are clearly different from each other
+  const s = shrink(c, 260), d = s.getContext('2d').getImageData(0, 0, s.width, s.height).data, bins = new Map(); for (let i = 0; i < d.length; i += 4) { const k = (d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4, b = bins.get(k) || { n: 0, at: new Map() }, x = hex([d[i], d[i + 1], d[i + 2]]); b.n++; b.at.set(x, (b.at.get(x) || 0) + 1); bins.set(k, b); }
+  const out = []; for (const b of [...bins.values()].sort((a, z) => z.n - a.n)) { const x = [...b.at].sort((a, z) => z[1] - a[1])[0][0]; if (out.length < 14 && !out.some(o => cdist(rgb(o), rgb(x)) < 30)) out.push(x); } return out;
+}
+function picForm() { $('#picForm').innerHTML = PICS[PIC.mode].form(PIC.v); }
+let picT = 0;
+function picShow() {
+  // the preview is made from a small copy; the real one is made when it's used
+  const P = PICS[PIC.mode], k = PIC.small.width / PIC.src.width, made = PIC.before ? PIC.small : P.make(PIC.small, PIC.v, k), c = $('#picCv'); c.width = made.width; c.height = made.height; c.getContext('2d').drawImage(made, 0, 0); c.classList.toggle('pickable', PIC.mode === 'swap');
+  $('#picUse').disabled = PIC.mode === 'join' ? !PIC.other : PIC.mode === 'swap' ? !PIC.v.from || PIC.v.from === PIC.v.to : PIC.mode !== 'dark' && PIC.mode !== 'space' && picSame(); $('#picBefore').disabled = $('#picUse').disabled; $('#picBefore').textContent = PIC.before ? 'Show after' : 'Show before'; $('#picBefore').setAttribute('aria-pressed', PIC.before);
+}
+const picSoon = () => { if (!picT) picT = requestAnimationFrame(() => { picT = 0; if ($('#picDlg').open) picShow(); }); };
+function picUse() {
+  const P = PICS[PIC.mode], s = PIC.v; if (PIC.mode === 'size' && !(s.w >= 20 && s.h >= 20 && s.w <= 8000 && s.h <= 8000)) { $('#picMsg').textContent = 'Use sizes from 20 to 8000 pixels.'; return; }
+  let made; try { made = P.make(PIC.src, s, 1); if (Math.max(made.width, made.height) > 8000) made = shrink(made, made.width * 8000 / Math.max(made.width, made.height)); } catch (e) { $('#picMsg').textContent = 'This picture is too big for your browser to change. Try a smaller one.'; return; }
+  const was = curV(), els = P.keep || (PIC.mode === 'size' && s.lock) ? state.els.map(({ layer, ...o }) => ({ ...o })) : []; was.els = JSON.parse(JSON.stringify(state.els)); $('#picDlg').close();
+  loadImage(made, els, { keepHistory: true, name: P.name, pick: els.length && was.pick ? { ...was.pick } : null }); curV().fromEdit = true; state.dirty = true; $('#undoBtn').disabled = false; if (!['original', 'heat'].includes(state.view)) setView('original'); PIC.src = PIC.small = PIC.other = null;
+}
+function dropEdit() {
+  // undo for these tools: the version they made goes away again
+  const v = curV(), at = state.versions.indexOf(v?.prev); if (!v?.fromEdit || at < 0) return false; switchVersion(at); state.versions.splice(state.versions.indexOf(v), 1); state.cur = state.versions.indexOf(v.prev); for (const o of state.versions) if (o.prev === v) o.prev = v.prev; state.dirty = true; update(); return true;
+}
+$('#editMenu').addEventListener('click', e => { const b = e.target.closest('[data-pictool]'); if (b) openPic(b.dataset.pictool); });
+$('#picForm').addEventListener('click', e => {
+  const b = e.target.closest('[data-pic]'); if (!b) return; const [k, a] = b.dataset.pic.split(':'), v = PIC.v; PIC.before = false;
+  if (k === 'auto') v.auto = v.auto ? null : lightRange(PIC.src); else if (k === 'q') v.q = (((v.q + +a) % 4) + 4) % 4; else if (a !== undefined) v[k] = a; else v[k] = !v[k]; if (k === 'lock' && v.lock) v.h = Math.round(v.w * PIC.src.height / PIC.src.width); picForm(); picShow();
+});
+$('#picForm').addEventListener('input', e => {
+  const t = e.target, k = (t.dataset.do || '').slice(4), v = PIC.v; if (!k) return; PIC.before = false; v[k] = t.type === 'color' ? t.value : +t.value; if (t.type === 'range') t.previousElementSibling.textContent = Math.round(t.value) + (t.dataset.unit || '');
+  if (PIC.mode === 'size' && v.lock && (k === 'w' || k === 'h')) { const r = PIC.src.width / PIC.src.height; if (k === 'w') v.h = Math.round(v.w / r); else v.w = Math.round(v.h * r); const o = $(`#picForm [data-do="pic-${k === 'w' ? 'h' : 'w'}"]`); o.value = v[k === 'w' ? 'h' : 'w']; }
+  if (PIC.mode === 'size' && !(v.w >= 20 && v.h >= 20 && v.w <= 8000 && v.h <= 8000)) return; picSoon();
+});
+$('#picFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { PIC.other = await openPicture(f); $('#picMsg').textContent = ''; picForm(); picShow(); } catch (err) { $('#picMsg').textContent = "Couldn't open that picture. Try a PNG or JPG."; } });
+$('#picCv').addEventListener('click', e => { if (PIC.mode !== 'swap') return; const c = PIC.small, r = $('#picCv').getBoundingClientRect(), d = c.getContext('2d').getImageData(Math.min(c.width - 1, Math.floor((e.clientX - r.left) / r.width * c.width)), Math.min(c.height - 1, Math.floor((e.clientY - r.top) / r.height * c.height)), 1, 1).data; PIC.v.from = hex([d[0], d[1], d[2]]); PIC.before = false; picForm(); picShow(); });
+$('#picBefore').addEventListener('click', () => { PIC.before = !PIC.before; picShow(); });
+$('#picUse').addEventListener('click', picUse);
+
+/* change the words: a line on the page becomes text you can type in, with the old words covered */
+const wordsCache = new WeakMap(); // page picture → where its lines of words are
+function pageLines() { const b = curV().base; if (!wordsCache.has(b)) wordsCache.set(b, scanPage(b)); const s = wordsCache.get(b), gone = curV().layers.filter(l => l.swapped).map(l => l.swapped); return { s, lines: s.lines.filter(t => !gone.includes(t.x0 + ',' + t.y0)) }; }
+function openWords() { if (!state.img) return; if (!state.edit) enterEdit(); ed.tab = 'page'; ed.page = ''; ed.tool = 'words'; pick([]); edBar(); render(); }
+function wholeLine(s, t) {
+  // the finder can leave out a dot or comma at the end, so look a little further for the same ink
+  const near = Math.ceil(t.size * s.px * 0.45), y0 = Math.max(0, t.y0), y1 = Math.min(s.h - 1, t.y1), inked = x => { for (let y = y0; y <= y1; y++) { const c = s.at(x, y); if (cdist(c, t.fg) < cdist(c, t.bg)) return true; } return false; }; let { x0, x1 } = t;
+  for (let x = x1 + 1; x <= Math.min(s.w - 1, t.x1 + near); x++) if (inked(x)) x1 = x; for (let x = x0 - 1; x >= Math.max(0, t.x0 - near); x--) if (inked(x)) x0 = x; return { ...t, x0, x1 };
+}
+function changeWords(p) {
+  const { s, lines } = pageLines(), v = curV(), { width: W, height: H } = v.base, x = p.x * s.w, y = p.y * s.h, m = 5 * s.px, t = lines.filter(q => x >= q.x0 - m && x <= q.x1 + m && y >= q.y0 - m && y <= q.y1 + m).sort((a, b) => (a.x1 - a.x0) * (a.y1 - a.y0) - (b.x1 - b.x0) * (b.y1 - b.y0))[0]; if (!t) return;
+  const was = JSON.stringify(v.layers), b = boxOf(s, wholeLine(s, t)), e = 2 * s.px, em = t.size * s.px / s.h, h = em / 0.74, mid = !!t.pill, name = t.x0 + ',' + t.y0; snapLayers(was);
+  const cover = { id: layerId++, type: 'rect', name: 'Cover-up', text: '', fill: hex(t.bg), quiet: true, swapped: name, x: b.x - e / s.w, y: b.y - e / s.h, w: b.w + 2 * e / s.w, h: b.h + 2 * e / s.h };
+  const at = v.layers.filter(l => l.quiet && l.type === 'rect').length; v.layers.splice(Math.min(at, v.layers.length), 0, cover);
+  const l = { id: layerId++, type: 'text', text: 'New words', ink: hex(t.fg), bold: mid || em * s.h / s.px >= 24, x: b.x, y: b.y + (t.y0 + 0.73 * t.size * s.px / 2 - (t.y0 + t.y1) / 2) / s.h + b.h / 2 - h * 0.47, w: b.w, h, ...(mid ? { align: 'center' } : {}) }; fitText(l, W, H); l.x = mid ? b.x + b.w / 2 - l.w / 2 : b.x - layerFont(l, H).fs * 0.108 / W; v.layers.push(l);
+  ed.swap = { id: l.id, was, text: l.text }; startType(l); refreshLayers(false);
+}
+function undoSwap(l) {
+  // nothing was typed, so the old words come back
+  const q = ed.swap; ed.swap = null; if (!q || !l || q.id !== l.id || (l.text.trim() && l.text !== q.text)) return; const v = curV(); v.layers = JSON.parse(q.was); if (state.lundo[state.lundo.length - 1] === q.was) state.lundo.pop(); pick([]);
+}
+function drawLines(c, L) {
+  const { s, lines } = pageLines(), d = L.dpr; c.save(); c.strokeStyle = '#7c5cff'; c.lineWidth = 1.5 * d; c.fillStyle = 'rgba(124,92,255,.10)'; for (const t of lines) { const b = boxOf(s, t), x = L.x + b.x * L.w - 3 * d, y = L.y + b.y * L.h - 3 * d, w = b.w * L.w + 6 * d, h = b.h * L.h + 6 * d; c.beginPath(); c.roundRect(x, y, w, h, 3 * d); c.fill(); c.stroke(); } c.restore();
+}
+$('#wordsBtn').addEventListener('click', openWords);
 $('#edSave').addEventListener('click', () => { stopType(); if (state.img) saveAs(finished(1), 'png', 'glance-design'); });
 function download(c, name) { const a = document.createElement('a'); a.download = name; a.href = c.toDataURL('image/png'); a.click(); }
 $('#exportBtn').addEventListener('click', () => { if (state.img) download(viewCanvas(state.view), 'glance-report.png'); });
@@ -3903,6 +4072,8 @@ const FREE_TOUR = [
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
   ['#adBtn', 'Ad match', 'Add the ad, post or email that sends people to your page. Glance checks if the page looks like it, so people know they are in the right place.'],
   ['#worldBtn', 'Out in the world', 'Puts your ad or design on a billboard, a bus stop, a phone, a magazine page and a train platform. See if it stands out there and which words people can read.'],
+  ['#wordsBtn', 'Change the words', 'Tap a headline, a button or any other line on your page and type new words. The old ones are covered for you.'],
+  ['#swapBtn', 'Change the whole picture', 'Swap one color everywhere, fix the light, see a dark version, resize, turn, add space or join a second picture. Each one opens as a new version, so your old one is safe.'],
   ['#sizesBtn', 'Every ad size', 'Shows your design as a story, posts and web banners, and warns you when words get too small. Downloading them is part of Pro.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#peopleBtn', 'Test with real people', 'Makes a link to send to people. They look at your design for 5 seconds, then tap what they noticed first. You see all their answers next to Glance’s guess.'],
@@ -5336,7 +5507,7 @@ if (new URLSearchParams(location.search).has('pro')) {
 function closeMenus() { document.querySelectorAll('.mlist.open').forEach(m => { m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded', 'false'); }); }
 function placeMenu(menu) {
   const b = menu.querySelector('.mbtn').getBoundingClientRect(), list = menu.querySelector('.mlist');
-  list.style.top = (b.bottom + 4) + 'px';
+  list.style.top = (b.bottom + 4) + 'px'; list.style.maxHeight = Math.max(160, innerHeight - b.bottom - 14) + 'px'; list.style.overflowY = 'auto';
   list.style.left = Math.max(6, Math.min(b.left, innerWidth - list.offsetWidth - 6)) + 'px';
 }
 function openMenu(menu) { closeMenus(); const list = menu.querySelector('.mlist'); list.classList.add('open'); menu.querySelector('.mbtn').setAttribute('aria-expanded', 'true'); placeMenu(menu); }
