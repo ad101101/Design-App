@@ -369,6 +369,16 @@
   #brandLogo { max-width: 160px; max-height: 64px; background: repeating-conic-gradient(#ddd 0 25%, #fff 0 50%) 0 0/16px 16px; border-radius: 6px; }
   #brandCols { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; } #brandCols span { display: inline-flex; align-items: center; gap: 2px; }
   #brandCols input { width: 46px; height: 40px; padding: 2px; margin: 0; cursor: pointer; } #brandCols button { min-height: 38px; padding: 0 9px; }
+  /* Help, Learn design */
+  .learn { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 24px; margin-top: 14px; align-items: start; } #learnNav { display: grid; gap: 2px; }
+  #learnNav button { display: flex; align-items: center; gap: 10px; padding: 7px 10px; background: none; text-align: left; } #learnNav button:hover { background: var(--panel2); } #learnNav button[aria-current] { background: var(--on); font-weight: 600; }
+  #learnNav i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--hover); font: 600 13px system-ui, sans-serif; } #learnNav .lsndone i { background: var(--ink); border-color: var(--ink); color: var(--onink); } #learnNav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  #learnOut h3 { margin: 0 0 4px; font-size: 19px; font-weight: 650; letter-spacing: -0.01em; } #learnOut h3:focus { outline: none; } #learnOut h4 { margin: 18px 0 8px; font-size: 15px; } #learnOut p { margin: 0 0 12px; font-size: 15px; }
+  #learnPic svg { display: block; width: 100%; max-height: 320px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .learnbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; margin-top: 8px; font-size: 14px; color: var(--muted); } dialog .learnbar input { margin: 0; padding: 0; height: 44px; border: none; background: none; accent-color: var(--ink); cursor: pointer; }
+  #learnOut #learnSay { min-height: 3em; margin: 0 0 4px; } #learnSay b { color: var(--warn); } #learnSay.good b { color: var(--good); }
+  .learnask { display: grid; gap: 8px; } .learnask button { text-align: left; } .learnask .right, .learnask .right:hover { box-shadow: inset 0 0 0 2px var(--good); } .learnask .wrong, .learnask .wrong:hover { box-shadow: inset 0 0 0 2px var(--bad); } #learnOut #learnWhy { margin: 10px 0 0; } #learnWhy:empty { display: none; } #learnTry { margin-top: 14px; }
+  @media (max-width: 700px) { .learn { grid-template-columns: minmax(0, 1fr); gap: 16px; } #learnNav { grid-template-columns: repeat(8, minmax(0, 1fr)); } #learnNav button { justify-content: center; padding: 0; } #learnNav span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #learnNav i { width: 28px; height: 28px; } }
   @media (max-width: 600px) { .page { grid-template-columns: 24px minmax(0, 1fr) 40px auto; } .page img { display: none; } dialog.wide { padding: 16px 14px; } }
   #report { display: none; }
   @page { margin: 14mm; }
@@ -495,6 +505,7 @@
     <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Help</button>
       <div class="mlist" role="menu" aria-label="Help">
         <button id="tutBtn" class="onpage" role="menuitem" title="A step-by-step walk through every button">Tutorial</button>
+        <button id="learnBtn" role="menuitem" title="Short design lessons for beginners: size, contrast, color, spacing, lining up, text, buttons and words">Learn design</button>
         <button id="helpBtn" role="menuitem" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts<small>?</small></button>
       </div>
     </div>
@@ -855,6 +866,18 @@
   <h2 id="sharedTitle"></h2>
   <div id="sharedOut"></div>
   <div class="row" style="position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin-bottom:-24px"><button type="button" class="primary" data-close>Check my own page</button></div>
+</dialog>
+<dialog id="learnDlg" class="wide" aria-labelledby="learnTitle">
+  <h2 id="learnTitle">Learn design</h2>
+  <p class="hint">8 short lessons. Move each slider and watch the page change.</p>
+  <div class="learn">
+    <nav id="learnNav" aria-label="Lessons"></nav>
+    <div>
+      <div id="learnOut"></div>
+      <div class="row"><button type="button" id="learnBack">Back</button><button type="button" class="primary" id="learnNext">Next lesson</button></div>
+    </div>
+  </div>
+  <div class="row"><button type="button" data-close>Close</button></div>
 </dialog>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
@@ -4081,6 +4104,7 @@ const FREE_TOUR = [
   ['#whyShare', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
+  ['#learnBtn', 'Learn design', '8 short lessons on what makes a page look good and easy to use. Each one has a page you can change and a quick question.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
   ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: fix your page or video with AI, compare with a competitor, check many pages, button color tests, ad sizes, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
 ];
@@ -5872,6 +5896,101 @@ function startPeek() {
   fill(); mark(0); place(); go();
 }
 setTimeout(startPeek, 120); // a design from last time loads first, and then this isn't needed
+
+/* ---------- Help, Learn design: short lessons, each with a page you can change ---------- */
+// every picture is drawn here, 480 by 240, from how far the slider is (0 to 1)
+const lsnT = (x, y, size, text, fill = '#1c1c1f', bold = 0) => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}"${bold ? ' font-weight="700"' : ''}>${text}</text>`;
+const lsnR = (x, y, w, h, fill, rx = 0, more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" ${more}/>`;
+const lsnB = (x, y, w, text, fill = '#1f5fd6', ink = '#fff') => lsnR(x, y, w, 38, fill, 8) + `<text x="${x + w / 2}" y="${y + 25}" font-size="17" font-weight="600" text-anchor="middle" fill="${ink}">${text}</text>`;
+const lsnPlant = (x, y, back = '#e9ece9', pot = '#8d8f8d', leaf = '#5f7364') => lsnR(x, y, 150, 184, back, 10)
+  + [[-58, 62], [-28, 76], [0, 84], [28, 76], [58, 62]].map(([a, l]) => `<ellipse cx="${x + 75}" cy="${y + 118 - l / 2}" rx="12" ry="${l / 2}" fill="${leaf}" transform="rotate(${a} ${x + 75} ${y + 118})"/>`).join('')
+  + `<path d="M${x + 46} ${y + 114}h58l-8 48h-42z" fill="${pot}"/>`;
+const LSN_WORDS = [
+  ['We are a small family shop and we have', 'been growing many kinds of house plants', 'for a very long time. We really do believe', 'that everybody should have a plant, so we', 'can bring one of ours to you, wherever you', 'live, on nearly any day of the week.'],
+  ['We are a family shop that grows house', 'plants. We can bring one to your home', 'on nearly any day of the week.'],
+  ['House plants from our family shop,', 'brought to your home.'],
+  ['House plants, brought to your home.']];
+// name, what to know, the slider (label, left end, right end, steps), picture, what the slider says [good?, short, long], question, answers (right one first), why, view to try on their own page
+const LESSONS = [
+  { name: 'Size', title: 'Big things get seen first', text: 'People don’t read a page from top to bottom. Their eyes jump to the biggest thing. Make the most important words the biggest.',
+    bar: ['Headline size', 'Small', 'Big', 20],
+    pic: t => { const s = 18 + t * 28; return lsnT(32, 28 + s * 0.8, s, 'Easy house', undefined, 1) + lsnT(32, 28 + s * 1.9, s, 'plants', undefined, 1) + lsnT(32, 48 + s * 2.25, 17, 'Delivered to your door,', '#55555c') + lsnT(32, 71 + s * 2.25, 17, 'ready to grow.', '#55555c') + lsnB(32, 87 + s * 2.25, 124, 'Shop plants') + lsnPlant(300, 28); },
+    say: t => { const n = (18 + t * 28) / 17; return n < 1.5 ? [0, 'Too close.', 'The headline is almost the same size as the text, so nothing stands out.'] : n < 2 ? [0, 'Getting there.', 'You can tell it’s a headline, but it’s still quiet.'] : [1, 'Good.', `The headline is ${n.toFixed(1)} times the size of the text. You know what the page is about right away.`]; },
+    ask: 'You want people to notice your sale. What works best?', opts: ['Make the word “Sale” much bigger than the words near it', 'Make every word on the page bigger', 'Put “Sale” in small letters at the bottom'], why: 'Big only works next to small. If everything is big, nothing stands out.', view: ['heat', 'See what stands out on my page'] },
+  { name: 'Contrast', title: 'Words must stand out from the background', text: 'Contrast is how different two colors are. Pale gray words on white look soft, but many people can’t read them, above all outside in the sun.',
+    bar: ['Text darkness', 'Pale', 'Dark', 40],
+    pic: t => { const v = Math.round(215 - t * 180), c = `rgb(${v},${v},${v})`; return lsnT(32, 66, 28, 'Easy house plants', undefined, 1) + ['Every plant comes in a pot,', 'with a card that tells you how', 'much water and light it needs.'].map((l, i) => lsnT(32, 104 + i * 26, 18, l, c)).join('') + lsnT(32, 204, 18, 'Free delivery this week', c) + lsnPlant(312, 28); },
+    say: t => { const v = Math.round(215 - t * 180), r = ratio([v, v, v], [255, 255, 255]), n = (Math.floor(r * 10) / 10).toFixed(1); return r < 3 ? [0, `Contrast ${n} to 1.`, 'Too pale. Many people will skip this text.'] : r < 4.5 ? [0, `Contrast ${n} to 1.`, 'Fine for big headlines, still too pale for normal text.'] : [1, `Contrast ${n} to 1.`, 'Good. Normal text needs at least 4.5 to 1.']; },
+    ask: 'Which one is easiest to read?', opts: ['Dark gray words on white', 'Light gray words on white', 'Yellow words on white'], why: 'Dark on light, or light on dark, is easy to read. Yellow and white are both light, so the words almost disappear.', view: ['real', 'Check if my words are easy to read'] },
+  { name: 'Color', title: 'Save your bright color', text: 'A bright color says “look here”. If you use it on everything, it stops working. Keep most of the page calm, and use one bright color for what you want people to tap.',
+    bar: ['Bright colors', 'Many', 'One', 4],
+    pic: t => { const n = 5 - Math.round(t * 4); return lsnR(0, 0, 480, 40, n > 1 ? '#e0357f' : '#ededf0') + lsnT(32, 27, 17, 'Leaf and Pot', n > 1 ? '#fff' : '#1c1c1f', 1) + lsnT(32, 88, 30, 'Easy house plants', n > 2 ? '#c2410c' : '#1c1c1f', 1) + lsnT(32, 118, 17, 'Delivered to your door.', '#55555c') + lsnR(32, 134, 108, 28, n > 3 ? '#facc15' : '#ededf0', 6) + lsnT(42, 154, 17, 'From $12', '#1c1c1f') + lsnB(32, 180, 130, 'Shop plants') + `<g transform="translate(0 28)">${n > 4 ? lsnPlant(312, 24, '#d9c2ff', '#7c3aed', '#15803d') : lsnPlant(312, 24)}</g>`; },
+    say: t => { const n = 5 - Math.round(t * 4); return n > 1 ? [0, `${n} bright spots.`, n > 3 ? 'They all shout at once. Where should you look?' : 'Better, but the button still has to compete.'] : [1, 'One bright spot.', 'Now the button is easy to find.']; },
+    ask: 'Your button is blue. What color should the other things be?', opts: ['Mostly calm colors, like black, gray and white', 'The same bright blue', 'A different bright color for each one'], why: 'When the rest is calm, the blue button is the thing people see.', view: ['heat', 'See what pulls the eye on my page'] },
+  { name: 'Spacing', title: 'Close together means it belongs together', text: 'People think things that sit close are a group. Put a label near its own box, and leave more empty space before the next one.',
+    bar: ['Spacing', 'Even', 'Grouped', 8],
+    pic: t => [['Your name', 0], ['Your street', 1], ['Your city', 2]].map(([l, i]) => { const y = 38 + i * 74, g = 16 - t * 8; return lsnT(90, y - g, 17, l, '#1c1c1f', 1) + lsnR(90, y, 300, 26, '#fff', 5, 'stroke="#8a8a92" stroke-width="1.5"'); }).join(''),
+    say: t => 16 - t * 8 > 10 ? [0, 'Hard to tell.', 'Each label is as close to the box above it as to its own box.'] : [1, 'Clear.', 'Each label sits with its own box, so you don’t have to think.'],
+    ask: 'Where should the name of a photo go?', opts: ['Right next to that photo', 'Halfway between two photos', 'At the end of the page'], why: 'If the words are close to the photo, nobody has to guess which photo they mean.', view: ['squint', 'Blur my page to see its groups'] },
+  { name: 'Lining up', title: 'Line things up', text: 'When things start at the same line, a page looks neat and your eyes move down it easily. When each one starts in a new place, it looks like a mistake.',
+    bar: ['Left edges', 'Messy', 'Lined up', 20],
+    pic: t => { const x = o => 40 + o * (1 - t); return lsnR(39, 20, 1.5, 200, '#1f5fd6', 0, 'opacity=".45"') + lsnT(x(70), 66, 30, 'Easy house plants', undefined, 1) + lsnT(x(12), 102, 18, 'Delivered to your door,') + lsnT(x(120), 130, 18, 'with a card on how to care for it.') + lsnB(x(44), 160, 130, 'Shop plants'); },
+    say: t => t < 0.6 ? [0, 'Messy.', 'Everything starts in a different place.'] : t < 1 ? [0, 'Almost.', 'Small differences look like mistakes. Go all the way.'] : [1, 'Neat.', 'Everything starts on the same line.'],
+    ask: 'You have a title, some text and a button. Where should they start?', opts: ['All on the same left line', 'Each a little further to the right', 'Anywhere there is room'], why: 'One shared line makes separate things look like one page.', view: ['original', 'Look at the edges on my page'] },
+  { name: 'Text', title: 'Give lines of text room', text: 'Lines that are too tight look like a gray block. Lines that are too far apart look like separate sentences. The best place is in the middle.',
+    bar: ['Space between lines', 'Tight', 'Loose', 12],
+    pic: t => lsnT(60, 44, 24, 'Looking after your plant', undefined, 1) + ['Put your plant near a window, but not in', 'strong sun. Touch the soil once a week.', 'If it feels dry, give it a cup of water.', 'Turn the pot so every side gets light.'].map((l, i) => lsnT(60, 76 + i * 18 * (1 + t * 1.2), 18, l, '#33333a')).join(''),
+    say: t => { const n = 1 + t * 1.2; return n < 1.35 ? [0, 'Too tight.', 'It’s easy to lose your place.'] : n > 1.75 ? [0, 'Too loose.', 'The lines don’t look like they belong together. Move back a little.'] : [1, 'Easy to read.', `Each line gets ${n.toFixed(1)} times the size of the letters. About 1.5 is a good start.`]; },
+    ask: 'Your text looks like a gray block. What do you try first?', opts: ['Add some space between the lines', 'Make all of it bold', 'Make the letters smaller so it fits'], why: 'A little space between lines helps people keep their place. Bold everywhere makes the block even heavier.', view: ['real', 'Check if my text is easy to read'] },
+  { name: 'Buttons', title: 'One main button', text: 'If a page has three buttons that look the same, people have to stop and choose. Decide what you want most, and make only that one strong.',
+    bar: ['Strong buttons', 'Three', 'One', 2],
+    pic: t => { const n = 3 - Math.round(t * 2), b = (x, w, l, on) => lsnB(x, 158, w, l, on ? '#1f5fd6' : '#fff', on ? '#fff' : '#44444b'); return lsnT(40, 74, 34, 'Easy house plants', undefined, 1) + lsnT(40, 112, 18, 'Delivered to your door, ready to grow.', '#55555c') + b(40, 126, 'Buy now', 1) + b(176, 126, 'See plants', n > 1) + b(312, 126, 'Contact us', n > 2); },
+    say: t => { const n = 3 - Math.round(t * 2); return n > 1 ? [0, `${n} strong buttons.`, 'They ask for the same attention, so people have to stop and choose.'] : [1, 'One strong button.', 'The other two are still there, but it’s clear what to tap first.']; },
+    ask: 'You want people to sign up. They can also read more. What do you do?', opts: ['A strong “Sign up” button and a quiet “Read more” link', 'Two buttons that look the same', 'Only a “Read more” button'], why: 'People can still choose, but the page shows them the main step.', view: ['gaze', 'See where the eye goes on my page'] },
+  { name: 'Words', title: 'Say it in fewer words', text: 'Most people look quickly before they read. Say what they get in one short line. If a word can go and it still makes sense, take it out.',
+    bar: ['Words', 'Many', 'Few', 3],
+    pic: t => { const l = LSN_WORDS[Math.round(t * 3)], y = 56 + l.length * 22; return lsnT(60, 38, 26, 'Easy house plants', undefined, 1) + l.map((w, i) => lsnT(60, 66 + i * 22, 18, w, '#33333a')).join('') + lsnB(60, y, 130, 'Shop plants'); },
+    say: t => { const k = Math.round(t * 3), n = LSN_WORDS[k].join(' ').split(' ').length; return k < 2 ? [0, `${n} words.`, k ? 'Shorter. What else can go?' : 'Most people won’t read all of this.'] : [1, `${n} words.`, k < 3 ? 'Good. It says who you are and what people get.' : 'You get it in one look.']; },
+    ask: 'Which button is best?', opts: ['Start my free trial', 'Click here to go to the next page now', 'Submit'], why: 'It’s short, and it says what people get. “Submit” is short too, but it doesn’t say what happens.', view: null },
+];
+const lsnDid = new Set((store.get('glance:lessons') || []).filter(n => LESSONS.some(l => l.name === n)));
+let lsnAt = Math.max(0, LESSONS.findIndex(l => !lsnDid.has(l.name)));
+const LSN_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l5 5 9-11"/></svg>';
+function lsnNav() {
+  $('#learnNav').innerHTML = LESSONS.map((l, i) => `<button type="button" data-i="${i}" title="${l.name}"${lsnDid.has(l.name) ? ' class="lsndone"' : ''}${i === lsnAt ? ' aria-current="step"' : ''}><i aria-hidden="true">${lsnDid.has(l.name) ? LSN_TICK : i + 1}</i><span>${l.name}${lsnDid.has(l.name) ? '<span hidden>, done</span>' : ''}</span></button>`).join('');
+}
+function lsnDraw() {
+  const l = LESSONS[lsnAt], t = $('#learnRange').value / l.bar[3], [good, short, long] = l.say(t);
+  $('#learnPic').innerHTML = `<svg viewBox="0 0 480 240" role="img" aria-label="Example page" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">${l.pic(t)}</svg>`;
+  $('#learnSay').className = good ? 'good' : ''; $('#learnSay').innerHTML = `<b>${short}</b> ${long}`;
+  $('#learnRange').setAttribute('aria-valuetext', short);
+}
+function showLesson(i) {
+  lsnAt = i; const l = LESSONS[i], [label, from, to, steps] = l.bar, n = l.opts.length;
+  // the right answer moves around, but stays in the same place for each lesson
+  const order = l.opts.map((o, k) => [o, k]); order.push(...order.splice(0, i * 2 % n));
+  lsnNav();
+  $('#learnOut').innerHTML = `<h3 tabindex="-1">${l.title}</h3><p>${l.text}</p><div id="learnPic"></div>
+    <div class="learnbar"><span>${from}</span><input type="range" id="learnRange" min="0" max="${steps}" value="0" aria-label="${label}"><span>${to}</span></div>
+    <p id="learnSay" role="status"></p>
+    <h4>${l.ask}</h4><div class="learnask">${order.map(([o, k]) => `<button type="button" data-k="${k}">${o}</button>`).join('')}</div><p id="learnWhy" role="status"></p>
+    ${l.view && state.img && !state.edit && !videoOn() ? `<button type="button" id="learnTry">${l.view[1]}</button>` : ''}`;
+  $('#learnBack').disabled = !i; $('#learnNext').textContent = i === LESSONS.length - 1 ? 'Finish' : 'Next lesson';
+  lsnDraw(); $('#learnDlg').scrollTop = 0;
+}
+$('#learnBtn').addEventListener('click', () => { $('#learnDlg').showModal(); showLesson(lsnAt); });
+$('#learnOut').addEventListener('input', e => { if (e.target.id === 'learnRange') lsnDraw(); });
+$('#learnOut').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const l = LESSONS[lsnAt];
+  if (b.id === 'learnTry') { $('#learnDlg').close(); setView(l.view[0]); return; }
+  const ok = b.dataset.k === '0';
+  document.querySelectorAll('.learnask button').forEach(o => { o.className = o !== b ? '' : ok ? 'right' : 'wrong'; });
+  $('#learnWhy').textContent = ok ? 'Yes. ' + l.why : 'Not this one. Try another.';
+  if (ok) { lsnDid.add(l.name); store.set('glance:lessons', [...lsnDid]); lsnNav(); if (lsnDid.size === LESSONS.length) $('#learnWhy').textContent += ' You’ve finished all 8 lessons.'; }
+});
+$('#learnNav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { showLesson(+b.dataset.i); $('#learnNav').children[lsnAt].focus({ preventScroll: true }); } });
+$('#learnBack').addEventListener('click', () => { showLesson(lsnAt - 1); $('#learnOut h3').focus({ preventScroll: true }); });
+$('#learnNext').addEventListener('click', () => { if (lsnAt === LESSONS.length - 1) { $('#learnDlg').close(); return; } showLesson(lsnAt + 1); $('#learnOut h3').focus({ preventScroll: true }); });
 
 /* ---------- find any tool by name ---------- */
 const findList = () => {
