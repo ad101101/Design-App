@@ -1741,7 +1741,7 @@ function inPhoto(s, t) {
     const x = Math.round(x0 + w * k / 20); if (x < 0 || y < 0 || x >= s.w || y >= s.h) continue;
     n++; if (cdist(s.at(x, y), t.bg) < 26) same++;
   }
-  return n > 0 && same / n < 0.55;
+  return n > 0 && same / n < (t.ratio < 1.6 ? 0.55 : 0.45); // hardly visible "words" need more proof
 }
 // Wide spaces split a line into words. They count as one line, as tall as its tallest letters ("common" has none, so it measures small)
 const sameRow = (a, b) => Math.abs(a.y1 - b.y1) <= Math.max(a.y1 - a.y0, b.y1 - b.y0) * 0.4 && Math.max(a.x0, b.x0) - Math.min(a.x1, b.x1) < Math.max(a.y1 - a.y0, b.y1 - b.y0) * 2.5 && cdist(a.bg, b.bg) < 16 && cdist(a.fg, b.fg) < 90;
