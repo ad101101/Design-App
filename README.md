@@ -128,7 +128,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
 - **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show
 - **Grayscale**: checks that your hierarchy still works without color
-- **Color blindness**: pick from the **Color blindness…** menu to see the design as people with protanopia, deuteranopia or tritanopia see it
+- **Color blindness**: pick **Red-blind**, **Green-blind** or **Blue-blind** under **More** to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
 - **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
@@ -158,11 +158,11 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
-- **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed version of the demo** to see the same page with a bold button and a calmer picture score 89
+- **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
 - **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report, share my score), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
-- **Tutorial**: a link on the first screen starts a 1-minute tutorial that highlights each button, one at a time, with a note next to it saying what it does. Replay it any time with the **Tutorial** button.
+- **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
 - **Works on phones**: the design fills the screen width, the toolbar scrolls sideways, and you can draw boxes with your finger
@@ -192,7 +192,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 
 Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn Pro on.
 
-**To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a 1-minute tour of how everything works. You can take it again from **⭐ Pro**.
+**To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a tour of how everything works. You can take it again from **⭐ Pro**.
 
 ## How to use it
 

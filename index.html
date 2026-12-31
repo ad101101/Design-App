@@ -8,7 +8,7 @@
 <script>{ let t = null; try { t = localStorage.getItem('glance:theme'); } catch (e) { /* storage off */ } const d = document.documentElement; if (t === 'light' || t === 'dark') d.dataset.theme = t; d.dataset.look = d.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); }</script>
 <title>Glance: find out why visitors don't sign up or buy</title>
 <meta name="description" content="Paste a link to your page or add a screenshot. Glance shows what is likely stopping people from signing up, buying or getting in touch, how to fix it, and a preview of an improved page. Free, runs in your browser.">
-<meta name="theme-color" content="#0f1115">
+<meta name="theme-color" content="#1f1f1f">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1115'/%3E%3Cpath d='M8 32c6-11 14-17 24-17s18 6 24 17c-6 11-14 17-24 17S14 43 8 32z' fill='%23fff'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23ff8a3d'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%230f1115'/%3E%3C/svg%3E">
 <link rel="canonical" href="https://glance-design.pages.dev/">
 <meta property="og:type" content="website">
@@ -61,7 +61,7 @@
   #asideGrip::after { content: ''; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
   #asideGrip:hover::after, #asideGrip:focus-visible::after, #asideGrip.on::after { background: var(--accent); }
   aside { zoom: var(--azoom, 1); }
-  .textsize { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin: -4px 0 8px; font-size: 12px; color: var(--muted); }
+  .textsize { display: flex; align-items: center; gap: 4px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
   .textsize button { min-width: 0; min-height: 30px; padding: 2px 9px; font-size: 12px; }
   .textsize span { min-width: 3.2em; text-align: center; }
   #stageWrap { position: relative; display: flex; flex-direction: column; min-height: 0; }
@@ -87,7 +87,7 @@
   #edRail { flex: none; width: 78px; padding: 6px; overflow-y: auto; border-right: 1px solid var(--line); }
   #edRail button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; width: 100%; min-height: 56px; margin-bottom: 4px; padding: 5px 2px; border-color: transparent; background: transparent; font-size: 12px; line-height: 1.2; }
   #edRail button:hover { background: var(--panel2); } #edRail button.on { background: var(--on); color: var(--text); }
-  #edRail button.gold { background: var(--gold); } #edRail .lock { margin: 0; }
+  #edRail button.gold { background: none; color: inherit; font-weight: 500; } #edRail .gold .lock { background: var(--gold); opacity: 1; } #edRail .lock { margin: 0; }
   #edRail svg, .ic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   #edPanel { flex: 1; min-width: 0; overflow-y: auto; padding: 12px; }
   #edPanel h3 { margin: 16px 0 8px; font-size: 14px; } #edPanel h3:first-child { margin-top: 0; }
@@ -131,8 +131,10 @@
   #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 40px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
   #drop.hover::after { content: 'Drop it here'; position: fixed; inset: 12px; z-index: 4; display: grid; place-items: center; border: 2px solid var(--intent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent); font-size: 28px; font-weight: 600; pointer-events: none; }
   #drop h2 { margin: 0; font-size: clamp(34px, 4.1vw, 60px); font-weight: 650; line-height: 1.04; letter-spacing: -0.035em; text-wrap: balance; }
+  #drop h2 span { display: block; text-wrap: balance; }
+  #drop .eg { margin: 0 0 14px; font-size: 15px; } #demoBtn2, #tutYes { min-height: 0; padding: 0; border: none; border-radius: 3px; background: none; color: var(--text); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } #demoBtn2:hover, #tutYes:hover { background: none; text-decoration-thickness: 2px; }
   #drop .lead { margin: 18px 0 30px; max-width: 480px; font-size: 18px; color: var(--muted); text-wrap: pretty; }
-  #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { max-width: 480px; margin: 0; font-size: 13px; color: var(--muted); }
+  #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 13px; color: var(--muted); }
   #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
   #peek { margin: 0; min-width: 0; }
   #peekView { position: relative; overflow: hidden; border-radius: 10px; background: var(--panel2); aspect-ratio: 1280 / 820; cursor: none; touch-action: pan-y; box-shadow: 0 0 0 1px var(--line); --x: 50%; --y: 40%; --r: 90px; }
@@ -140,12 +142,14 @@
   #peekLens { -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); }
   #peekView i { position: absolute; left: var(--x); top: var(--y); width: calc(2 * var(--r)); height: calc(2 * var(--r)); margin: calc(-1 * var(--r)) 0 0 calc(-1 * var(--r)); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px #171717, inset 0 0 0 1.5px #171717, 0 8px 24px rgba(0,0,0,.3); pointer-events: none; }
   #peek figcaption { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; margin-top: 14px; font-weight: 600; }
+  #peekSay { text-wrap: balance; }
   #peek .seg button { min-height: 32px; padding: 3px 11px; font-size: 13px; }
   #peekList { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; list-style: none; margin: 0; padding: 0; font-weight: 400; }
   #peekList li { padding-top: 8px; border-top: 2px solid var(--line); font-size: 14px; line-height: 1.35; color: var(--muted); transition: border-color .2s, color .2s; } #peekList li.on { border-color: var(--seen); color: var(--text); }
   #peekList b { display: block; font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); }
+  body.home:not(.video) .picmenu:not(.keep) { display: none; }
   body.home:not(.video):not(.side) aside, body.home:not(.video):not(.side) #asideGrip { display: none; } body.home:not(.video):not(.side) main { grid-template-columns: minmax(0, 1fr); }
-  #tutYes { margin-left: auto; min-height: 0; padding: 0; background: none; color: var(--text); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+  #tutYes { margin-left: auto; }
   /* find any tool */
   #findDlg { width: min(560px, calc(100vw - 24px)); padding: 0; margin-top: 12vh; overflow: hidden; } #findDlg[open] { display: flex; flex-direction: column; max-height: 68vh; }
   #findIn { margin: 0; padding: 16px 18px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: none; font-size: 17px; outline: none; }
@@ -178,7 +182,7 @@
   .el input:focus { outline: 1px solid var(--line); border-radius: 4px; }
   .el button { padding: 0; min-width: 38px; min-height: 38px; flex: none; }
   .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; border-radius: 11px;
-    font-weight: 700; font-size: 12px; color: white; padding: 0 6px; }
+    font-weight: 700; font-size: 12px; color: #171717; padding: 0 6px; }
   .b-intent { background: var(--intent); } .b-seen { background: var(--seen); }
   #score { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
   #scoreNum { font-size: 52px; font-weight: 600; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
@@ -194,7 +198,7 @@
   aside h3.deeper { margin: 18px 0 4px; text-transform: none; letter-spacing: 0; font-size: 14px; color: var(--text); }
   #why h4 { margin: 24px 0 10px; font-size: 15px; }
   #why .score, #sharedDlg .score { display: flex; align-items: center; gap: 12px; padding: 8px 0; margin-top: 10px; }
-  #why .num, #sharedDlg .num { font-size: 68px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; } #why .score b { font-size: 16px; } #why .num.arrow { font-size: 22px; color: var(--muted); }
+  #why .num, #sharedDlg .num { font-size: 68px; font-weight: 600; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; } #why .score b { font-size: 16px; } #why .num.arrow { font-size: 22px; color: var(--muted); } #why .score.both { flex-wrap: wrap; row-gap: 6px; } #why .score.both > div:last-child { flex: 1 0 100%; }
   #why .fix.ok { margin-top: 10px; }
   .fix.why p { margin: 4px 0 0; } .fix.why.sel { outline: 2px solid var(--intent); }
   .wbtn { display: flex; gap: 8px; width: 100%; min-height: 32px; padding: 2px 0; background: none; border: none; font-size: 15px; font-weight: 700; line-height: 1.35; text-align: left; align-items: flex-start; }
@@ -217,7 +221,7 @@
   .seg.goalseg { display: flex; } .goalseg button { flex: 1 1 auto; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
   .pickrow { display: flex; gap: 8px; margin-top: 8px; } .pickrow button { flex: 1; font-size: 14px; min-height: 40px; padding: 6px; }
   .goals { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 14px; font-weight: 500; }
-  .linkform { display: flex; gap: 8px; width: min(480px, 100%); } .linkform input { flex: 1; min-width: 0; min-height: 52px; margin: 0; padding: 10px 16px; border: 1px solid var(--hover); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 17px; } .linkform input::placeholder { color: var(--muted); opacity: 1; } .linkform button { min-height: 52px; font-size: 16px; }
+  .linkform { display: flex; gap: 8px; width: min(480px, 100%); } .linkform input { flex: 1; min-width: 0; min-height: 52px; margin: 0; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 17px; } .linkform input::placeholder { color: var(--muted); opacity: 1; } .linkform button { min-height: 52px; font-size: 16px; }
   .linkmsg { font-size: 14px; min-height: 1.4em; margin: 0; max-width: 440px; } .linkmsg.bad { color: var(--bad); }
   .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
   #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
@@ -245,9 +249,10 @@
   .mlist > button:disabled { opacity: .45; cursor: default; }
   #stageWrap:not(:has(.has-img)) .viewbar { display: none; }
   .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel2); }
-  .seg > button, .seg > select, .toolbar .seg > button { min-height: 36px; border-radius: 7px; border: none; background: transparent; font-size: 14px; }
-  .seg > button:hover, .seg > select:hover { background: var(--on); } .seg > button.on, .seg > button.on:hover, .seg > select.on { background: var(--ink); color: var(--onink); }
-  #cvd { width: 8.6em; }
+  .seg > button, .toolbar .seg > button { min-height: 36px; border-radius: 7px; border: none; background: transparent; font-size: 14px; }
+  .seg > button:hover { background: var(--on); } .seg > button.on, .seg > button.on:hover { background: var(--ink); color: var(--onink); }
+  .phoneonly { display: none !important; } #moreViews .mbtn { min-height: 42px; font-size: 14px; background: var(--panel2); } #moreViews .mbtn.on { background: var(--ink); color: var(--onink); }
+  #moreViews .mlist > button.on { background: var(--on); color: var(--text); font-weight: 600; }
   .viewbar button { padding-left: 11px; padding-right: 11px; }
   select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; min-height: 42px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer; }
   .srow { display: grid; grid-template-columns: minmax(0, 7.5em) 1fr 3em; gap: 8px; align-items: center; font-size: 13px; margin: 3px 0; }
@@ -277,10 +282,16 @@
   dialog ul { margin: 10px 0 14px; padding-left: 20px; } dialog li { margin: 5px 0; }
   dialog .field { display: block; margin: 10px 0; font-size: 13px; color: var(--muted); }
   dialog input { display: block; width: 100%; margin-top: 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
-  dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; }
+  dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; } dialog .row > .field { text-align: left; }
   a.btn { text-decoration: none; display: inline-block; }
   .legal a { color: inherit; }
-  #proMsg { min-height: 1.45em; margin: 8px 0 0; font-size: 13px; }
+  #proMsg { margin: 0 0 10px; font-size: 14px; } #proMsg:empty { display: none; }
+  #proDlg { width: min(680px, calc(100vw - 24px)); } .price { margin: 0 0 14px; color: var(--muted); } .price b { margin-right: 4px; font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--text); }
+  .perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 24px; list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); } .perks li { margin: 0; } .perks b, .perks span { display: block; } .perks span { font-size: 13px; color: var(--muted); }
+  .havekey { margin-top: 10px; } .havekey summary { list-style: none; width: max-content; padding: 6px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  .x { position: sticky; top: 0; z-index: 3; float: right; display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: -8px -8px 0 8px; padding: 0; background: var(--panel); } .x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } dialog h2:focus { outline: none; }
+  .next { display: grid; margin-bottom: 14px; border-top: 1px solid var(--line); } .next button { padding: 10px 4px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; line-height: 1.4; } .next button:hover { background: var(--panel2); } .next b, .next span:not(.lock) { display: block; } .next b { font-weight: 600; } .next span:not(.lock) { font-size: 13px; font-weight: 400; color: var(--muted); } .next .lock { background: var(--gold); opacity: 1; }
+  #pickBtn.quiet { flex: none; min-height: 32px; padding: 2px 0; background: none; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; } #pickBtn.quiet:hover { color: var(--text); }
   .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
   .saved img { width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 4px; flex: none; }
   .saved input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
@@ -305,7 +316,7 @@
   #recStage { position: relative; display: grid; place-items: center; min-height: 220px; background: #000; border-radius: 10px; overflow: hidden; } #recStage video.me { transform: scaleX(-1); } #recStage canvas { display: block; width: 100%; max-height: min(52vh, 560px); object-fit: contain; }
   #recCount { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 96px; font-weight: 800; text-shadow: 0 2px 18px #000; pointer-events: none; }
   #recCtl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } #recCtl b { font-size: 20px; font-variant-numeric: tabular-nums; margin-right: auto; } #recCtl b i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--bad); } #recCtl b.idle i { background: var(--muted); }
-  .recpick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; } .recpick button { display: grid; gap: 4px; align-content: start; padding: 22px 16px; text-align: left; } .recpick span { font-size: 14px; color: var(--muted); }
+  .recpick { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; } .recpick button { background: var(--panel);  display: grid; gap: 4px; align-content: start; padding: 22px 16px; text-align: left; } .recpick span { font-size: 14px; color: var(--muted); }
   .clip { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 8px; margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); } .clip img { width: 72px; height: 54px; object-fit: contain; background: #000; border-radius: 6px; } .clip input { margin: 0; } .clip button { padding: 8px 12px; min-height: 40px; }
   body.recording .menu, body.recording #findBtn, body.recording #vidPick, body.recording #vidClose, body.recording #proBtn { visibility: hidden; }
   #vidMsg { flex: 1 0 100%; max-width: none; } #vidMsg:empty { display: none; }
@@ -363,13 +374,17 @@
     #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 40px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
+    #drop .also { display: grid; grid-template-columns: 1fr 1fr; } #drop .also > * { padding-inline: 8px; text-align: center; } #drop .also > :first-child { grid-column: 1 / -1; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     #toolbar { flex-wrap: wrap; overflow: visible; }
     .toolbar::-webkit-scrollbar { display: none; }
     .toolbar > * { flex: none; }
     body > header { flex-wrap: wrap; padding: 8px 12px; } body > header #toolbar { order: 1; flex: 1 0 100%; } #findBtn { margin-left: auto; min-width: 48px; width: 48px; padding: 0; justify-content: center; } #findBtn span, #findBtn kbd { display: none; } .icon { width: 48px; }
-    .seg > button, .seg > select, .toolbar .seg > button { min-height: 44px; }
+    .seg > button, .toolbar .seg > button { min-height: 44px; }
+    .wideonly { display: none !important; } .phoneonly { display: flex !important; } .viewbar { padding: 8px 10px; gap: 4px; } .viewbar .seg { flex: 1 1 auto; } .viewbar .seg button { flex: 1; padding: 4px 6px; font-size: 13px; } #moreViews .mbtn { min-height: 48px; padding: 4px 8px; font-size: 13px; }
+    @media (max-width: 380px) { .viewbar { padding: 8px 6px; } .viewbar .seg button, #moreViews .mbtn { padding: 4px 3px; font-size: 12.5px; } }
+    #zoomSeg { right: 8px; bottom: 8px; padding: 2px; } #zoomSeg button { min-height: 34px; padding: 2px 8px; font-size: 13px; }
     aside { border-left: none; border-top: 1px solid var(--line); }
     #asideGrip { display: none; }
     button, .btn { min-height: 48px; } .btn { padding-block: 12px; } .tick { min-height: 48px; padding: 2px 8px; }
@@ -398,11 +413,11 @@
         <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
         <button id="vidBtn" role="menuitem">Upload a video</button>
         <button id="recBtn" role="menuitem" title="Record with your camera or only your voice, and open recordings you made before">Record yourself</button>
-        <button id="demoBtn" role="menuitem">Load demo</button>
+        <button id="demoBtn" role="menuitem">Try an example</button>
         <button id="blankBtn" role="menuitem" title="Start with an empty page, a post, a story or a slide">New blank page</button>
         <button id="saveMenuBtn" class="picmenu" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
         <button id="openSavedBtn" role="menuitem">Open saved designs</button>
-        <hr>
+        <hr class="picmenu">
         <button id="vidExport" role="menuitem" title="Save the video with your changes in it" disabled>Export video</button>
         <button id="exportBtn" class="picmenu" role="menuitem">Export PNG</button>
         <button id="copyBtn" class="picmenu" role="menuitem">Copy report</button>
@@ -425,7 +440,7 @@
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
       </div>
     </div>
-    <div class="menu picmenu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro</button>
+    <div class="menu picmenu keep"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro</button>
       <div class="mlist" role="menu" aria-label="Pro">
         <button id="aiBtn" class="gold" role="menuitem" title="AI writes a better headline, button and text, and makes the design fixes on a copy of your page.">Fix it with AI<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
         <button id="rivalBtn" class="gold" role="menuitem" title="Your page next to theirs: both scores, and what they do better.">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
@@ -470,18 +485,22 @@
         <button data-view="better" title="Your page next to a copy with the fixes drawn in">Improved</button>
         <button data-view="original" title="The order people notice things">Boxes</button>
         <button data-view="heat">Heatmap</button>
-        <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
-        <button data-view="thumb" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
-        <button data-view="scroll" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
-        <button data-view="real" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
-        <button data-view="squint">Squint</button>
-        <button data-view="gray">Grayscale</button>
-        <select id="cvd" aria-label="Color blindness view" title="See it the way people with color blindness do">
-          <option value="">Color blind</option>
-          <option value="protan">Protanopia (red-blind)</option>
-          <option value="deutan">Deuteranopia (green-blind)</option>
-          <option value="tritan">Tritanopia (blue-blind)</option>
-        </select>
+        <button data-view="gaze" class="wideonly" title="Where the eye likely goes in the first few seconds">Gaze path</button>
+      </div>
+      <div class="menu" id="moreViews"><button class="mbtn" aria-haspopup="true" aria-expanded="false">More</button>
+        <div class="mlist" role="menu" aria-label="More views">
+          <button data-view="gaze" class="phoneonly" role="menuitem">Gaze path</button>
+          <button data-view="real" role="menuitem" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
+          <button data-view="thumb" role="menuitem" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
+          <button data-view="scroll" role="menuitem" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
+          <hr>
+          <button data-view="squint" role="menuitem" title="Blurred, so only the strongest shapes are left">Squint</button>
+          <button data-view="gray" role="menuitem" title="Without color, so only light and dark are left">Grayscale</button>
+          <hr>
+          <button data-view="protan" role="menuitem" title="Color blindness: protanopia">Red-blind</button>
+          <button data-view="deutan" role="menuitem" title="Color blindness: deuteranopia">Green-blind</button>
+          <button data-view="tritan" role="menuitem" title="Color blindness: tritanopia">Blue-blind</button>
+        </div>
       </div>
     </div>
     <div class="toolbar editbar" id="editBar" role="group" aria-label="Tools for what you picked" hidden></div>
@@ -501,13 +520,14 @@
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
-          <h2>See what visitors notice first. Fix what they miss.</h2>
+          <h2><span>See what visitors notice first.</span> <span>Fix what they miss.</span></h2>
           <p class="lead">Paste a link to your page. Glance shows what may be stopping people from signing up or buying, how to fix it, and what a better version could look like.</p>
           <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
           <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
-          <div class="also"><label class="btn" for="file">Upload a screenshot</label><button id="vidBtn2">Upload a video</button><button id="recBtn2">Record yourself</button><button id="demoBtn2">Try an example</button></div>
-          <p class="fine">You can also drop a picture or video here, or paste a screenshot. Videos can be up to 3 minutes long. They stay on your device unless you use Fix it with AI. The same goes for what you record here.</p>
+          <div class="also"><label class="btn" for="file">Upload a screenshot</label><button id="vidBtn2">Upload a video</button><button id="recBtn2">Record yourself</button></div>
+          <p class="eg">No page yet? <button type="button" id="demoBtn2">Try an example</button></p>
+          <p class="fine">You can also drop or paste a picture here. Videos can be 3 minutes long. What you add stays on your device unless you use Fix it with AI.</p>
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
@@ -520,7 +540,6 @@
   </section>
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
-    <div class="textsize" role="group" aria-label="Panel text size">Text size <button id="aSmaller" title="Smaller text" aria-label="Smaller text">A−</button><span id="aSize">100%</span><button id="aBigger" title="Bigger text" aria-label="Bigger text">A+</button></div>
     <div id="scrollPanel" hidden>
       <h3>Scroll reach</h3>
       <p class="hint">Everyone sees the first screen, and fewer people get each screen further down. Darker parts of the page are seen by fewer visitors.</p>
@@ -580,8 +599,8 @@
     <div id="savedList"></div>
     </details>
 
-    <details class="sec" data-sec="about"><summary><span>About the model</span></summary>
-    <p class="hint">Glance predicts attention from what the eye is drawn to before reading: color and brightness contrast against surroundings at several scales, size, saturation, and a top-left / center bias. It is a fast heuristic, not eye tracking, and it runs locally in your browser. Your images and videos stay on your device unless you use Fix it with AI.</p>
+    <details class="sec" data-sec="about"><summary><span>How Glance works</span></summary>
+    <p class="hint">Glance predicts what the eye is drawn to before reading: things that are big, colorful, different from what's around them, or near the top left and center. It's a quick estimate, not eye tracking, and it runs in your browser. Your images and videos stay on your device unless you use Fix it with AI.</p>
     </details>
     <p class="hint legal"><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a> · <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></p>
     <div id="vidSide">
@@ -589,6 +608,7 @@
       <div class="seg goalseg" role="group" aria-label="What should people do after watching?"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div>
       <div id="vidRight" class="vids"></div>
     </div>
+    <div class="textsize" role="group" aria-label="Panel text size">Text size <button id="aSmaller" title="Smaller text" aria-label="Smaller text">A−</button><span id="aSize">100%</span><button id="aBigger" title="Bigger text" aria-label="Bigger text">A+</button></div>
   </aside>
 </main>
 <div id="flash"></div>
@@ -603,36 +623,36 @@
 </dialog>
 <dialog id="proDlg" aria-labelledby="proTitle">
   <h2 id="proTitle">Glance Pro</h2>
+  <p id="proMsg" role="status"></p>
   <div id="proBuy">
-    <div><b>$5, one time.</b> No subscription. Everything that's free now stays free.</div>
-    <ul>
-      <li><b>Fix it with AI</b>: new words for your headline, button and text, with the design fixes made for you on a copy of your page</li>
-      <li><b>Fix it with AI for videos</b>: opening words, captions and an end screen with a button, put into a new copy of your video</li>
-      <li><b>Compare with a competitor</b>: both pages scored side by side, and what they do better</li>
-      <li><b>Check many pages</b>: up to 12 at once, sorted by what to fix first</li>
-      <li><b>Test button colors</b>: see which color gets your button noticed most</li>
-      <li><b>Social pictures</b>: your page as 6 pictures sized for Instagram, YouTube, Pinterest and link previews</li>
-      <li><b>Ready-made blocks</b>: add a review, price box, sign-up form and more to your page</li>
-      <li><b>My brand</b>: your logo and colors in your edits, improved pages and reports</li>
-      <li><b>Layout map</b>: see where your header, title, button and picture should go</li>
-      <li><b>PDF report</b> with your name on it, ready to send to a client</li>
-      <li><b>All views</b>: your design, heatmap, gaze path and more in one picture</li>
-    </ul>
+    <p class="price"><b>$5</b> one time. No subscription. Everything that's free now stays free.</p>
     <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
     <p class="hint legal" style="margin:8px 0 0">By buying, you agree to the <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a>. See also the <a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
-    <form id="proForm">
-      <label class="field">Already bought it? Paste the license key from your receipt
+    <details class="havekey"><summary>Already bought it?</summary><form id="proForm">
+      <label class="field">Paste the license key from your receipt
         <input id="proKey" autocomplete="off" spellcheck="false" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"></label>
-      <div class="row"><button type="button" data-close>Close</button><button class="primary" id="proGo">Activate</button></div>
-    </form>
+      <div class="row"><button class="primary" id="proGo">Activate</button></div>
+    </form></details>
+    <ul class="perks">
+      <li><b>Fix it with AI</b><span>New words for your headline, button and text, in a finished copy of your page</span></li>
+      <li><b>Fix videos with AI</b><span>Opening words, captions and an end screen with a button</span></li>
+      <li><b>Compare with a competitor</b><span>Both pages scored, and what they do better</span></li>
+      <li><b>Check many pages</b><span>Up to 12 at once, sorted by what to fix first</span></li>
+      <li><b>Test button colors</b><span>See which color gets noticed most</span></li>
+      <li><b>Social pictures</b><span>6 pictures for Instagram, YouTube, Pinterest and link previews</span></li>
+      <li><b>Ready-made blocks</b><span>Add a review, price box, sign-up form and more</span></li>
+      <li><b>My brand</b><span>Your logo and colors in edits, improved pages and reports</span></li>
+      <li><b>Layout map</b><span>Where your header, title, button and picture should go</span></li>
+      <li><b>PDF report</b><span>With your name on it, ready for a client</span></li>
+      <li><b>All views</b><span>Your design, heatmap, gaze path and more in one picture</span></li>
+    </ul>
   </div>
   <div id="proOn">
     <p>Pro is on in this browser. Thank you! To use it on another device, paste the same license key there.</p>
-    <p id="tourOffer"><b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.</p>
+    <p id="tourOffer"><b>New here?</b> Take a tour of how everything works, including your Pro features.</p>
     <button type="button" class="primary" id="tourBtn" style="width:100%">Show me how it works</button>
     <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" data-close>Not now</button></div>
   </div>
-  <p id="proMsg" role="status"></p>
 </dialog>
 <dialog id="findDlg" aria-label="Find a tool">
   <input id="findIn" type="text" placeholder="Find a tool: heatmap, crop, contrast" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="findOut" aria-label="Find a tool">
@@ -1083,7 +1103,7 @@ function adviceFor(i) {
   const med = k => { const v = stats.map(s => s[k]).sort((a, b) => a - b); return v[Math.floor(v.length / 2)]; };
   const why = [];
   if (e.area > med('area') * 1.5) why.push('one of the largest elements');
-  if (e.chroma > med('chroma') * 1.3 && e.chroma > 20) why.push('more colorful than its neighbours');
+  if (e.chroma > med('chroma') * 1.3 && e.chroma > 20) why.push("more colorful than what's around it");
   if (e.contrast > med('contrast') * 1.2) why.push('high-contrast');
   if (e.cy < 0.35) why.push('near the top');
   return { cls: '', title: `${nm(els[i])} is your #${i + 1} but reads #${p + 1}`,
@@ -1809,11 +1829,12 @@ function badge(c, x, y, text, color, dpr) {
   const r = 11 * dpr; c.font = `700 ${12 * dpr}px system-ui, sans-serif`;
   const tw = Math.max(r * 2, c.measureText(text).width + 12 * dpr);
   c.fillStyle = color; c.beginPath(); c.roundRect(x, y, tw, r * 2, r); c.fill();
-  c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + r + 0.5 * dpr);
+  c.fillStyle = color === '#4f8cff' || color === '#ff8a3d' || color === '#ff5d6c' ? '#171717' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, x + tw / 2, y + r + 0.5 * dpr); // dark on the light colors, or the numbers are too faint
   return tw;
 }
 function drawOverlay(c, L, opts = {}) {
-  const { dpr } = L, A = state.analysis;
+  const { dpr } = L, A = state.analysis, scan = curV()?.scan;
+  const tags = scan ? scan.lines.map(t => ({ x: L.x + t.x0 / scan.w * L.w, y: L.y + t.y0 / scan.h * L.h, w: (t.x1 - t.x0) / scan.w * L.w, h: (t.y1 - t.y0) / scan.h * L.h })) : []; // text, then the tags already drawn
   state.els.forEach((el, i) => {
     const x = L.x + el.x * L.w, y = L.y + el.y * L.h, w = el.w * L.w, h = el.h * L.h;
     let color = '#4f8cff';
@@ -1828,15 +1849,17 @@ function drawOverlay(c, L, opts = {}) {
         c.lineWidth = 2 * dpr; c.strokeStyle = color; c.strokeRect(hx - hs / 2, hy - hs / 2, hs, hs);
       }
     }
-    const by = h < 34 * dpr ? Math.max(L.y, y - 26 * dpr) : y + 4 * dpr;
-    const bw = badge(c, x + 4 * dpr, by, String(i + 1), '#4f8cff', dpr);
-    if (A) badge(c, x + 8 * dpr + bw, by, String(A.perceived[i] + 1), '#ff8a3d', dpr);
-    c.font = `600 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top';
-    const label = el.label || 'Untitled';
-    const ly = y + h + 4 * dpr + 18 * dpr > L.y + L.h ? y - 20 * dpr : y + h + 4 * dpr;
-    const lw = c.measureText(label).width + 10 * dpr;
-    c.fillStyle = 'rgba(15,17,21,0.85)'; c.fillRect(x, ly, lw, 17 * dpr);
-    c.fillStyle = '#fff'; c.fillText(label, x + 5 * dpr, ly + 2.5 * dpr);
+    // one tag outside the box, on the side where it covers the least text. Small screens only get the numbers
+    const label = L.w < 560 * dpr ? '' : el.label || 'Untitled', nums = A ? [String(i + 1), String(A.perceived[i] + 1)] : [String(i + 1)], th = 24 * dpr;
+    c.font = `600 ${12 * dpr}px system-ui, sans-serif`;
+    const tw = (label ? c.measureText(label).width + 12 * dpr : 0) + (nums.length * 24 + 2) * dpr, tx = Math.max(L.x, Math.min(x - dpr, L.x + L.w - tw));
+    const hits = q => tags.filter(t => tx < t.x + t.w && tx + tw > t.x && q < t.y + t.h && q + th > t.y).length;
+    const ty = [y - th - 3 * dpr, y + h + 3 * dpr, y + 3 * dpr].filter((q, k) => k === 2 || (q >= L.y && q + th <= L.y + L.h)).map((q, k) => [hits(q), k, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2];
+    tags.push({ x: tx, y: ty, w: tw, h: th });
+    c.fillStyle = 'rgba(23,23,23,0.9)'; c.beginPath(); c.roundRect(tx, ty, tw, th, 12 * dpr); c.fill();
+    nums.forEach((t, k) => badge(c, tx + (1 + k * 24) * dpr, ty + dpr, t, k ? '#ff8a3d' : '#4f8cff', dpr));
+    c.font = `600 ${12 * dpr}px system-ui, sans-serif`; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff'; if (label) c.fillText(label, tx + (nums.length * 24 + 5) * dpr, ty + th / 2 + 0.5 * dpr);
   });
   if (state.fold && !opts.export) {
     const y = L.y + state.fold * L.h;
@@ -1995,7 +2018,7 @@ function fixBar(v) {
   const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Demo: original', link = !isDemo && linkOf.get(v.img), next = link ? 'check the link again' : 'add a new screenshot';
   return `<div class="fixbar"><b>${k} of ${n} fixed</b><div class="meter" aria-hidden="true"><i style="width:${k / n * 100}%"></i></div>
     <p class="hint">${k === n ? `All ticked off. ${next[0].toUpperCase() + next.slice(1)} to see your new score.` : k ? `Your score updates when you ${next}.` : `Tick each problem as you fix it on your page, then ${next} to see your new score.`}</p>
-    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed version of the demo</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
+    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed example</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
 }
 function showRecheck() { state.rechecked = false; openSecOf($('#why')); const c = $('.recheck') || $('#why'); c.scrollIntoView({ block: 'center' }); }
 $('#why').addEventListener('change', e => {
@@ -2004,15 +2027,15 @@ $('#why').addEventListener('change', e => {
   state.dirty = true; render(); renderWhy(); secSummaries(); save();
   document.querySelector(`[data-tick="${id}"]`)?.focus({ preventScroll: true });
 });
-$('#why').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('label.btn')) { e.preventDefault(); e.target.click(); } });
 $('#recheckFile').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; loadFile(f, true); });
 
 const grade = n => n >= 80 ? ['var(--good)', 'Looks ready. Only small things left.'] : n >= 55 ? ['var(--warn)', 'A few things are getting in the way.'] : ['var(--bad)', 'Several things are likely stopping people.'];
 const swapHtml = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
+const PRO_TAG = '<span class="lock" role="img" aria-label="locked, needs Pro"></span>';
 function renderWhy() {
   const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why');
   document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
-  $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
+  $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').classList.toggle('quiet', !state.picking && !!W?.box); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
   $('#unpickBtn').hidden = !v || !v.pick || !!W?.notPage;
   $('#shareBtn').disabled = !canShare();
   if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
@@ -2026,19 +2049,18 @@ function renderWhy() {
     return;
   }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v);
-  box.innerHTML = `<div class="score"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Before → improved' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
+  box.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
     ${b ? '' : recheckCard(v)}
     ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
-    ${b && b.ai ? aiCard(b) : `<button class="gold" id="aiFix" style="width:100%;margin:${b || !n ? '10px' : '0'} 0 10px">Fix it with AI<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>`}
-    ${b ? '' : `<button class="gold" id="whyRival" style="width:100%">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>`}
-    ${b ? '' : '<button id="whyShare" style="width:100%;margin-top:10px">Share my score</button>'}
+    ${b ? (b.ai ? aiCard(b) : `<button class="gold" id="aiFix" style="width:100%;margin:10px 0">Fix it with AI${PRO_TAG}</button>`) : ''}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
-    ${b ? '' : fixBar(v)}
     ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
       <label class="tick"><input type="checkbox" data-tick="${o.id}" ${done ? 'checked' : ''} aria-label="Fixed: ${esc(o.title)}">Fixed</label></div>
       ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}`}</div>`; }).join('')}
+    ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
+    ${b ? '' : `<h4>Next steps</h4><div class="next"><button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button><button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
 }
 $('#why').addEventListener('click', e => {
@@ -2099,7 +2121,7 @@ function drawPins(c, L, pin) {
   // numbers last; step sideways when two problems sit on the same spot
   const { dpr } = L, used = [];
   for (const [x0, y0, t, col] of pin) {
-    let x = Math.max(L.x, x0 - 11 * dpr); const y = Math.max(L.y, y0 - 15 * dpr);
+    let x = Math.max(L.x, x0 - 20 * dpr); const y = Math.max(L.y, y0 - 15 * dpr);
     while (used.some(u => Math.abs(u[0] - x) < 23 * dpr && Math.abs(u[1] - y) < 20 * dpr)) x += 24 * dpr;
     used.push([x, y]); badge(c, x, y, t, col, dpr);
   }
@@ -2435,6 +2457,7 @@ $('#helpBtn').addEventListener('click', () => showHelp(true));
 $('#helpClose').addEventListener('click', () => showHelp(false));
 help.addEventListener('click', e => { if (e.target === help) showHelp(false); });
 document.addEventListener('keydown', ev => {
+  if (ev.key === 'Escape' && document.querySelector('.mlist.open')) { closeMenus(); return; }
   if (videoOn() && ev.key !== '?' && help.style.display !== 'flex') return; // the design behind the video stays as it is
   if (state.edit && help.style.display !== 'flex' && editKey(ev)) { ev.preventDefault(); return; }
   if (ev.key === 'Escape') { if (help.style.display === 'flex') showHelp(false); else if (state.view === 'better') setView('why'); else if (state.sel >= 0) { state.sel = -1; render(); renderList(); } return; }
@@ -2494,7 +2517,7 @@ function renderVersions() {
       <div><div style="margin-bottom:2px">${esc(v.name)}${now !== null ? ` · <b>${now}</b>` : ''}${v.score !== null ? ` <span class="muted">· order ${v.score}</span>` : ''}</div><div class="bar"><i style="width:${now ?? 0}%;background:${color(now)}"></i></div></div>
       <span class="d" style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d === null ? '' : (d > 0 ? '+' : '') + d}</span>
     </div>`;
-  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Demo: original' ? '<button class="primary" id="fixDemo" style="width:100%;margin-top:6px">Load the fixed version of the demo</button>' : '');
+  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Demo: original' ? '<button id="fixDemo" style="width:100%;margin-top:6px">Load the fixed example</button>' : '');
   const fb = $('#fixDemo'); if (fb) fb.onclick = () => demo(true);
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
@@ -2591,13 +2614,12 @@ function setView(v) {
   state.view = v;
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
-  const sel = $('#cvd'), cvd = ['protan', 'deutan', 'tritan'].includes(v);
-  sel.value = cvd ? v : ''; sel.classList.toggle('on', cvd);
+  const more = $(`#moreViews [data-view=${v}]:not(.phoneonly)`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
+  mb.textContent = more ? more.textContent : 'More'; mb.classList.toggle('on', !!more);
   render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll();
   renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
-$('#cvd').addEventListener('change', e => setView(e.target.value || 'why'));
 window.addEventListener('resize', render);
 
 /* ---------- demo design ---------- */
@@ -2609,7 +2631,7 @@ function demoPage(fixed) {
   g.fillStyle = '#e6e2da'; g.fillRect(0, 72, W, 1);
   g.fillStyle = '#222'; g.font = '700 26px system-ui, sans-serif'; g.fillText('wayfare', 48, 46);
   g.fillStyle = '#777'; g.font = '16px system-ui, sans-serif';
-  ['Destinations', 'Pricing', 'Stories', 'Log in'].forEach((t, i) => g.fillText(t, 760 + i * 120, 44));
+  ['Log in', 'Stories', 'Pricing', 'Destinations'].reduce((x, t) => { x -= g.measureText(t).width; g.fillText(t, x, 44); return x - 40; }, 1220);
   // headline
   g.fillStyle = fixed ? '#111' : '#2b2b2b'; g.font = '700 52px system-ui, sans-serif';
   g.fillText('Plan trips together,', 64, 220); g.fillText('without the group chat.', 64, 282);
@@ -3706,6 +3728,11 @@ function openShared() {
 $('#sharedDlg').addEventListener('close', () => { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* some viewers block this */ } });
 addEventListener('hashchange', openShared);
 
+/* ---------- upload buttons are labels, so make them work from the keyboard too ---------- */
+document.querySelectorAll('label.btn[for]').forEach(l => { l.tabIndex = 0; if (!l.hasAttribute('role')) l.setAttribute('role', 'button'); });
+function fileKey(e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches?.('label.btn')) { e.preventDefault(); e.target.click(); } }
+document.addEventListener('keydown', fileKey);
+
 /* ---------- Glance Pro ---------- */
 const PRO_KEY = 'glance:pro', DAY = 864e5;
 const LICENSE_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/license';
@@ -3732,14 +3759,14 @@ async function checkKey(key) {
     return data && typeof data.ok === 'boolean' ? data : null;
   } catch (e) { return null; }
 }
-function proMsg(text, color = 'var(--muted)') { const m = $('#proMsg'); m.textContent = text; m.style.color = color; }
+function proMsg(text, color = 'var(--text)') { const m = $('#proMsg'); m.textContent = text; m.style.color = color; if (text && $('#proDlg').open) m.scrollIntoView({ block: 'nearest' }); }
 function offerTour() {
   // offer the tour once per browser; after that it's only a quiet replay button
   if (!pro) return;
   const seen = !!store.get('glance:toured'); store.set('glance:toured', true);
   const done = !!store.get('glance:tutorialDone');
   $('#tourOffer').hidden = seen; $('#tourBtn').classList.toggle('primary', !seen);
-  $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your Pro features are.' : '<b>New here?</b> Take a 1-minute tour of how everything works, including your Pro features.';
+  $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your Pro features are.' : '<b>New here?</b> Take a tour of how everything works, including your Pro features.';
   $('#tourBtn').textContent = done ? 'Show me the Pro features' : seen ? 'Replay the tour' : 'Show me how it works';
 }
 function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
@@ -3758,7 +3785,15 @@ $('#proForm').addEventListener('submit', async e => {
   else proMsg(r.reason === 'refunded' ? 'This purchase was refunded, so its key no longer works.' : "That key didn't work. Copy the whole key from your Gumroad receipt.", 'var(--bad)');
 });
 for (const d of document.querySelectorAll('dialog')) {
-  d.addEventListener('keydown', e => e.stopPropagation()); // keep view shortcuts and Delete away from the design behind it
+  // windows that only had "Close" at the bottom get it in the corner, where it stays in reach while the window scrolls
+  const old = [...d.querySelectorAll('[data-close]')].find(b => b.textContent === 'Close'), h = d.querySelector('h2');
+  if (d.id === 'blankDlg') { h.tabIndex = -1; h.autofocus = true; }
+  if (old || d.id === 'proDlg') {
+    const row = old?.parentElement, x = document.createElement('button'); old?.remove(); if (row && !row.children.length) row.remove();
+    x.type = 'button'; x.className = 'x'; x.dataset.close = ''; x.title = 'Close (Esc)'; x.setAttribute('aria-label', 'Close'); x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>';
+    d.prepend(x); h.tabIndex = -1; h.autofocus = true; // start at the title, so no button looks picked
+  }
+  d.addEventListener('keydown', e => { fileKey(e); e.stopPropagation(); }); // keep view shortcuts and Delete away from the design behind it
   d.addEventListener('click', e => { if ((e.target === d && d.id !== 'tourDlg') || e.target.closest('[data-close]')) d.close(); });
 }
 
@@ -3768,7 +3803,7 @@ const FREE_TOUR = [
   ['label.btn[for=file]', 'Upload your design', 'Add a screenshot of your design here. You can also drag it onto the page or paste it with Ctrl+V (⌘+V on Mac).'],
   ['#vidBtn', 'Upload a video', 'Add an ad, a promo or a screen recording. Glance scores it, shows what may make people scroll on, and makes a better copy. You can also edit it frame by frame, like a picture.'],
   ['#recBtn', 'Record yourself', 'Record with your camera, or only your voice, for up to 3 minutes. Recordings and your edits are kept on this device, so you can come back to them later.'],
-  ['#demoBtn', 'Load demo', 'Loads a sample web page so you can try everything without your own design.'],
+  ['#demoBtn', 'Try an example', 'Loads a sample web page so you can try everything without your own design.'],
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
@@ -3778,7 +3813,7 @@ const FREE_TOUR = [
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
-  ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. Squint, Grayscale and Color blindness test your design in other ways.'],
+  ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. More has the rest, like Squint, Grayscale and color blindness.'],
   ['[data-view=scroll]', 'Scroll reach', 'For long pages: shows how many visitors are likely to scroll far enough to see each part, including your main button.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
   ['[data-view=real]', 'Real life', 'Shows your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can’t read there and tells you what to change.'],
@@ -3809,6 +3844,12 @@ const PRO_TOUR = [
   ['#reportBtn', 'Pro: PDF report', 'Makes a clean report with your name on it, ready to send to a client. Choose “Save as PDF” in the print window.'],
   ['#sheetBtn', 'Pro: all views', 'Downloads one picture with your design, heatmap, gaze path and every other view side by side.'],
 ];
+// the tour on the first screen: only what's needed to get a first result
+const QUICK_TOUR = [['#why .score', 'Your score', 'This is an example page. The score says how well it gets people to act, out of 100.'],
+  ['#why .fix.why', 'What to fix', 'The likely problems, worst first, each with a fix. Tap one to see where it is on the page.'],
+  ['[data-view=better]', 'See it fixed', 'Shows the page next to a copy with the fixes drawn in, and scores both.'],
+  ['[data-view=heat]', 'What pulls the eye', 'The warmer the color, the more likely people look there first.'],
+  ['#linkBtn', 'Now your page', 'Paste a link or upload a screenshot to check your own. The full tutorial is in the Help menu.']];
 let TOUR = FREE_TOUR;
 let tourAt = 0;
 function openSecOf(el) { const d = el && el.closest('details.sec'); if (d && !d.open) d.open = true; }
@@ -3842,7 +3883,7 @@ $('#tourNext').addEventListener('click', () => { if (tourAt === TOUR.length - 1)
 $('#tourBack').addEventListener('click', () => showTour(tourAt - 1));
 $('#tourDlg').addEventListener('close', () => { $('#tourRing').style.display = 'none'; closeMenus(); if (TOUR.includes(FREE_TOUR[0])) store.set('glance:tutorialDone', true); });
 $('#tutBtn').addEventListener('click', () => startTour(pro ? FREE_TOUR.slice(0, -1).concat(PRO_TOUR) : FREE_TOUR));
-$('#tutYes').addEventListener('click', () => startTour(FREE_TOUR));
+$('#tutYes').addEventListener('click', () => startTour(QUICK_TOUR));
 addEventListener('resize', placeTour); addEventListener('scroll', placeTour, true);
 
 /* ---------- fix it with AI: an AI on the website's server writes new words, and they are drawn into the improved page ---------- */
@@ -5538,7 +5579,8 @@ for (const id of ['#firstBtn', '#firstBtn2']) $(id).addEventListener('click', op
 /* ---------- light or dark ---------- */
 {
   const root = document.documentElement, light = matchMedia('(prefers-color-scheme: light)');
-  const look = () => { root.dataset.look = root.dataset.theme || (light.matches ? 'light' : 'dark'); render(); };
+  const bar = () => { document.querySelector('meta[name=theme-color]').content = getComputedStyle(root).getPropertyValue('--panel').trim(); }; bar(); // the phone's address bar matches the header
+  const look = () => { root.dataset.look = root.dataset.theme || (light.matches ? 'light' : 'dark'); bar(); render(); };
   light.addEventListener('change', look);
   $('#lookBtn').addEventListener('click', () => { root.dataset.theme = root.dataset.look === 'light' ? 'dark' : 'light'; try { localStorage.setItem('glance:theme', root.dataset.theme); } catch (e) { /* storage off */ } look(); });
 }
@@ -5558,7 +5600,7 @@ function startPeek() {
   };
   const li = order.map((b, i) => { const n = document.createElement('li'), k = document.createElement('b'); k.textContent = i + 1; n.append(k, b.label); return n; });
   $('#peekList').replaceChildren(...li);
-  if (order[order.length - 1] === boxes[0]) $('#peekSay').textContent = 'On this page, the button gets noticed last'; // only when the model says so
+  if (order[order.length - 1] === boxes[0]) $('#peekSay').textContent = 'Here, the button gets noticed last'; // only when the model says so
   const place = () => { view.style.setProperty('--x', at[0] * 100 + '%'); view.style.setProperty('--y', at[1] * 100 + '%'); };
   const mark = i => li.forEach((n, k) => n.classList.toggle('on', k === i));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -5582,8 +5624,7 @@ setTimeout(startPeek, 120); // a design from last time loads first, and then thi
 const findList = () => {
   const out = [], add = (name, where, run, more = '') => out.push({ name, where, run, find: `${name} ${where} ${more}`.toLowerCase() });
   if (state.img && !videoOn()) {
-    document.querySelectorAll('.viewbar [data-view]').forEach(b => add(b.textContent, 'View', () => setView(b.dataset.view), b.title));
-    for (const o of $('#cvd').options) if (o.value) add(o.textContent, 'View', () => setView(o.value), 'color blindness');
+    document.querySelectorAll('.viewbar [data-view]:not(.phoneonly)').forEach(b => add(b.textContent, 'View', () => setView(b.dataset.view), b.title));
   }
   document.querySelectorAll('#toolbar .menu').forEach(m => {
     if (m.offsetParent) m.querySelectorAll('.mlist > button, .mlist > label').forEach(b => { if (b.disabled || getComputedStyle(b).display === 'none' || (!state.img && b.id !== 'demoBtn' && b.closest('.picmenu'))) return; add(b.firstChild.textContent.trim(), m.querySelector('.mbtn').textContent, () => b.click(), b.title); });
