@@ -123,6 +123,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 ### Ways to look at your design
 - **Attention heatmap**: red and yellow show where eyes go first, blue shows where they don't
 - **Ad match**: **Check → Ad match** compares your page with the ad, post or email that sends people to it. You get a match score, both color bars side by side, the ad colors missing from your page, a warning when a dark ad leads to a light page (or the other way round), and whether your main button uses the ad's accent color
+- **Out in the world**: **Check → Out in the world** puts your ad or design on a city billboard, a bus stop, a phone feed, a magazine page and a train platform, by day or night. It estimates whether people notice it first, how much of the scene's attention it gets, and which words can be read from there. Tick **Lay it out again for this shape** to see it fitted to a poster. Save any scene as a picture. The scenes are drawn, and the numbers are estimates
 - **Scroll reach**: for long, full-page screenshots, darkens the page by how few visitors are likely to scroll that far, marks each screen with an estimate (like *Screen 3: about 53% get here*), and shows how many people will see your main button and each part you boxed. It warns when your most important parts are far down. The numbers are estimates from typical scrolling, not your own visitors
 - **Thumb reach**: for phone designs, colors the first screen by how easy it is to reach with one thumb (easy, a stretch, or hard to reach), for right, left or either hand. It tells you if your main button is in a hard spot, below the first screen, or too small to tap (under 44 points)
 - **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
@@ -133,6 +134,9 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
+
+### Every ad size
+**Edit → Every ad size** shows one design as a story, a portrait and a square post, a wide screen, and rectangle, billboard, leaderboard and skyscraper banners. On a plain background it moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole. It tells you when words get too small. Seeing them is free, and downloading them is part of Pro.
 
 ### Edit your page
 Open **Edit → Add to picture** to change your design right in Glance and watch the score update as you go. It's free.
@@ -158,10 +162,11 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
+- **Example ad**: **Try it with an example ad** on the first screen shows a made-up lamp ad out in the world
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture), **Check** (make it first, ad match, 1-second test, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
 - **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
@@ -183,6 +188,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 - **Compare with a competitor**: add a screenshot of their page and see both pages side by side with their scores, a check-by-check table, what they do better and how to catch up. Save it all as one picture, or get it in the PDF report
 - **Check many pages**: check up to 12 screenshots at once. The page that needs the most work comes first, and you see which problems show up on more than one page. Copy the list as text
 - **Test button colors**: Glance recolors the real button on your page in seven colors, plus your brand colors or any color you pick, and ranks them by how much of the attention the button gets. Tap one to use it as a new version
+- **Every ad size**: download your ad in 8 sizes, one at a time or all as a zip. Web banners are kept under 150 KB where possible, because most ad networks refuse bigger files
 - **Social pictures**: add a headline, a background and your logo, and get your page as six pictures sized for Instagram, stories, YouTube, Pinterest and link previews. Download one, or all of them as a zip
 - **Ready-made blocks**: in **Add to picture**, drop in an announcement bar, a headline with a button, a review, a price box, a sign-up form, a sale badge, reasons to trust you or a question and answer. Tap the words to change them
 - **My brand**: save your name, logo and up to 6 colors in your browser. Your colors show up first in **Add to picture**, **+ Logo** puts your logo on the design, the improved page uses your brand color when the button needs a new one and it stands out enough, and your logo goes on the PDF report
@@ -217,6 +223,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 - **Gaze path**: starts at the strongest spot, then repeatedly jumps to the next strongest spot it hasn't visited. Short hops are slightly preferred, like real eye movements
 - **Ranking elements**: each box gets a "visual weight" from how strongly it stands out and how big it is, and the boxes are sorted by weight
 - **Match score**: compares your order with the predicted order. 100 means identical, 0 means completely reversed
+- **Out in the world**: runs the same attention model on the whole scene. Words count as readable when their capital letters are about 1/360 of the viewing distance tall (1 inch at 30 feet, a common sign-making limit) and stand out from their background
 - **Contrast**: measured with the same formula as the WCAG accessibility guidelines, from the darkest and lightest parts of each element
 - **Finding elements**: Glance traces edges, joins letters into words and lines, and keeps the blocks that stand out most. Only one item from a row of look-alikes (like nav links) is kept
 - **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save and the recordings you make are kept there too (IndexedDB). They aren't sent anywhere
