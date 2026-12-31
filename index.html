@@ -126,6 +126,8 @@
   #stage { flex: 1; position: relative; min-height: 0; }
   #canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
   #stage.has-img #canvas { touch-action: none; }
+  #seeTip { position: absolute; left: 0; top: 0; z-index: 3; width: max-content; max-width: min(250px, calc(100% - 16px)); padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); box-shadow: var(--shadow); font-size: 14px; line-height: 1.35; pointer-events: none; } #seeTip[hidden] { display: none; }
+  #seeTip b, #seeTip span, #seeTip small { display: block; } #seeTip b { font-size: 24px; line-height: 1.15; } #seeTip small { margin-top: 5px; color: var(--muted); font-size: 12px; }
   #closeBetter { position: absolute; top: 6px; right: 8px; z-index: 2; min-height: 40px; padding: 4px 12px; font-size: 15px; font-weight: 600; }
   /* first screen: what to do on the left, a live example on the right */
   #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 40px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
@@ -137,6 +139,9 @@
   #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 13px; color: var(--muted); }
   #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 13px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
   #peek { margin: 0; min-width: 0; }
+  #outBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 56px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
+  #outBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #outBand p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; }
+  .outs { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px; aspect-ratio: 2.4; } .outs canvas { width: 100%; height: 100%; min-height: 0; object-fit: cover; border-radius: 10px; } .outs canvas:first-child { grid-row: 1 / 3; } .outs canvas:nth-child(2) { object-position: 70% 50%; } .outs canvas:nth-child(3) { object-position: 60% 50%; }
   #peekView { position: relative; overflow: hidden; border-radius: 10px; background: var(--panel2); aspect-ratio: 1280 / 820; cursor: none; touch-action: pan-y; box-shadow: 0 0 0 1px var(--line); --x: 50%; --y: 40%; --r: 90px; }
   #peekView canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #peekLens { -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); }
@@ -342,6 +347,10 @@
   .lost { padding: 10px 0; border-top: 1px solid var(--line); } .lost canvas { display: block; max-width: 100%; border-radius: 6px; margin-bottom: 6px; } .lost p { margin: 0; }
   #firstPick { display: flex; flex-wrap: wrap; margin: 12px 0; } #firstMsg { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0; min-height: 1.5em; } #firstOut { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
   #firstOut .card { background: none; border: none; padding: 0; } #firstOut canvas { height: auto; box-shadow: 0 0 0 1px var(--line); } #firstOut ul { margin: 0; padding-left: 18px; } #firstOut li { margin: 2px 0; } #firstOut .big { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; } #firstOut .big small { font-size: 14px; font-weight: 400; color: var(--muted); }
+  #worldDlg { width: min(1120px, calc(100vw - 24px), max(560px, 84vh)); } #worldPic { display: block; width: 100%; height: auto; object-fit: contain; border-radius: 10px; background: var(--panel2); margin: 10px 0; }
+  .wbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; } .wbar .hint { display: flex; align-items: center; gap: 8px; margin: 0; } .wbar input { display: inline-block; width: auto; margin: 0; } #worldDlg [hidden] { display: none; }
+  #worldSay { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 28px; margin: 18px 0 12px; } #worldSay b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; font-variant-numeric: tabular-nums; } #worldSay span { color: var(--muted); text-wrap: pretty; }
+  #sizesMsg { font-size: 16px; font-weight: 600; margin: 10px 0; } #sizesOut { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } #sizesOut canvas { height: 180px; } #sizesOut .card button.gold { background: var(--gold); } #sizesOut .no { font-weight: 600; }
   .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
   .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; min-width: 0; }
   .card.best { border: 2px solid var(--good); }
@@ -384,6 +393,7 @@
     #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 40px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
+    #outBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #outBand button { width: 100%; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
     #drop .also { display: grid; grid-template-columns: 1fr 1fr; } #drop .also > * { padding-inline: 8px; text-align: center; } #drop .also > :first-child { grid-column: 1 / -1; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -438,12 +448,14 @@
       <div class="mlist" role="menu" aria-label="Edit">
         <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
         <button id="editBtn" role="menuitem" title="Edit your design: text, shapes, icons, pictures, paint, and moving parts of the page">Add to picture</button>
+        <button id="sizesBtn" role="menuitem" title="One ad laid out as a story, posts, banners, a leaderboard and a skyscraper">Every ad size</button>
       </div>
     </div>
     <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check</button>
       <div class="mlist" role="menu" aria-label="Check">
         <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
         <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
+        <button id="worldBtn" role="menuitem" title="Your ad or design on a billboard, a bus stop, a phone, a magazine page and a train platform: does it stand out, and can people read it?">Out in the world</button>
         <button id="glanceBtn" role="menuitem">1-second test</button>
         <button id="peopleBtn" role="menuitem" title="Send a link. People look at your design for 5 seconds, then tap what they noticed first">Test with real people</button>
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
@@ -521,6 +533,7 @@
     </div>
     <div id="stage">
       <canvas id="canvas"></canvas>
+      <div id="seeTip" hidden></div>
       <div class="seg" id="zoomSeg" role="group" aria-label="Zoom">
         <button id="zoomOut" title="Zoom out" aria-label="Zoom out">−</button>
         <button id="zoomLbl" title="Fit to screen">100%</button>
@@ -542,6 +555,8 @@
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
           <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
+        <section id="outBand" aria-labelledby="outT"><div><h3 id="outT">Making an ad?<br>See it where people will.</h3><p>Put your design on a billboard, a bus stop, a phone, a magazine page or a train platform. Find out if it stands out there, and which words people can still read.</p><button type="button" id="worldTry">Try it with an example ad</button></div>
+          <div class="outs"><canvas data-at="street" role="img" aria-label="A yellow lamp ad on a city billboard at night"></canvas><canvas data-at="bus" role="img" aria-label="The same ad on a bus stop"></canvas><canvas data-at="mag" role="img" aria-label="The same ad on a magazine page"></canvas></div></section>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
       </div>
     </div>
@@ -646,6 +661,7 @@
       <li><b>Compare with a competitor</b><span>Both pages scored, and what they do better</span></li>
       <li><b>Check many pages</b><span>Up to 12 at once, sorted by what to fix first</span></li>
       <li><b>Test button colors</b><span>See which color gets noticed most</span></li>
+      <li><b>Every ad size</b><span>Download your ad as a story, posts and web banners, 8 sizes in all</span></li>
       <li><b>Social pictures</b><span>6 pictures for Instagram, YouTube, Pinterest and link previews</span></li>
       <li><b>Ready-made blocks</b><span>Add a review, price box, sign-up form and more</span></li>
       <li><b>My brand</b><span>Your logo and colors in edits, improved pages and reports</span></li>
@@ -733,6 +749,24 @@
   <div id="firstOut" class="cards"></div>
   <p class="hint" style="margin-top:12px">This is a prediction from one picture, using the same model as the heatmap. Your own picture isn't changed until you tap Use this.</p>
   <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="worldDlg" class="wide" aria-labelledby="worldTitle">
+  <h2 id="worldTitle">Out in the world</h2>
+  <div class="wbar"><div class="seg" role="group" aria-label="Place"><button type="button" data-place="street">Billboard</button><button type="button" data-place="bus">Bus stop</button><button type="button" data-place="feed">Phone feed</button><button type="button" data-place="mag">Magazine</button><button type="button" data-place="rail">Train platform</button></div>
+    <div class="seg" id="worldSky" role="group" aria-label="Time of day"><button type="button" data-sky="0">Day</button><button type="button" data-sky="1">Night</button></div></div>
+  <canvas id="worldPic" width="1600" height="1000" role="img"></canvas>
+  <div class="wbar"><div class="seg" role="group" aria-label="What to show"><button type="button" data-wview="see">What people see</button><button type="button" data-wview="heat">What they notice</button><button type="button" data-wview="read">What they can read</button></div>
+    <label class="hint" id="worldMoveRow"><input type="checkbox" id="worldMove"> Lay it out again for this shape</label></div>
+  <div id="worldSay" role="status"></div>
+  <p class="hint">Estimates from drawn scenes and typical distances, not a test with real people.</p>
+  <div class="row"><label class="btn" for="file" id="worldMine">Use my own ad</label><button type="button" id="worldSave" class="primary">Save this picture</button><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="sizesDlg" class="wide" aria-labelledby="sizesTitle">
+  <h2 id="sizesTitle">Every ad size</h2>
+  <p class="hint">Your design in the sizes ad networks and apps ask for. On a plain background, Glance moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole.</p>
+  <p id="sizesMsg" role="status"></p>
+  <div id="sizesOut" class="cards"></div>
+  <div class="row"><button type="button" id="sizesAll" class="gold"></button><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="testDlg" class="wide" aria-labelledby="testTitle">
   <h2 id="testTitle">Test button colors</h2>
@@ -1929,6 +1963,7 @@ function caption(text, x, w, dpr, color) {
   ctx.fillStyle = color; ctx.fillText(text, x + w / 2, 18 * dpr);
 }
 function render() {
+  hideSee(); // the boxes may have moved from under it
   if (state.img) { const o = state.views.original; document.documentElement.style.setProperty('--ar', (o.height / o.width).toFixed(3)); }
   $('#stage').classList.toggle('has-img', !!state.img); document.body.classList.toggle('home', !state.img); if (state.img) document.body.classList.remove('side');
   $('#closeBetter').hidden = state.view !== 'better' || !state.img;
@@ -2381,8 +2416,45 @@ function overUnpick(ev) {
   const q = canvas.getBoundingClientRect(), d = window.devicePixelRatio || 1, m = (ev.pointerType === 'touch' ? 12 : 3) * d, x = (ev.clientX - q.left) * d, y = (ev.clientY - q.top) * d;
   return x >= u.x - m && x <= u.x + u.w + m && y >= u.y - m && y <= u.y + u.h + m;
 }
+/* how many people may notice a box: a small popup when the mouse is over it, or after a tap */
+const GLANCES = 12, NEAR = 0.03; // about how many spots people look at in the first few seconds, and how close to a box (part of the page's width) still counts as seeing it
+function noticeOdds(b) {
+  // the box's share of all the attention on its screen, given a dozen looks, times how many people scroll that far
+  const { w, h, S } = state.sal, fold = state.fold, mid = b.y + b.h / 2;
+  const top = fold ? Math.max(0, Math.min(1 - fold, mid - fold / 2)) : 0, end = fold ? Math.min(1, top + fold) : 1;
+  const x0 = Math.floor((b.x - NEAR) * w), x1 = Math.ceil((b.x + b.w + NEAR) * w), y0 = Math.floor(b.y * h - NEAR * w), y1 = Math.ceil((b.y + b.h) * h + NEAR * w);
+  let mine = 0, all = 0; // the heatmap's numbers are sharpened to look clear; this undoes that, or faint parts would count for nothing
+  for (let y = Math.floor(top * h); y < Math.min(h, Math.ceil(end * h)); y++) for (let x = 0; x < w; x++) {
+    const v = Math.pow(S[y * w + x], 1 / 1.6); all += v; if (x >= x0 && x < x1 && y >= y0 && y < y1) mine += v;
+  }
+  return (1 - Math.pow(1 - mine / (all || 1), GLANCES)) * (fold ? scrReachAt((mid - fold * 0.85) / fold) : 1);
+}
+const oddsText = p => (p < 0.05 ? 'Under 5%' : p > 0.95 ? 'Over 95%' : `About ${Math.round(p * 20) * 5}%`); // in steps of 5, because it's an estimate
+function boxUnder(p) {
+  // the smallest box drawn under the pointer, with a name for it
+  const v = curV(), W = v && v.why, L = state.layout, mx = 4 * L.dpr / L.w, my = 4 * L.dpr / L.h, list = [];
+  if (state.view === 'why') {
+    if (!W || W.notPage) return null;
+    if (W.box) list.push({ b: W.box, name: v.pick ? 'Your button' : 'Main button' });
+    W.issues.forEach((o, i) => { if (v.issue < 0 || v.issue === i) for (const b of o.boxes) if (!W.box || !within(b, W.box) || !within(W.box, b)) list.push({ b, name: o.title }); });
+  } else if (['original', 'heat', 'gray', 'squint', ...Object.keys(CVD)].includes(state.view)) for (const e of state.els) list.push({ b: e, name: e.label || 'Untitled' });
+  return list.filter(({ b }) => p.x >= b.x - mx && p.x <= b.x + b.w + mx && p.y >= b.y - my && p.y <= b.y + b.h + my).sort((a, c) => a.b.w * a.b.h - c.b.w * c.b.h)[0] || null;
+}
+function hideSee() { $('#seeTip').hidden = true; }
+function showSee(ev) {
+  const tip = $('#seeTip'), o = state.img && state.sal && !state.drag && !state.edit && !state.picking && state.layout ? boxUnder(toNorm(ev)) : null;
+  if (!o) { hideSee(); return; }
+  const html = `<b>${oddsText(noticeOdds(o.b))}</b><span>of people may notice this</span><small>${esc(o.name)}</small><small>Glance's estimate, not real visitors</small>`;
+  if (tip.dataset.html !== html) { tip.innerHTML = html; tip.dataset.html = html; }
+  tip.hidden = false;
+  const r = $('#stage').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top, w = tip.offsetWidth, h = tip.offsetHeight, gap = 16;
+  const left = ev.pointerType === 'touch' ? x - w / 2 : x + gap + w > r.width - 8 ? x - gap - w : x + gap, up = y - gap - h;
+  tip.style.transform = `translate(${Math.round(Math.max(8, Math.min(r.width - w - 8, left)))}px, ${Math.round(up >= 8 ? up : Math.min(r.height - h - 8, y + gap + 8))}px)`;
+}
+canvas.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') showSee(ev); });
+canvas.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') hideSee(); });
 canvas.addEventListener('pointerdown', ev => {
-  if (!state.img) return;
+  hideSee(); if (!state.img) return;
   canvas.setPointerCapture(ev.pointerId);
   if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
   if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
@@ -2458,6 +2530,7 @@ canvas.addEventListener('pointerup', () => {
   }
   update();
 });
+canvas.addEventListener('pointerup', ev => { if (state.view !== 'why' || curV()?.issue >= 0 || ev.pointerType !== 'touch') showSee(ev); }); // a second tap on a problem closes it again
 canvas.addEventListener('pointercancel', () => { const d = state.drag; state.drag = null; if (d && d.mode[0] === 'l' && d.mode !== 'ltap') editUp(d); });
 const help = $('#help');
 function showHelp(on) { help.style.display = on ? 'flex' : 'none'; if (on) { $('#helpClose').focus({ preventScroll: true }); $('#help .card').scrollTop = 0; } }
@@ -2505,6 +2578,7 @@ function loadImage(img, preset, opts = {}) {
   state.cur = state.versions.length - 1; state.lids = []; state.lundo = []; state.lredo = []; state.picking = false;
   state.dirty = false; if (opts.edit) bringBack(opts.edit); else if (state.edit) startLayers();
   update(); queueWhy(); if (state.edit) { enterEdit(); }
+  if ($('#worldDlg').open) openWorld(); // their own ad, picked from that window
 }
 function switchVersion(k) {
   const v = state.versions[k]; if (!v || k === state.cur) return; stopType();
@@ -2536,7 +2610,7 @@ function loadFile(file, again, link) {
   const url = URL.createObjectURL(file), img = new Image();
   // their own page after the demo is a new design, not the demo's next version. The same goes for a link to a different page
   const last = state.img && linkOf.get(state.img);
-  if (/^(Demo: .*|Example|Example, fixed)$/.test(curV()?.name) || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
+  if (/^(Demo: .*|Example|Example, fixed|Example ad)$/.test(curV()?.name) || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
   const load = () => { if (link) linkOf.set(img, link); loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (link ? shortLink(link) : (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '')).slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
   img.onload = () => (again ? recheck(load) : load());
   img.src = url;
@@ -3828,6 +3902,8 @@ const FREE_TOUR = [
   ['#versions', 'Versions', 'Changed your design? Upload the new screenshot. You can see if the score went up, and your boxes stay.'],
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
   ['#adBtn', 'Ad match', 'Add the ad, post or email that sends people to your page. Glance checks if the page looks like it, so people know they are in the right place.'],
+  ['#worldBtn', 'Out in the world', 'Puts your ad or design on a billboard, a bus stop, a phone, a magazine page and a train platform. See if it stands out there and which words people can read.'],
+  ['#sizesBtn', 'Every ad size', 'Shows your design as a story, posts and web banners, and warns you when words get too small. Downloading them is part of Pro.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#peopleBtn', 'Test with real people', 'Makes a link to send to people. They look at your design for 5 seconds, then tap what they noticed first. You see all their answers next to Glance’s guess.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
@@ -3835,7 +3911,7 @@ const FREE_TOUR = [
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
-  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: fix your page or video with AI, compare with a competitor, check many pages, button color tests, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
+  ['#proBtn', 'Glance Pro', 'Optional $5 upgrade: fix your page or video with AI, compare with a competitor, check many pages, button color tests, ad sizes, social pictures, ready-made blocks, your brand, a layout map, a PDF report and an all-views picture. Everything you just saw stays free.'],
 ];
 const PRO_TOUR = [
   ['#aiBtn', 'Pro: fix it with AI', 'AI reads your page, writes a better headline, button and text, and makes the design fixes on a copy. Check the words, then use them on your real page.'],
@@ -3843,6 +3919,7 @@ const PRO_TOUR = [
   ['#rivalBtn', 'Pro: compare with a competitor', 'Add a screenshot of their page. You see both scores, and what each page does better.'],
   ['#manyBtn', 'Pro: check many pages', 'Add up to 12 screenshots at once. The page that needs the most work comes first.'],
   ['#testBtn', 'Pro: test button colors', 'Tries different colors on your button and ranks which one gets noticed most.'],
+  ['#sizesBtn', 'Pro: every ad size', 'Download your ad in 8 sizes: a story, posts and web banners. Get one, or all of them as a zip.'],
   ['#promoBtn', 'Pro: social pictures', 'Turns your page into 6 pictures, sized for Instagram, YouTube, Pinterest and link previews.'],
   ['#editBtn', 'Pro: ready-made blocks', 'Open Add to picture and tap Blocks to drop in a review, a price box, a sign-up form and more.'],
   ['#brandBtn', 'Pro: my brand', 'Save your logo and colors once. Then use them in Add to picture, the improved page and PDF reports.'],
@@ -5814,6 +5891,319 @@ function renderScroll() {
   else tips.push(['', 'Box the parts that matter', 'Draw boxes on the design, or use Edit, then Auto-find elements, to see how many visitors reach each one.']);
   box.innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${t}</b><div>${why}</div></div>`).join('') + '<p class="hint" style="margin-top:8px">These are estimates from typical scrolling, not your own visitors. Real numbers depend on your page and where people come from.</p>';
 }
+/* ---------- example ad: a made-up lamp, drawn here so nobody else's work is used ---------- */
+function lampAd() {
+  const W = 1600, H = 1000, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), F = 'system-ui, -apple-system, "Segoe UI", sans-serif'; g.fillStyle = '#ffc21a'; g.fillRect(0, 0, W, H);
+  // the glow fades to nothing before the edge of the lamp's own area
+  let r = g.createRadialGradient(1170, 400, 60, 1170, 400, 330); r.addColorStop(0, 'rgba(255,250,225,1)'); r.addColorStop(0.45, 'rgba(255,240,180,.75)'); r.addColorStop(1, 'rgba(255,194,26,0)');
+  g.fillStyle = r; g.fillRect(830, 60, 680, 680);
+  g.fillStyle = '#1b1712'; g.beginPath(); g.ellipse(1170, 868, 178, 24, 0, 0, 7); g.fill(); g.beginPath(); g.roundRect(1156, 520, 28, 340, 6); g.fill();
+  r = g.createLinearGradient(992, 0, 1348, 0); r.addColorStop(0, '#4a4036'); r.addColorStop(0.35, '#2a241d'); r.addColorStop(1, '#110e0a');
+  g.fillStyle = r; g.beginPath(); g.ellipse(1170, 856, 178, 22, 0, 0, 7); g.fill();
+  r = g.createRadialGradient(1120, 330, 20, 1170, 400, 200); r.addColorStop(0, '#fffef8'); r.addColorStop(0.6, '#fff3cf'); r.addColorStop(1, '#ffd977');
+  g.fillStyle = r; g.beginPath(); g.arc(1170, 400, 184, 0, 7); g.fill();
+  g.fillStyle = '#1b1712'; g.beginPath(); g.roundRect(1118, 566, 104, 40, 12); g.fill();
+  g.font = `800 172px ${F}`; g.letterSpacing = '-7px'; g.fillText('Stay', 110, 330); g.fillText('up late.', 110, 496); g.letterSpacing = '0px';
+  g.font = `500 44px ${F}`; g.fillText('The lamp that lasts all night.', 118, 606); g.font = `800 58px ${F}`; g.fillText('nook', 116, 872);
+  g.font = `500 28px ${F}`; g.fillText('40 hours on one charge', 118, 668);
+  return c;
+}
+const LAMP_BOXES = [['Headline', 100, 190, 690, 340], ['Lamp', 975, 205, 390, 690], ['Tagline', 108, 562, 650, 62], ['Logo', 106, 820, 150, 66]];
+function exampleAd(then) {
+  const img = new Image(); img.onload = () => { state.els = []; state.versions = []; state.cur = -1; loadImage(img, LAMP_BOXES.map(([label, x, y, w, h]) => ({ label, x: x / 1600, y: y / 1000, w: w / 1600, h: h / 1000 })), { name: 'Example ad' }); then(); }; img.src = lampAd().toDataURL();
+}
+
+/* ---------- one design in another shape ---------- */
+// A design on a plain background is taken apart and laid out again. Anything else is cropped where nothing important
+// is lost, or kept whole on a soft copy of itself. All three say where every part went, so words can be measured after.
+function adParts(src) {
+  // the separate things standing on a plain background, or null when the background isn't plain
+  const k = Math.min(1, 480 / Math.max(src.width, src.height)), w = Math.max(8, Math.round(src.width * k)), h = Math.max(8, Math.round(src.height * k)), t = document.createElement('canvas'); t.width = w; t.height = h;
+  const g = t.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h);
+  const d = g.getImageData(0, 0, w, h).data, rim = []; for (let x = 0; x < w; x++) rim.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) rim.push(y * w, y * w + w - 1);
+  const bg = [0, 1, 2].map(j => rim.map(i => d[i * 4 + j]).sort((a, b) => a - b)[rim.length >> 1]), off = i => Math.hypot(d[i * 4] - bg[0], d[i * 4 + 1] - bg[1], d[i * 4 + 2] - bg[2]) > 9;
+  if (rim.filter(off).length > rim.length * 0.01) return null;
+  const on = new Float32Array(w * h), a = new Float32Array(w * h), b = new Float32Array(w * h); let n = 0; for (let i = 0; i < on.length; i++) if (off(i)) { on[i] = 1; n++; }
+  if (n > on.length * 0.65 || !n) return null;
+  const rad = Math.max(w, h); boxPass(on, a, w, h, Math.max(2, Math.round(rad / 60)), true); boxPass(a, b, w, h, Math.max(1, Math.round(rad / 200)), false); // wider than tall, so words join into lines but lines stay apart
+  const seen = new Uint8Array(w * h); let out = [];
+  for (let s = 0; s < b.length; s++) {
+    if (b[s] < 1e-4 || seen[s]) continue; const q = [s]; seen[s] = 1; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    while (q.length) { const i = q.pop(), x = i % w, y = (i / w) | 0; if (on[i]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < b.length && !seen[j] && b[j] >= 1e-4) { seen[j] = 1; q.push(j); } }
+    if (x1 >= x0) out.push({ x0: x0 - 1, y0: y0 - 1, x1: x1 + 2, y1: y1 + 2 });
+  }
+  const meet = (p, q) => p.x0 < q.x1 && p.x1 > q.x0 && p.y0 < q.y1 && p.y1 > q.y0;
+  for (let again = true; again;) { again = false; for (let i = 0; i < out.length && !again; i++) for (let j = i + 1; j < out.length; j++) if (meet(out[i], out[j])) { const p = out[i], q = out[j]; out[i] = { x0: Math.min(p.x0, q.x0), y0: Math.min(p.y0, q.y0), x1: Math.max(p.x1, q.x1), y1: Math.max(p.y1, q.y1) }; out.splice(j, 1); again = true; break; } }
+  if (out.some(p => p.x0 < 0 || p.y0 < 0 || p.x1 > w || p.y1 > h) || out.length > 14) return null;
+  const f = src.width / w, e = src.height / h; out = out.map(p => ({ x: p.x0 * f, y: p.y0 * e, w: (p.x1 - p.x0) * f, h: (p.y1 - p.y0) * e }));
+  return { bg: `rgb(${bg.join()})`, parts: out };
+}
+const hug = L => { const x = Math.min(...L.map(p => p.x)), y = Math.min(...L.map(p => p.y)); return { x, y, w: Math.max(...L.map(p => p.x + p.w)) - x, h: Math.max(...L.map(p => p.y + p.h)) - y }; };
+function adInfo(v) {
+  // read once for each picture: its parts, its picture, and its lines of words as shares of the design
+  if (v.ad && v.ad.img === v.img) return v.ad;
+  const s = realScan(v), src = v.img, lines = s ? s.lines.map(t => ({ ...boxOf(s, t), em: t.size * s.px / s.h, ratio: t.ratio })) : [], P = adParts(src);
+  if (P) {
+    // lines of the same size, one under the other, belong together
+    const big = p => Math.max(0, ...lines.filter(l => { const x = (l.x + l.w / 2) * src.width, y = (l.y + l.h / 2) * src.height; return x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h; }).map(l => l.em * src.height));
+    for (let again = true; again;) { again = false; for (const a of P.parts) { const e = big(a), b = e && P.parts.find(q => q !== a && q.y > a.y && q.y - a.y - a.h < e * 0.9 && q.x < a.x + a.w && q.x + q.w > a.x && Math.abs(big(q) / e - 1) < 0.15); if (b) { P.parts = [...P.parts.filter(q => q !== a && q !== b), hug([a, b])]; again = true; break; } } }
+    const words = p => lines.reduce((n, l) => { const x = (l.x + l.w / 2) * src.width, y = (l.y + l.h / 2) * src.height; return n + (x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h ? l.w * src.width * l.h * src.height : 0); }, 0);
+    const best = P.parts.map(p => ({ p, a: p.w * p.h, t: words(p) / (p.w * p.h) })).filter(o => o.t < 0.2 && o.a > src.width * src.height * 0.03).sort((a, b) => b.a - a.a)[0];
+    P.keep = P.parts.filter(p => s && s.pills.some(q => { const b = boxOf(s, q), x = (b.x + b.w / 2) * src.width, y = (b.y + b.h / 2) * src.height; return x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h; })); // a button is never left out
+    P.pic = best ? best.p : null; P.rest = P.parts.filter(p => p !== P.pic);
+    if (P.pic && P.rest.length) { const a = hug(P.rest), b = P.pic; if (a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y) P.mixed = true; } // words around the picture: moving them apart would change the idea
+  }
+  return v.ad = { img: src, P, lines, sal: v.sal };
+}
+function placeAd(g, info, W, H, put, bg) {
+  // put: [part of the design, x, y, scale]. Gives back a function that finds where a box of the design went
+  const src = info.img; if (bg) { g.fillStyle = bg; g.fillRect(0, 0, W, H); }
+  for (const [p, x, y, k] of put) g.drawImage(src, p.x, p.y, p.w, p.h, x, y, p.w * k, p.h * k);
+  return b => {
+    const cx = (b.x + b.w / 2) * src.width, cy = (b.y + b.h / 2) * src.height, q = put.find(([p]) => cx > p.x - 1 && cx < p.x + p.w + 1 && cy > p.y - 1 && cy < p.y + p.h + 1); if (!q) return null;
+    const [p, x, y, k] = q; return { x: (x + (b.x * src.width - p.x) * k) / W, y: (y + (b.y * src.height - p.y) * k) / H, w: b.w * src.width * k / W, h: b.h * src.height * k / H, em: (b.em || 0) * src.height * k / H, ratio: b.ratio };
+  };
+}
+function layAd(info, W, H, { move = true, top = 0, bottom = 0 } = {}) {
+  const c = document.createElement('canvas'); c.width = Math.round(W); c.height = Math.round(H); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+  const src = info.img, sw = src.width, sh = src.height, P = info.P, all = { x: 0, y: 0, w: sw, h: sh }, near = Math.abs(Math.log((W / H) / (sw / sh))) < 0.06;
+  if (near && !top) { const k = Math.max(W / sw, H / sh); return { c, how: 'same', map: placeAd(g, info, W, H, [[all, (W - sw * k) / 2, (H - sh * k) / 2, k]]) }; }
+  const pad = Math.min(W, H) * (Math.max(W / H, H / W) > 3 ? 0.12 : 0.075), bw = W - 2 * pad, bh = H - top - bottom - 2 * pad;
+  if (P && move) {
+    const strip = W / H > 5 || H / W > 3, wide = W > H, first = !P.pic || hug(P.rest.length ? P.rest : [P.pic]).x <= P.pic.x;
+    let blocks = !P.pic || P.mixed || !P.rest.length ? [[hug(P.parts)]] : [[hug(P.rest)], [P.pic]], put = null, left = 0;
+    if ((strip || (P.mixed && W > H * 3)) && P.rest.length && P.parts.length > 1) {
+      // a thin banner: one part after another, and small print is left out before it gets too small to read
+      const em = p => Math.max(0, ...info.lines.filter(l => { const x = (l.x + l.w / 2) * sw, y = (l.y + l.h / 2) * sh; return x > p.x && x < p.x + p.w && y > p.y && y < p.y + p.h; }).map(l => l.em * sh));
+      let L = [...P.rest].sort((a, b) => (Math.abs(a.y - b.y) < sh * 0.05 ? a.x - b.x : a.y - b.y)); const gap = pad * (wide ? 2.4 : 1.8);
+      const lose = () => { const top = L.reduce((a, b) => (em(b) > em(a) ? b : a)), can = L.filter(p => p !== top && !(P.keep || []).includes(p)); return can.length ? can.reduce((a, b) => (em(b) < em(a) ? b : a)) : null; };
+      for (; ; L = L.filter(p => p !== lose())) {
+        const uniq = !P.pic ? L : L.length === 1 ? (first ? [L[0], P.pic] : [P.pic, L[0]]) : first ? [...L.slice(0, -1), P.pic, L[L.length - 1]] : [P.pic, ...L], len = (wide ? bw : bh) - gap * (uniq.length - 1), across = wide ? bh : bw, ks = uniq.map(p => across * (p === P.pic ? 1 : 0.86) / (wide ? p.h : p.w));
+        // taglines shouldn't grow bigger than the headline
+        const lead = L.reduce((a, b) => (em(b) > em(a) ? b : a)), kl = ks[uniq.indexOf(lead)]; uniq.forEach((p, i) => { if (p !== P.pic && p !== lead) ks[i] = Math.min(ks[i], Math.max(kl, em(p) ? em(lead) * kl * 0.45 / em(p) : 0)); });
+        const total = uniq.reduce((n, p, i) => n + (wide ? p.w : p.h) * ks[i], 0), fit = Math.min(1, len / total), small = Math.min(...uniq.map((p, i) => (p === P.pic || !em(p) ? 99 : em(p) * ks[i] * fit)));
+        if (lose() && (small < 11 || (fit < 0.85 && L.length > 2))) { left++; continue; }
+        const free = len - total * fit, g2 = gap + Math.min(free / Math.max(1, uniq.length - 1), gap * 2.5); let at = (wide ? pad : pad + top) + (len + gap * (uniq.length - 1) - total * fit - g2 * (uniq.length - 1)) / 2;
+        put = uniq.map((p, i) => { const k = ks[i] * fit, r = wide ? [p, at, (H - p.h * k) / 2, k] : [p, (W - p.w * k) / 2, at, k]; at += (wide ? p.w : p.h) * k + g2; return r; }); break;
+      }
+    }
+    if (!put && blocks.length === 1) { const p = blocks[0][0], k = Math.min(bw / p.w, bh / p.h); put = [[p, (W - p.w * k) / 2, top + pad + (bh - p.h * k) / 2, k]]; }
+    if (!put && P.pic && !P.mixed && H > W * 1.1) {
+      // a poster: words on top, the picture as big as it goes, and whatever stood at the bottom stays at the bottom
+      const L = [...P.rest].sort((a, b) => a.y - b.y); let cut = 0, space = sh * 0.1; for (let i = 1; i < L.length; i++) { const gap = L[i].y - hug(L.slice(0, i)).y - hug(L.slice(0, i)).h; if (gap > space) { space = gap; cut = i; } }
+      const up = hug(cut ? L.slice(0, cut) : L), low = cut ? hug(L.slice(cut)) : null, k = Math.min(bw / up.w, low ? bw / low.w : 9, bh * 0.45 / (up.h + (low ? low.h : 0))), gap = pad * 0.9, room = bh - up.h * k - (low ? low.h * k + gap : 0) - gap, kp = Math.min(bw / P.pic.w, room / P.pic.h), y0 = top + pad, x0 = (W - Math.max(up.w, low ? low.w : 0) * k) / 2;
+      put = [[up, x0, y0, k], [P.pic, (W - P.pic.w * kp) / 2, y0 + up.h * k + gap + (room - P.pic.h * kp) / 2, kp]]; if (low) put.push([low, x0 + (low.x - Math.min(low.x, up.x)) * k, H - bottom - pad - low.h * k, k]);
+    }
+    if (!put) {
+      const [[a], [b]] = blocks; let best = null;
+      for (const side of [true, false]) for (let f = 0.3; f <= 0.71; f += 0.02) {
+        const L = side ? bw : bh, X = side ? bh : bw, gap = pad * 1.1, ka = Math.min((L - gap) * f / (side ? a.w : a.h), X / (side ? a.h : a.w)), kb = Math.min((L - gap) * (1 - f) / (side ? b.w : b.h), X / (side ? b.h : b.w)), val = Math.sqrt(a.w * a.h) * ka * 1.3 + Math.sqrt(b.w * b.h) * kb;
+        if (!best || val > best.val) best = { val, side, ka, kb, gap };
+      }
+      const { side, ka, kb, gap } = best, la = (side ? a.w : a.h) * ka, lb = (side ? b.w : b.h) * kb, extra = (side ? bw : bh) - la - lb - gap, g2 = gap + extra * 0.3, s0 = (side ? pad : pad + top) + (extra - extra * 0.3) / 2, before = side ? a.x <= b.x : Math.abs(a.y + a.h / 2 - b.y - b.h / 2) < sh * 0.2 || a.y < b.y;
+      const pa = before ? s0 : s0 + lb + g2, pb = before ? s0 + la + g2 : s0, mid = (p, k) => (side ? top + pad + (bh - p.h * k) / 2 : (W - p.w * k) / 2);
+      put = side ? [[a, pa, mid(a, ka), ka], [b, pb, mid(b, kb), kb]] : [[a, mid(a, ka), pa, ka], [b, mid(b, kb), pb, kb]];
+    }
+    return { c, how: 'moved', left, map: placeAd(g, info, W, H, put, P.bg) };
+  }
+  if (move) {
+    // crop where the most attention is, if every line of words survives it
+    const k = Math.max(W / sw, H / sh), vw = W / k, vh = H / k, S = info.sal; let best = null;
+    for (let i = 0; i <= 20; i++) {
+      const x = (sw - vw) * i / 20, y = (sh - vh) * i / 20; if (info.lines.some(l => l.x * sw < x + vw * 0.02 || (l.x + l.w) * sw > x + vw * 0.98 || l.y * sh < y + vh * (0.02 + top / H) || (l.y + l.h) * sh > y + vh * (0.98 - bottom / H))) continue;
+      let sum = 0; for (let yy = Math.floor(y / sh * S.h); yy < (y + vh) / sh * S.h - 1; yy += 2) for (let xx = Math.floor(x / sw * S.w); xx < (x + vw) / sw * S.w - 1; xx += 2) sum += S.S[yy * S.w + xx];
+      if (!best || sum > best.sum) best = { x, y, sum };
+    }
+    if (best && vw * vh > sw * sh * 0.4) return { c, how: 'cropped', map: placeAd(g, info, W, H, [[all, -best.x * k, -best.y * k, k]]) };
+  }
+  // whole, on its own background color or a soft copy of itself
+  const k = Math.min(W / sw, (H - top - bottom) / sh);
+  if (!P) { let t = shrink(src, 12); for (let i = 0; i < 4; i++) { const u = document.createElement('canvas'), q = u.getContext('2d'); u.width = t.width * 2; u.height = t.height * 2; q.imageSmoothingQuality = 'high'; q.drawImage(t, 0, 0, u.width, u.height); t = u; } const z = Math.max(W / t.width, H / t.height) * 1.1; g.drawImage(t, (W - t.width * z) / 2, (H - t.height * z) / 2, t.width * z, t.height * z); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H); }
+  return { c, how: 'whole', map: placeAd(g, info, W, H, [[all, (W - sw * k) / 2, top + (H - top - bottom - sh * k) / 2, k]], P && P.bg) };
+}
+
+/* ---------- out in the world: the design in the places people will see it ---------- */
+// The places are drawn in code. Letters count as readable when their capitals are about 1/360 of the distance tall
+// (1 inch at 30 feet, a common sign-making limit); capitals are about 0.7 of the text size.
+const dice = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const ink4 = (g, pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); };
+const bar = (g, x, y, w, h, fill, r = 0) => { g.fillStyle = fill; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
+const fade = (g, x0, y0, x1, y1, ...stops) => { const r = g.createLinearGradient(x0, y0, x1, y1); stops.forEach(([a, c]) => r.addColorStop(a, c)); return r; };
+function glowAt(g, x, y, r, color) { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, color); q.addColorStop(1, color.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+function person(g, x, y, h, color, walk = 0) {
+  // someone in a long coat, seen from behind; y is the ground
+  const p = (a, b) => [x + a * h, y - b * h]; g.fillStyle = color; g.beginPath(); g.ellipse(x, y - h * 0.925, h * 0.052, h * 0.066, 0, 0, 7); g.fill(); g.fillRect(x - h * 0.024, y - h * 0.88, h * 0.048, h * 0.06);
+  g.beginPath(); g.moveTo(...p(-0.03, 0.855)); g.bezierCurveTo(...p(-0.09, 0.835), ...p(-0.125, 0.83), ...p(-0.13, 0.76)); g.bezierCurveTo(...p(-0.14, 0.62), ...p(-0.145, 0.52), ...p(-0.13, 0.44)); g.lineTo(...p(-0.112, 0.44)); g.lineTo(...p(-0.118, 0.27)); g.quadraticCurveTo(...p(0, 0.25), ...p(0.118, 0.27)); g.lineTo(...p(0.112, 0.44)); g.lineTo(...p(0.13, 0.44)); g.bezierCurveTo(...p(0.145, 0.52), ...p(0.14, 0.62), ...p(0.13, 0.76)); g.bezierCurveTo(...p(0.125, 0.83), ...p(0.09, 0.835), ...p(0.03, 0.855)); g.fill();
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(...p(s * 0.012, 0.3)); g.lineTo(...p(s * 0.095, 0.3)); g.lineTo(...p(s * (0.078 + walk), 0.02)); g.lineTo(...p(s * (0.09 + walk), 0)); g.lineTo(...p(s * (0.026 + walk), 0)); g.fill(); }
+}
+const PLACES = {
+  street: { name: 'Billboard', sky: true, tall: 6, far: 80, say: 'from 80 meters away', shape: a => Math.max(1.05, Math.min(3, a)),
+    quad: a => { const w = Math.min(960, 500 * a), h = w / a, x = 830 - w / 2, y = 660 - h; return [x, y, y + h, x + w, y + h * 0.045, y + h * 0.965]; },
+    back(g, n, q) {
+      g.fillStyle = n ? fade(g, 0, 0, 0, 800, [0, '#0a1024'], [0.6, '#2b2a52'], [1, '#a35a5c']) : fade(g, 0, 0, 0, 800, [0, '#8fb4d6'], [0.7, '#d5dfe6'], [1, '#efe6da']); g.fillRect(0, 0, 1600, 1000);
+      const R = dice(7), row = (base, lo, hi, w, col, win) => { for (let x = -30; x < 1620;) { const bw = w * (0.7 + R() * 0.8), bh = lo + R() * (hi - lo); g.fillStyle = col; g.fillRect(x, base - bh, bw + 1, bh); if (win) for (let yy = base - bh + 16; yy < base - 20; yy += 24) for (let xx = x + 12; xx < x + bw - 16; xx += 22) { const o = R(); g.fillStyle = n ? (o > 0.62 ? 'rgba(255,212,140,.55)' : 'rgba(255,255,255,.03)') : `rgba(255,255,255,${0.08 + o * 0.14})`; g.fillRect(xx, yy, 10, 13); } x += bw; } };
+      row(860, 260, 520, 90, n ? '#262747' : '#bccad5'); row(880, 160, 400, 130, n ? '#191b35' : '#98a9b6', true); row(900, 60, 190, 170, n ? '#10122a' : '#76858f', true);
+      // the building it stands on, the road, and the frame
+      const [x0, , y1, x1] = q; bar(g, x0 - 60, 742, x1 - x0 + 120, 200, n ? '#0b0c18' : '#58636b'); bar(g, x0 - 72, 732, x1 - x0 + 144, 16, n ? '#161828' : '#6b767e');
+      for (let x = x0 - 30; x < x1 + 20; x += 74) bar(g, x, 776, 48, 66, n ? (R() > 0.5 ? '#e3b872' : '#1b1e33') : '#7f8c95', 2);
+      g.fillStyle = n ? '#07080f' : '#4a4f54'; g.fillRect(0, 900, 1600, 100); g.fillStyle = n ? '#1c1d2b' : '#8b9196'; g.fillRect(0, 892, 1600, 10); for (let x = 20; x < 1600; x += 150) bar(g, x, 950, 80, 6, n ? '#4c4a44' : '#c9c8c0');
+      for (const f of [0.18, 0.5, 0.82]) bar(g, x0 + (x1 - x0) * f - 7, y1 - 10, 14, 734 - y1 + 12, n ? '#05060c' : '#363d42');
+      if (n) glowAt(g, (x0 + x1) / 2, y1 - 200, 760, 'rgba(255,220,170,.28)');
+    },
+    front(g, n, q) {
+      const [x0, a0, b0, x1, a1, b1] = q; ink4(g, [[x0 - 12, b0], [x1 + 12, b1], [x1 + 12, b1 + 14], [x0 - 12, b0 + 16]], n ? '#04050a' : '#2c3236');
+      for (const f of [0.15, 0.38, 0.62, 0.85]) { const x = x0 + (x1 - x0) * f, y = a0 + (a1 - a0) * f; g.strokeStyle = n ? '#05060c' : '#363d42'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y - 24); g.lineTo(x + 14, y - 32); g.stroke(); bar(g, x + 2, y - 38, 38, 9, n ? '#fff0cf' : '#363d42', 4); }
+      const car = (x, col, k) => { bar(g, x, 922, 190 * k, 36, col, 14); ink4(g, [[x + 40 * k, 926], [x + 66 * k, 896], [x + 130 * k, 896], [x + 162 * k, 926]], col); ink4(g, [[x + 53 * k, 924], [x + 72 * k, 902], [x + 124 * k, 902], [x + 146 * k, 924]], n ? '#2b3047' : '#c6d3da'); for (const f of [42, 148]) { g.fillStyle = '#0b0b0d'; g.beginPath(); g.arc(x + f * k, 957, 16, 0, 7); g.fill(); g.fillStyle = '#7d8286'; g.beginPath(); g.arc(x + f * k, 957, 7, 0, 7); g.fill(); } if (n) { glowAt(g, x + 192 * k, 936, 70, 'rgba(255,240,200,.75)'); glowAt(g, x, 936, 34, 'rgba(255,60,50,.8)'); } };
+      car(150, n ? '#23263c' : '#e8e6e1', 1); car(1220, n ? '#3a2430' : '#39434c', 1.08);
+    } },
+  bus: { name: 'Bus stop', sky: true, tall: 1.75, far: 10, say: 'from across the street, 10 meters away', shape: () => 0.68,
+    quad: () => [860, 170, 852, 1290, 208, 806],
+    back(g, n) {
+      g.fillStyle = n ? fade(g, 0, 0, 0, 840, [0, '#0b1020'], [1, '#1f2438']) : fade(g, 0, 0, 0, 840, [0, '#c4d2da'], [1, '#e6e4dd']); g.fillRect(0, 0, 1600, 1000);
+      // shops across the road, out of focus
+      const R = dice(21); for (let x = -20, i = 0; x < 1600; i++) { const w = 190 + R() * 130; bar(g, x, 90 + R() * 90, w - 3, 760, n ? ['#141828', '#191d31', '#111524'][i % 3] : ['#b5bdbd', '#c8c2b7', '#a7b2b6'][i % 3]); bar(g, x + 20, 560, w - 44, 240, n ? ['#a87b45', '#3f5468', '#8a5a52'][i % 3] : ['#8d999c', '#d8d5cc', '#76868c'][i % 3], 4); for (let k = 0; k < 3; k++) bar(g, x + 26 + k * (w - 50) / 3, 250 + (i % 2) * 24, (w - 80) / 3.4, 110, n ? (R() > 0.55 ? '#7d6a4b' : '#20263c') : '#93a1a6', 3); x += w; }
+      g.save(); if ('filter' in g) { const t = document.createElement('canvas'); t.width = 200; t.height = 125; t.getContext('2d').drawImage(g.canvas, 0, 0, 200, 125); g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.8; g.drawImage(t, 0, 0, 1600, 1000); } g.restore();
+      if (n) { const R2 = dice(5); for (let i = 0; i < 26; i++) glowAt(g, R2() * 1600, 380 + R2() * 380, 14 + R2() * 34, ['rgba(255,196,110,.5)', 'rgba(255,110,90,.42)', 'rgba(150,200,255,.34)'][i % 3]); }
+      g.fillStyle = n ? fade(g, 0, 820, 0, 1000, [0, '#1a1e2c'], [1, '#0a0c14']) : fade(g, 0, 820, 0, 1000, [0, '#a9adac'], [1, '#8b908f']); g.fillRect(0, 820, 1600, 180);
+      // shelter
+      const m = n ? '#0c0e15' : '#2e3437'; bar(g, 270, 128, 1080, 26, m, 4); bar(g, 270, 154, 1080, 5, n ? '#fff2d2' : '#cfd4d3'); if (n) { g.fillStyle = fade(g, 0, 158, 0, 640, [0, 'rgba(255,240,205,.20)'], [1, 'rgba(255,240,205,0)']); g.fillRect(280, 158, 580, 660); }
+      g.fillStyle = n ? 'rgba(170,200,230,.07)' : 'rgba(255,255,255,.28)'; g.fillRect(300, 180, 540, 560); ink4(g, [[380, 180], [500, 180], [380, 740], [260 + 40, 740], [300, 540]], n ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.2)');
+      for (const x of [292, 566, 838]) bar(g, x, 150, 12, 726, m); bar(g, 300, 736, 540, 8, m); bar(g, 380, 704, 380, 14, n ? '#3b3027' : '#8a6a4c', 4); for (const x of [420, 710]) bar(g, x, 716, 10, 120, m);
+      person(g, 660, 868, 430, n ? '#07080d' : '#3d4549'); bar(g, 700, 640, 56, 74, n ? '#10121a' : '#565f63', 8);
+    },
+    front(g, n, q, pic) {
+      const [x0, a0, b0, x1, a1, b1] = q, m = n ? '#0c0e15' : '#2e3437';
+      ink4(g, [[x0 - 18, b0], [x1 + 14, b1], [x1 + 14, b1 + 34], [x0 - 18, b0 + 44]], m); ink4(g, [[x1, a1 - 14], [x1 + 14, a1 - 14], [x1 + 14, b1 + 34], [x1, b1 + 34]], n ? '#1a1d28' : '#444c50');
+      // glass, and its reflection on the ground
+      ink4(g, [[x0 + 60, a0 + 4], [x0 + 190, a0 + 16], [x0 + 20, b0 - 180], [x0, b0 - 60], [x0, a0 + 260]], 'rgba(255,255,255,.05)');
+      g.save(); g.globalAlpha = n ? 0.3 : 0.12; g.translate(0, 2 * 888); g.scale(1, -1); g.beginPath(); g.rect(x0 - 40, 776, x1 - x0 + 80, 112); g.clip(); g.drawImage(pic, x0, a0 + 40, x1 - x0, b0 - a0); g.restore();
+      if (n) glowAt(g, (x0 + x1) / 2, 540, 560, 'rgba(255,244,220,.13)'); g.fillStyle = fade(g, 0, 884, 0, 1000, [0, 'rgba(0,0,0,0)'], [1, n ? 'rgba(10,12,20,.9)' : 'rgba(139,144,143,.9)']); g.fillRect(x0 - 40, 884, x1 - x0 + 80, 116);
+      person(g, 1440, 930, 500, n ? '#05060a' : '#272d30', 0.03);
+    } },
+  feed: { name: 'Phone feed', tall: 0, far: 0.35, say: 'on a phone in their hand', shape: a => Math.max(0.8, Math.min(1.91, a)), wide: 0.0655,
+    quad: a => { const w = 440, h = w / a, y = 500 - h * 0.48, z = v => 500 + (v - 500) * 1.4; return [492, z(y), z(y + h), 1108, z(y), z(y + h)]; },
+    back(g, n, q) {
+      g.fillStyle = fade(g, 0, 0, 1600, 1000, [0, '#dcdad5'], [1, '#bdbab3']); g.fillRect(0, 0, 1600, 1000); g.save(); g.translate(800, 500); g.scale(1.4, 1.4); g.translate(-800, -500); g.save(); g.shadowColor = 'rgba(30,25,20,.5)'; g.shadowBlur = 90; g.shadowOffsetX = 34; g.shadowOffsetY = 46; bar(g, 562, -60, 476, 1120, '#131416', 66); g.restore(); bar(g, 566, -56, 468, 1112, '#2d2f33', 62); bar(g, 572, -50, 456, 1100, '#000', 58);
+      g.save(); g.beginPath(); g.rect(580, 0, 440, 1000); g.clip(); g.fillStyle = '#fff'; g.fillRect(580, 0, 440, 1000);
+      const [y0, y1] = [q[1], q[2]].map(v => 500 + (v - 500) / 1.4), who = (y, name, sub, col) => { g.fillStyle = col; g.beginPath(); g.arc(612, y + 28, 19, 0, 7); g.fill(); g.fillStyle = '#161616'; g.font = '600 17px system-ui, sans-serif'; g.fillText(name, 642, y + 26); g.fillStyle = '#777'; g.font = '14px system-ui, sans-serif'; g.fillText(sub, 642, y + 44); for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(984 + i * 8, y + 29, 2, 0, 7); g.fill(); } }, foot = y => { g.strokeStyle = '#222'; g.lineWidth = 2.4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(610, y + 38); g.bezierCurveTo(588, y + 22, 596, y + 6, 610, y + 16); g.bezierCurveTo(624, y + 6, 632, y + 22, 610, y + 38); g.stroke(); g.beginPath(); g.arc(654, y + 24, 12, 0.9, 6.6); g.stroke(); ink4(g, [[688, y + 14], [712, y + 14], [698, y + 36]], '#fff'); g.stroke(); bar(g, 598, y + 52, 250, 10, '#d3d3d3', 5); bar(g, 598, y + 70, 160, 10, '#e4e4e4', 5); };
+      // someone's holiday above, someone's lunch below
+      const t = y0 - 172; g.save(); g.beginPath(); g.rect(580, 0, 440, Math.max(0, t)); g.clip(); g.fillStyle = fade(g, 0, t - 420, 0, t, [0, '#5f9fc4'], [0.6, '#cfe0e2'], [1, '#e8d3b0']); g.fillRect(580, t - 440, 440, 440); ink4(g, [[580, t - 90], [690, t - 230], [780, t - 130], [880, t - 270], [1020, t - 100], [1020, t], [580, t]], '#3f6b63'); ink4(g, [[580, t - 40], [760, t - 110], [1020, t - 30], [1020, t], [580, t]], '#2c4c44'); g.restore();
+      foot(t); who(y0 - 60, 'Your brand', 'Sponsored', '#222'); foot(y1); const b = y1 + 100; who(b, 'mira.cooks', '2 hours ago', '#b86a4b'); bar(g, 580, b + 62, 440, 440, '#c9a27c'); g.fillStyle = '#f4efe6'; g.beginPath(); g.arc(800, b + 282, 178, 0, 7); g.fill(); g.fillStyle = '#8fae5a'; g.beginPath(); g.arc(760, b + 240, 84, 0, 7); g.fill(); g.fillStyle = '#d9573c'; for (const [x, y] of [[850, 220], [874, 276], [806, 330], [734, 316]]) { g.beginPath(); g.arc(x, b + y, 26, 0, 7); g.fill(); }
+      g.restore(); g.restore();
+    }, front() {} },
+  mag: { name: 'Magazine', tall: 0.28, far: 0.4, say: 'in a magazine on their lap', shape: () => 0.76,
+    quad: () => [803, 90, 910, 1426, 90, 910],
+    back(g) {
+      g.fillStyle = fade(g, 0, 0, 1600, 1000, [0, '#b9a48b'], [1, '#8f7a63']); g.fillRect(0, 0, 1600, 1000); const R = dice(3); for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(70,45,25,${0.03 + R() * 0.07})`; g.lineWidth = 1 + R() * 3; const y = R() * 1000; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(500, y + R() * 30, 1100, y - R() * 30, 1600, y + R() * 20); g.stroke(); }
+      g.save(); g.shadowColor = 'rgba(30,18,8,.55)'; g.shadowBlur = 60; g.shadowOffsetY = 26; bar(g, 176, 88, 1254, 826, '#e8e4dc', 4); g.restore(); bar(g, 180, 90, 623, 820, '#f8f5ee');
+      const S = 'Georgia, "Times New Roman", serif'; g.fillStyle = '#1b1a18'; g.font = `600 58px ${S}`; g.fillText('The quiet hour', 226, 184); g.font = `italic 21px ${S}`; g.fillStyle = '#6b655c'; g.fillText('What we do with the end of the day', 228, 222);
+      bar(g, 226, 252, 532, 280, fade(g, 0, 252, 0, 532, [0, '#b8b2a6'], [1, '#87827a'])); ink4(g, [[226, 532], [226, 440], [400, 360], [560, 430], [758, 340], [758, 532]], '#5e5b56'); g.fillStyle = '#d8d2c6'; g.beginPath(); g.arc(640, 318, 30, 0, 7); g.fill();
+      for (let col = 0; col < 3; col++) for (let i = 0; i < 20; i++) bar(g, 226 + col * 182, 562 + i * 15.4, col === 2 && i > 16 ? 0 : i % 7 === 6 ? 90 : 160 - R() * 8, 5, '#aaa59b', 2); g.font = `15px ${S}`; g.fillStyle = '#6b655c'; g.fillText('42', 226, 890);
+      g.fillStyle = '#efe9df'; g.beginPath(); g.arc(60, 130, 120, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(56, 126, 88, 0, 7); g.fill(); g.fillStyle = '#4a2d1b'; g.beginPath(); g.arc(56, 126, 74, 0, 7); g.fill();
+    },
+    front(g) { g.fillStyle = fade(g, 700, 0, 803, 0, [0, 'rgba(60,45,30,0)'], [1, 'rgba(60,45,30,.34)']); g.fillRect(700, 90, 103, 820); g.fillStyle = fade(g, 803, 0, 900, 0, [0, 'rgba(20,12,5,.42)'], [0.25, 'rgba(20,12,5,.14)'], [1, 'rgba(20,12,5,0)']); g.fillRect(803, 90, 97, 820); g.fillStyle = fade(g, 1100, 90, 1426, 600, [0, 'rgba(255,255,255,0)'], [0.5, 'rgba(255,255,255,.09)'], [1, 'rgba(255,255,255,0)']); g.fillRect(803, 90, 623, 820); } },
+  rail: { name: 'Train platform', tall: 1.75, far: 6, say: 'from the other platform, 6 meters away', shape: () => 0.68,
+    quad: () => [620, 150, 680, 980, 150, 680],
+    back(g) {
+      g.fillStyle = '#e4e2db'; g.fillRect(0, 0, 1600, 1000); for (let y = 60, r = 0; y < 780; y += 36, r++) for (let x = -(r % 2) * 40; x < 1600; x += 80) { const v = (x * 7 + y * 13) % 5; bar(g, x + 1, y + 1, 78, 34, ['#edebe5', '#e9e7e0', '#efede8', '#e6e4dd', '#ebe9e2'][Math.abs(v)], 2); }
+      bar(g, 0, 0, 1600, 62, '#3a3c3f'); for (const x of [120, 660, 1200]) { bar(g, x, 40, 280, 14, '#fffdf4', 4); g.fillStyle = fade(g, 0, 54, 0, 520, [0, 'rgba(255,253,240,.5)'], [1, 'rgba(255,253,240,0)']); g.fillRect(x - 40, 54, 360, 466); }
+      bar(g, 0, 706, 1600, 26, '#2f5d62'); for (const x of [150, 1090]) { bar(g, x - 12, 138, 384, 554, '#54575a', 3); }
+      // two neighbors to stand out from
+      g.save(); g.beginPath(); g.rect(150, 150, 360, 530); g.clip(); g.fillStyle = '#e2503a'; g.fillRect(150, 150, 360, 530); g.fillStyle = '#f7d9c4'; g.beginPath(); g.arc(330, 470, 150, 0, 7); g.fill(); g.fillStyle = '#25304f'; g.beginPath(); g.arc(330, 470, 100, 0, 7); g.fill(); g.fillStyle = '#e2503a'; g.beginPath(); g.arc(330, 470, 34, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = '800 54px system-ui, sans-serif'; g.fillText('Loud Sundays', 174, 224, 312); g.font = '600 20px system-ui, sans-serif'; g.fillText('Live music, every week', 176, 260); g.restore();
+      g.save(); g.beginPath(); g.rect(1090, 150, 360, 530); g.clip(); g.fillStyle = fade(g, 0, 150, 0, 680, [0, '#7fb2cf'], [0.62, '#cfe2e4'], [0.63, '#2f7f93'], [1, '#1d5a70']); g.fillRect(1090, 150, 360, 530); ink4(g, [[1200, 500], [1340, 500], [1318, 536], [1222, 536]], '#fff'); ink4(g, [[1272, 330], [1272, 486], [1360, 486]], '#fff'); ink4(g, [[1262, 370], [1262, 486], [1200, 486]], '#f3b33c'); g.fillStyle = '#12384a'; g.font = '700 44px system-ui, sans-serif'; g.fillText('Slow islands', 1116, 214, 310); g.font = '500 19px system-ui, sans-serif'; g.fillText('Boats leave at nine', 1118, 246); g.restore();
+      bar(g, 0, 780, 1600, 26, '#c9c6bd'); bar(g, 0, 780, 1600, 8, '#e9b83d'); g.fillStyle = fade(g, 0, 806, 0, 1000, [0, '#33322f'], [1, '#1c1b1a']); g.fillRect(0, 806, 1600, 194); for (let x = -20; x < 1600; x += 90) bar(g, x, 868, 56, 14, '#4b4640'); for (const y of [858, 940]) { bar(g, 0, y, 1600, 7, '#b5b3ac'); bar(g, 0, y + 7, 1600, 5, '#6a6863'); }
+    },
+    front(g) { g.fillStyle = fade(g, 620, 150, 800, 680, [0, 'rgba(255,255,255,.12)'], [0.3, 'rgba(255,255,255,0)'], [1, 'rgba(255,255,255,0)']); g.fillRect(620, 150, 360, 530); person(g, 562, 786, 410, '#26282b', 0.02); person(g, 1512, 786, 440, '#303236'); } },
+};
+function placeScene(key, info, { night = false, move = false, z = 1.25 } = {}) {
+  const p = PLACES[key], iw = info.img.width, ih = info.img.height, a = p.shape(iw / ih), q = p.quad(a), [x0, a0, b0, x1, a1, b1] = q, h0 = b0 - a0, h1 = b1 - a1, tall = Math.max(h0, h1);
+  const lay = layAd(info, tall * a * z * 1.3, tall * z * 1.3, { move }), c = document.createElement('canvas'); c.width = 1600 * z; c.height = 1000 * z;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.scale(z, z); p.back(g, night, q);
+  ink4(g, [[x0 - 10, a0 - 10], [x1 + 10, a1 - 10], [x1 + 10, b1 + 10], [x0 - 10, b0 + 10]].map(([x, y]) => (key === 'feed' || key === 'mag' ? [Math.max(x0, Math.min(x1, x)), y < a0 ? a0 : y > b0 ? b0 : y] : [x, y])), night ? '#05060b' : '#26292c');
+  if (h0 === h1) g.drawImage(lay.c, x0, a0, x1 - x0, h0);
+  else for (let i = 0, n = Math.round((x1 - x0) * z); i < n; i++) { // one thin slice at a time, narrower where the side is further away
+    const t = i / n, t2 = (i + 1) / n, u = s => s * h1 / ((1 - s) * h0 + s * h1), sx = u(t) * lay.c.width; g.drawImage(lay.c, sx, 0, Math.max(1, (u(t2) - u(t)) * lay.c.width), lay.c.height, x0 + i / z, a0 + (a1 - a0) * t, 1.6 / z, h0 + (h1 - h0) * t);
+  }
+  if (h0 !== h1) { g.strokeStyle = night ? '#05060b' : '#26292c'; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, a0); g.lineTo(x1, a1); g.lineTo(x1, b1); g.lineTo(x0, b0); g.closePath(); g.stroke(); }
+  g.save(); if (!night && p.sky) { ink4(g, [[x0, a0], [x1, a1], [x1, b1], [x0, b0]], 'rgba(235,240,245,.05)'); } p.front(g, night, q, lay.c); g.restore();
+  const at = (u, v) => { const t = u * h0 / (h1 * (1 - u) + u * h0); return [x0 + (x1 - x0) * t, a0 + (a1 - a0) * t + v * (h0 + (h1 - h0) * t)]; };
+  // how tall letters are there, in meters, against how tall they have to be
+  const high = p.tall || p.wide / a, need = p.far / 360 / 0.7, lines = info.lines.map(lay.map).filter(b => b && b.y > -0.01 && b.x > -0.01 && b.x + b.w < 1.01 && b.y + b.h < 1.01).map(b => ({ b, k: b.em * high / need, faint: b.ratio < 2 }));
+  return { c, z, q, at, lines, how: lay.how };
+}
+const wld = { at: 'street', view: 'see', night: false, move: false, info: null, ex: false };
+function measurePlace(S) {
+  // how much of the pull in the whole scene lands on the design, next to how much room it takes
+  const sal = computeSaliency(S.c), [x0, a0, b0, x1, a1, b1] = S.q, inside = (x, y) => { const t = (x - x0) / (x1 - x0); return t > 0 && t < 1 && y > a0 + (a1 - a0) * t && y < b0 + (b1 - b0) * t; }; let on = 0, all = 0, n = 0;
+  for (let y = 0; y < sal.h; y++) for (let x = 0; x < sal.w; x++) { const v = sal.S[y * sal.w + x]; all += v; if (inside((x + 0.5) / sal.w * 1600, (y + 0.5) / sal.h * 1000)) { on += v; n++; } }
+  return { sal, share: on / all, room: n / sal.w / sal.h, turn: gazePath(sal).findIndex(p => inside(p.x * 1600, p.y * 1000)) };
+}
+function renderWorld() {
+  const p = PLACES[wld.at], S = placeScene(wld.at, wld.info, { night: wld.night && p.sky, move: wld.move }), M = measurePlace(S), out = $('#worldPic'), g = out.getContext('2d'), ok = S.lines.filter(l => l.k >= 1 && !l.faint), bad = S.lines.filter(l => l.k < 1), faint = S.lines.some(l => l.faint);
+  out.width = S.c.width; out.height = S.c.height; g.drawImage(S.c, 0, 0);
+  if (wld.view === 'heat') { g.fillStyle = 'rgba(10,12,24,.35)'; g.fillRect(0, 0, out.width, out.height); g.globalAlpha = 0.72; g.imageSmoothingQuality = 'high'; g.drawImage(heatCanvas(M.sal), 0, 0, out.width, out.height); g.globalAlpha = 1; }
+  if (wld.view === 'read') { g.scale(S.z, S.z); g.lineWidth = 3; for (const { b, k, faint: dull } of S.lines) { const m = 0.006, P = [[b.x - m, b.y - m], [b.x + b.w + m, b.y - m], [b.x + b.w + m, b.y + b.h + m], [b.x - m, b.y + b.h + m]].map(([u, v]) => S.at(u, v)); g.fillStyle = g.strokeStyle = k >= 1 && !dull ? '#12b76a' : '#e5344a'; g.globalAlpha = 0.22; g.beginPath(); P.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.globalAlpha = 1; g.stroke(); } g.setTransform(1, 0, 0, 1, 0, 0); }
+  out.setAttribute('aria-label', `Your design as seen on: ${p.name}`);
+  document.querySelectorAll('[data-place]').forEach(b => { b.classList.toggle('on', b.dataset.place === wld.at); b.setAttribute('aria-pressed', b.dataset.place === wld.at); });
+  document.querySelectorAll('[data-wview]').forEach(b => { b.classList.toggle('on', b.dataset.wview === wld.view); b.setAttribute('aria-pressed', b.dataset.wview === wld.view); });
+  $('#worldSky').hidden = !p.sky; document.querySelectorAll('[data-sky]').forEach(b => { const on = (b.dataset.sky === '1') === wld.night; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  const odd = Math.abs(Math.log(p.shape(wld.info.img.width / wld.info.img.height) / (wld.info.img.width / wld.info.img.height))) >= 0.06; $('#worldMoveRow').hidden = !odd; $('#worldMove').checked = wld.move; $('#worldMine').hidden = !wld.ex;
+  const pct = v => Math.round(v * 100), nth = ['first', 'second', 'third'][M.turn], small = bad.length ? Math.min(...bad.map(l => l.k)) : 1;
+  $('#worldSay').innerHTML = `<div><b>${M.turn < 0 ? 'Missed' : nth ? nth[0].toUpperCase() + nth.slice(1) : 'Later'}</b><span>${M.turn < 0 ? 'Eyes are likely to go to other things here. Try a stronger color or one bigger shape.' : nth ? `Your design is likely the ${nth} thing people look at here.` : 'People are likely to look at several other things before it.'}</span></div>
+    <div><b>${pct(M.share)}%</b><span>of the attention in this scene, from ${pct(M.room)}% of the space.</span></div>
+    <div><b>${S.lines.length ? `${ok.length} of ${S.lines.length}` : 'No words'}</b><span>${!S.lines.length ? 'I found no lines of words I could measure.' : `${S.lines.length === 1 ? 'line of words' : 'lines of words'} can be read ${p.say}.${bad.length ? ` The smallest needs to be about ${(1 / small).toFixed(1)} times bigger.` : ''}${faint ? ' Some words are too close in color to their background.' : ''}`}</span></div>`;
+  wld.shown = S;
+}
+function openWorld() {
+  const v = curV(); if (!v) return; if (state.edit) exitEdit(); $('#worldSay').innerHTML = '<p class="hint">Setting the scene…</p>'; if (!$('#worldDlg').open) $('#worldDlg').showModal();
+  setTimeout(() => { const w = curV(); if (!w) return; wld.ex = w.name === 'Example ad'; wld.info = adInfo(tallCut(w)); wld.move = wld.ex; renderWorld(); }, 40);
+}
+function tallCut(v) {
+  // nobody prints a whole long web page, so a very tall one shows its first screen
+  const im = v.img; if (im.height / im.width <= 2.3) return v; if (v.cut) return v.cut;
+  const c = document.createElement('canvas'); c.width = im.width; c.height = Math.round(im.width * (looksLikePhone(im.width, im.height) ? 1.8 : 0.625)); c.getContext('2d').drawImage(im, 0, 0);
+  return v.cut = { img: c, sal: computeSaliency(c), scan: scanPage(c), views: {} };
+}
+$('#worldBtn').addEventListener('click', openWorld);
+$('#worldTry').addEventListener('click', () => { wld.at = 'street'; wld.night = true; wld.view = 'see'; exampleAd(openWorld); });
+$('#worldDlg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !wld.info) return; if (b.dataset.place) wld.at = b.dataset.place; else if (b.dataset.wview) wld.view = b.dataset.wview; else if (b.dataset.sky) wld.night = b.dataset.sky === '1'; else return; renderWorld();
+});
+$('#worldMove').addEventListener('change', e => { wld.move = e.target.checked; renderWorld(); });
+$('#worldSave').addEventListener('click', () => { if (wld.shown) download(placeScene(wld.at, wld.info, { night: wld.night && PLACES[wld.at].sky, move: wld.move, z: 2 }).c, `${slug(PLACES[wld.at].name)}.png`); });
+
+/* ---------- every ad size: one design, laid out for each place that sells ads ---------- */
+// name, width, height, how much smaller it shows on a phone or page, space apps cover at the top and bottom
+const ADS = [['Story', 1080, 1920, 0.36, 270, 340], ['Portrait post', 1080, 1350, 0.36], ['Square post', 1080, 1080, 0.36], ['Wide screen', 1920, 1080, 0.36], ['Rectangle banner', 300, 250, 1], ['Billboard banner', 970, 250, 1], ['Leaderboard banner', 728, 90, 1], ['Skyscraper banner', 160, 600, 1]];
+const sized = ([, W, H, , top, bottom]) => layAd(adInfo(tallCut(curV())), W, H, { top: top || 0, bottom: bottom || 0 });
+function renderSizes() {
+  const how = { same: 'Fits as it is.', moved: 'Parts moved to fit.', cropped: 'Cropped. All the words are kept.', whole: 'Kept whole. Cropping would cut the words off.' };
+  $('#sizesOut').innerHTML = ADS.map(([n, w, h], i) => `<div class="card"><div class="pic"></div><div class="top">${n}</div><p class="hint">${w} × ${h}</p><p class="hint say"></p><button type="button" class="gold" data-ad="${i}" aria-label="Download ${n}">Download${pro ? '' : '<span class="lock" role="img" aria-label="locked, needs Pro"></span>'}</button></div>`).join('');
+  const info = adInfo(tallCut(curV())); let tiny = 0;
+  $('#sizesOut').querySelectorAll('.card').forEach((d, i) => { const A = ADS[i], L = sized(A), lost = info.lines.map(L.map).filter(b => b && b.em * A[2] * A[3] < 9).length; if (lost) tiny++; d.querySelector('.pic').append(L.c); d.querySelector('.say').innerHTML = how[L.how] + (L.left ? ' The smallest words are left out.' : '') + (lost ? ` <span class="no">${lost === 1 ? '1 line is' : lost + ' lines are'} too small to read.</span>` : ''); });
+  $('#sizesMsg').textContent = tiny ? `Words get too small in ${tiny} of ${ADS.length} sizes. Shorter copy or a bigger font fixes most of them.` : `Words stay big enough to read in all ${ADS.length} sizes.`;
+}
+$('#sizesBtn').addEventListener('click', () => { if (!state.img) return; if (state.edit) exitEdit(); $('#sizesOut').innerHTML = ''; $('#sizesMsg').textContent = 'Laying it out…'; $('#sizesAll').innerHTML = `Download all ${ADS.length}${pro ? '' : '<span class="lock" role="img" aria-label="locked, needs Pro"></span>'}`; $('#sizesDlg').showModal(); setTimeout(renderSizes, 40); });
+async function adFile(A) {
+  // most ad networks refuse banners over 150 KB, so a heavy one is saved as a JPG
+  const c = sized(A).c, blob = (t, q) => new Promise(r => c.toBlob(r, t, q)); let b = await blob('image/png'), ext = 'png';
+  if (A[3] === 1) for (let q = 0.92; b.size > 150e3 && q > 0.4; q -= 0.1) { b = await blob('image/jpeg', q); ext = 'jpg'; }
+  return { name: `${slug(A[0])}-${A[1]}x${A[2]}.${ext}`, blob: b };
+}
+function saveBlob(blob, name) { const a = document.createElement('a'), url = URL.createObjectURL(blob); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 10000); }
+$('#sizesOut').addEventListener('click', async e => { const b = e.target.closest('[data-ad]'); if (!b || needPro('Downloading ad sizes')) return; const f = await adFile(ADS[+b.dataset.ad]); saveBlob(f.blob, f.name); });
+$('#sizesAll').addEventListener('click', async () => {
+  if (needPro('Downloading ad sizes')) return; const b = $('#sizesAll'), files = []; b.disabled = true;
+  try { for (const A of ADS) { const f = await adFile(A); files.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) }); } saveBlob(zip(files), 'glance-ad-sizes.zip'); $('#sizesMsg').textContent = 'Saved as one zip file.'; } catch (err) { $('#sizesMsg').textContent = "Couldn't make the files. Try downloading them one at a time."; }
+  b.disabled = false;
+});
+/* first screen: the example ad in three places */
+setTimeout(() => {
+  if (state.img || videoOn()) return; const c = lampAd(), info = { img: c, P: null, lines: [], sal: null }; info.P = adParts(c); if (info.P) { info.P.pic = info.P.parts.reduce((a, b) => (b.w * b.h > a.w * a.h ? b : a)); info.P.rest = info.P.parts.filter(p => p !== info.P.pic); }
+  document.querySelectorAll('#outBand canvas').forEach(t => { const S = placeScene(t.dataset.at, info, { night: t.dataset.at !== 'mag', move: true, z: 0.6 }); t.width = S.c.width; t.height = S.c.height; t.getContext('2d').drawImage(S.c, 0, 0); });
+}, 400);
+
 
 /* ---------- test with real people: a link, 5 seconds, one tap (test.html and functions/api/test.js) ---------- */
 const PPL_API = SHOT_API.replace('/shot', '/test'), PPL_KEY = 'glance:tests', PPL_DAYS = 30;
