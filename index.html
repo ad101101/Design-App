@@ -187,7 +187,7 @@
   #score { display: flex; align-items: center; gap: 14px; padding: 8px 0; }
   #scoreNum { font-size: 52px; font-weight: 600; letter-spacing: -0.045em; line-height: 1; font-variant-numeric: tabular-nums; }
   .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
-  .cols ol { margin: 0; padding: 8px 8px 8px 28px; background: var(--panel2); border-radius: 8px; border: 1px solid var(--line); }
+  .cols ol { list-style-position: inside; margin: 0; padding: 8px 10px; background: var(--panel2); border-radius: 8px; border: 1px solid var(--line); }
   .cols li { margin: 2px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .cols .t { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
   .fix { --c: var(--warn); padding: 12px 14px; background: color-mix(in srgb, var(--c) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c) 26%, var(--panel)); border-radius: 10px; margin-bottom: 8px; }
@@ -284,7 +284,7 @@
   dialog input { display: block; width: 100%; margin-top: 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
   dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; } dialog .row > .field { text-align: left; }
   a.btn { text-decoration: none; display: inline-block; }
-  .legal a { color: inherit; }
+  a { color: inherit; } dialog .row:not(:has(> :not([hidden]))) { display: none; } dialog .field button { margin-top: 6px; } #testForm + .hint { margin-top: 12px; } body.pro #proBtn { background: var(--panel2); color: var(--text); } body.pro #proBtn::before { background: var(--gold); } body.pro #proBtn:hover { background: var(--on); }
   #proMsg { margin: 0 0 10px; font-size: 14px; } #proMsg:empty { display: none; }
   #proDlg { width: min(680px, calc(100vw - 24px)); } .price { margin: 0 0 14px; color: var(--muted); } .price b { margin-right: 4px; font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--text); }
   .perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 24px; list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); } .perks li { margin: 0; } .perks b, .perks span { display: block; } .perks span { font-size: 13px; color: var(--muted); }
@@ -312,7 +312,7 @@
   /* a video opens where pictures open: the player and its frames in the middle, the score and fixes in the side panel */
   #vidMain, #vidSide, body:not(.video) #vidExport { display: none; } body.video #vidMain { display: flex; flex-direction: column; flex: 1; min-height: 0; min-width: 0; } body.video #vidSide { display: block; }
   body.video #work, body.video .viewbar, body.video #editBar, body.video .picmenu, body.video aside > :not(#vidSide):not(.textsize) { display: none; }
-  #vidBar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); } #vidName { flex: 1 1 200px; min-width: 0; } #vidName b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #vidBar { background: var(--panel); flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--line); } #vidName { flex: 1 1 200px; min-width: 0; } #vidName b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #recStage { position: relative; display: grid; place-items: center; min-height: 220px; background: #000; border-radius: 10px; overflow: hidden; } #recStage video.me { transform: scaleX(-1); } #recStage canvas { display: block; width: 100%; max-height: min(52vh, 560px); object-fit: contain; }
   #recCount { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 96px; font-weight: 800; text-shadow: 0 2px 18px #000; pointer-events: none; }
   #recCtl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } #recCtl b { font-size: 20px; font-variant-numeric: tabular-nums; margin-right: auto; } #recCtl b i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; border-radius: 50%; background: var(--bad); } #recCtl b.idle i { background: var(--muted); }
@@ -336,7 +336,7 @@
   .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel2); padding: 8px; display: flex; flex-direction: column; gap: 6px; text-align: left; min-width: 0; }
   .card.best { border: 2px solid var(--good); }
   .card canvas { display: block; width: 100%; height: 130px; object-fit: contain; border-radius: 6px; }
-  .card button { width: 100%; margin-top: auto; } .card .hint { margin: 0; }
+  .card button { width: 100%; margin-top: auto; } .card button:not(.primary) { background: var(--panel); } .card button:not(.primary):hover { background: var(--on); } .card .hint { margin: 0; }
   .card .top { display: flex; align-items: center; gap: 6px; font-weight: 600; } .card .top i { width: 16px; height: 16px; border-radius: 5px; border: 1px solid var(--line); flex: none; } .card .top span { margin-left: auto; }
   .bgs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; } .bgs button { width: 38px; min-width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; border: 1px solid var(--line); } .bgs button.on { outline: 3px solid var(--intent); outline-offset: 2px; }
   dialog input[type=color] { width: 52px; height: 40px; padding: 2px; margin: 0; cursor: pointer; }
@@ -783,7 +783,7 @@
 <dialog id="sharedDlg" aria-labelledby="sharedTitle">
   <h2 id="sharedTitle"></h2>
   <div id="sharedOut"></div>
-  <div class="row" style="position:sticky;bottom:-20px;background:var(--panel);padding:10px 0 20px;margin-bottom:-20px"><button type="button" class="primary" data-close>Check my own page</button></div>
+  <div class="row" style="position:sticky;bottom:-24px;background:var(--panel);padding:12px 0 24px;margin-bottom:-24px"><button type="button" class="primary" data-close>Check my own page</button></div>
 </dialog>
 <div id="help" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="card">
@@ -2015,7 +2015,7 @@ function recheckCard(v) {
 }
 function fixBar(v) {
   const L = v.why.issues, n = L.length, k = L.filter(i => isDone(v, i.id)).length; if (!n) return '';
-  const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Demo: original', link = !isDemo && linkOf.get(v.img), next = link ? 'check the link again' : 'add a new screenshot';
+  const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Example', link = !isDemo && linkOf.get(v.img), next = link ? 'check the link again' : 'add a new screenshot';
   return `<div class="fixbar"><b>${k} of ${n} fixed</b><div class="meter" aria-hidden="true"><i style="width:${k / n * 100}%"></i></div>
     <p class="hint">${k === n ? `All ticked off. ${next[0].toUpperCase() + next.slice(1)} to see your new score.` : k ? `Your score updates when you ${next}.` : `Tick each problem as you fix it on your page, then ${next} to see your new score.`}</p>
     ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed example</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
@@ -2209,7 +2209,7 @@ function renderResults() {
   const col = A.score >= 80 ? 'var(--good)' : A.score >= 50 ? 'var(--warn)' : 'var(--bad)';
   const verdict = A.score >= 80 ? 'Reads the way you meant.' : A.score >= 50 ? 'Close, but the order is off in places.' : 'People will notice things in a very different order than you planned.';
   res.innerHTML = `
-    <div id="score"><div id="scoreNum" style="color:${col}">${A.score}</div><div><b>Hierarchy match</b><div class="muted">${verdict}</div></div></div>
+    <div id="score"><div id="scoreNum" style="color:${col}">${A.score}</div><div><b>Order score</b><div class="muted">${verdict}</div></div></div>
     <div class="cols">
       <div><div class="t">You intended</div><ol>${state.els.map(e => `<li>${esc(e.label || 'Untitled')}</li>`).join('')}</ol></div>
       <div><div class="t">People will likely see</div><ol>${A.order.map(i => `<li>${esc(state.els[i].label || 'Untitled')}</li>`).join('')}</ol></div>
@@ -2517,7 +2517,7 @@ function renderVersions() {
       <div><div style="margin-bottom:2px">${esc(v.name)}${now !== null ? ` · <b>${now}</b>` : ''}${v.score !== null ? ` <span class="muted">· order ${v.score}</span>` : ''}</div><div class="bar"><i style="width:${now ?? 0}%;background:${color(now)}"></i></div></div>
       <span class="d" style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d === null ? '' : (d > 0 ? '+' : '') + d}</span>
     </div>`;
-  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Demo: original' ? '<button id="fixDemo" style="width:100%;margin-top:6px">Load the fixed example</button>' : '');
+  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Example' ? '<button id="fixDemo" style="width:100%;margin-top:6px">Load the fixed example</button>' : '');
   const fb = $('#fixDemo'); if (fb) fb.onclick = () => demo(true);
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
@@ -2529,7 +2529,7 @@ function loadFile(file, again, link) {
   const url = URL.createObjectURL(file), img = new Image();
   // their own page after the demo is a new design, not the demo's next version. The same goes for a link to a different page
   const last = state.img && linkOf.get(state.img);
-  if (curV()?.name.startsWith('Demo:') || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
+  if (/^(Demo: .*|Example|Example, fixed)$/.test(curV()?.name) || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
   const load = () => { if (link) linkOf.set(img, link); loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (link ? shortLink(link) : (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '')).slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
   img.onload = () => (again ? recheck(load) : load());
   img.src = url;
@@ -2682,7 +2682,7 @@ function demo(fixed) {
   const { c, boxes } = demoPage(fixed), img = new Image();
   img.onload = () => {
     if (fixed && state.versions.length) state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
-    loadImage(img, boxes, fixed ? { keepHistory: true, demoFixed: true, name: 'Demo: fixed' } : { name: 'Demo: original' });
+    loadImage(img, boxes, fixed ? { keepHistory: true, demoFixed: true, name: 'Example, fixed' } : { name: 'Example' });
   };
   img.src = c.toDataURL();
 }
@@ -4144,7 +4144,7 @@ function reportHtml(by, name) {
   const fixes = scored ? reportFixes() : [];
   return `<header><div><h1>${esc(name || 'Design review')}</h1><div>Page check and visual hierarchy report</div></div>
       <div style="text-align:right">${brand.logo ? `<img src="${brand.logo}" alt="" style="max-height:48px;max-width:180px;border:none"><br>` : ''}<b>${esc(by)}</b><div>${new Date().toLocaleDateString(undefined, { dateStyle: 'long' })}</div></div></header>
-    ${scored ? `<div class="top"><div class="num">${A.score}</div><div><b>Hierarchy match, out of 100</b><div>How closely the order people will likely notice things matches the order you intended.</div></div></div>
+    ${scored ? `<div class="top"><div class="num">${A.score}</div><div><b>Order score, out of 100</b><div>How closely the order people will likely notice things matches the order you intended.</div></div></div>
     <div class="orders"><div><b>Intended order</b><ol>${names(state.els.map((_, i) => i))}</ol></div><div><b>What people will likely see</b><ol>${names(A.order)}</ol></div></div>` : ''}
     ${W ? `<h2>What may stop people from ${GOALS[state.goal].wait}</h2><div class="top"><div class="num">${W.score}</div><div><b>Page score, out of 100</b><div>${grade(W.score)[1]}</div></div></div>
     <figure><img src="${pic('why')}" alt=""><figcaption>Numbers match the list below. The dashed blue box is the main button.</figcaption></figure>
