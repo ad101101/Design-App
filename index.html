@@ -293,6 +293,15 @@
   .x { position: sticky; top: 0; z-index: 3; float: right; display: grid; place-items: center; width: 40px; min-width: 40px; height: 40px; min-height: 40px; margin: -8px -8px 0 8px; padding: 0; background: var(--panel); } .x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } dialog h2:focus { outline: none; }
   .next { display: grid; margin-bottom: 14px; border-top: 1px solid var(--line); } .next button { padding: 10px 4px; border: none; border-bottom: 1px solid var(--line); border-radius: 0; background: none; text-align: left; line-height: 1.4; } .next button:hover { background: var(--panel2); } .next b, .next span:not(.lock) { display: block; } .next b { font-weight: 600; } .next span:not(.lock) { font-size: 13px; font-weight: 400; color: var(--muted); } .next .lock { background: var(--gold); opacity: 1; }
   #pickBtn.quiet { flex: none; min-height: 32px; padding: 2px 0; background: none; font-size: 13px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; } #pickBtn.quiet:hover { color: var(--text); }
+  /* what people tapped: orange dots, like everything people notice. The dashed box is Glance's guess */
+  .pplgrid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; margin-top: 14px; align-items: start; } @media (max-width: 700px) { .pplgrid { grid-template-columns: minmax(0, 1fr); } }
+  .pplpic { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; line-height: 0; border: 1px solid var(--line); } .pplpic img { display: block; max-width: 100%; max-height: 56vh; }
+  .pplpic i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: rgba(255,138,61,.6); border: 2px solid #ff8a3d; box-shadow: 0 0 0 1px #fff, 0 0 0 2px rgba(0,0,0,.5); }
+  .pplpic em { position: absolute; border: 3px dashed #fff; outline: 2px solid rgba(0,0,0,.7); border-radius: 6px; }
+  .pplbig { font-size: 20px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 12px; }
+  .pplrow { margin: 10px 0; } .pplrow > div:first-child { display: flex; justify-content: space-between; gap: 10px; } .pplrow small { display: block; color: var(--muted); font-size: 13px; } .pplrow .bar { height: 8px; margin-top: 4px; border-radius: 4px; background: var(--panel2); overflow: hidden; } .pplrow .bar i { display: block; height: 100%; background: var(--seen); }
+  #peopleMsg { position: sticky; bottom: -24px; margin: 10px 0 -24px; padding: 8px 0 20px; background: var(--panel); color: var(--text); } #peopleMsg:empty { display: none; }
+  #peopleDlg .row { flex-wrap: wrap; } #peopleDlg select { width: 100%; margin-top: 4px; } .pplgrid h3 { margin: 0 0 6px; }
   .saved { display: flex; gap: 8px; align-items: center; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); margin-top: 6px; }
   .saved img { width: 52px; height: 38px; object-fit: cover; object-position: top; border-radius: 4px; flex: none; }
   .saved input { flex: 1; min-width: 0; background: transparent; border: none; color: var(--text); font: inherit; padding: 4px; }
@@ -418,6 +427,7 @@
         <button id="blankBtn" role="menuitem" title="Start with an empty page, a post, a story or a slide">New blank page</button>
         <button id="saveMenuBtn" class="picmenu" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
         <button id="openSavedBtn" role="menuitem">Open saved designs</button>
+        <button id="answersBtn" role="menuitem" title="What people noticed first in the tests you sent" style="display:none">Open test answers</button>
         <hr class="picmenu">
         <button id="vidExport" role="menuitem" title="Save the video with your changes in it" disabled>Export video</button>
         <button id="exportBtn" class="picmenu" role="menuitem">Export PNG</button>
@@ -435,6 +445,7 @@
         <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
         <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
         <button id="glanceBtn" role="menuitem">1-second test</button>
+        <button id="peopleBtn" role="menuitem" title="Send a link. People look at your design for 5 seconds, then tap what they noticed first">Test with real people</button>
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
       </div>
     </div>
@@ -525,7 +536,7 @@
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
           <div class="also"><label class="btn" for="file">Upload a screenshot</label><button id="vidBtn2">Upload a video</button><button id="recBtn2">Record yourself</button></div>
           <p class="eg">No page yet? <button type="button" id="demoBtn2">Try an example</button></p>
-          <p class="fine">You can also drop or paste a picture here. Videos can be 3 minutes long. What you add stays on your device unless you use Fix it with AI.</p>
+          <p class="fine">You can also drop or paste a picture here. Videos can be 3 minutes long. What you add stays on your device unless you use Fix it with AI or Test with real people.</p>
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
@@ -596,7 +607,7 @@
     </details>
 
     <details class="sec" data-sec="about"><summary><span>How Glance works</span></summary>
-    <p class="hint">Glance predicts what the eye is drawn to before reading: things that are big, colorful, different from what's around them, or near the top left and center. It's a quick estimate, not eye tracking, and it runs in your browser. Your images and videos stay on your device unless you use Fix it with AI.</p>
+    <p class="hint">Glance predicts what the eye is drawn to before reading: things that are big, colorful, different from what's around them, or near the top left and center. It's a quick estimate, not eye tracking, and it runs in your browser. Your images and videos stay on your device unless you use Fix it with AI or Test with real people.</p>
     </details>
     <p class="hint legal"><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a> · <a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a> · <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></p>
     <div id="vidSide">
@@ -776,6 +787,12 @@
   <p class="hint" id="shareMsg" role="status" style="margin:8px 0 0"></p>
   <div class="row"><button type="button" data-close>Close</button><button type="button" id="shareSend" hidden>Send…</button><button type="button" class="primary" id="shareCopy">Copy link</button></div>
 </dialog>
+<dialog id="peopleDlg" class="wide" aria-labelledby="peopleTitle">
+  <h2 id="peopleTitle">Test with real people</h2>
+  <div id="peopleOut"></div>
+  <p class="hint" id="peopleMsg" role="status"></p>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
 <dialog id="sharedDlg" aria-labelledby="sharedTitle">
   <h2 id="sharedTitle"></h2>
   <div id="sharedOut"></div>
@@ -822,7 +839,7 @@
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>Add to picture</b> to edit it: add text, shapes, icons, pictures and drawings, or move parts of the page itself. Watch the score change, then <b>Save picture</b>.</li>
     </ol>
-    <p class="hint" style="margin-top:12px">Your images and videos stay on your device unless you use Fix it with AI.</p>
+    <p class="hint" style="margin-top:12px">Your images and videos stay on your device unless you use Fix it with AI or Test with real people.</p>
     <button class="primary" id="helpClose" style="width:100%;margin-top:6px">Got it</button>
   </div>
 </div>
@@ -3812,6 +3829,7 @@ const FREE_TOUR = [
   ['#compareBtn', 'Compare versions', 'Once you have two versions, this shows them side by side.'],
   ['#adBtn', 'Ad match', 'Add the ad, post or email that sends people to your page. Glance checks if the page looks like it, so people know they are in the right place.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
+  ['#peopleBtn', 'Test with real people', 'Makes a link to send to people. They look at your design for 5 seconds, then tap what they noticed first. You see all their answers next to Glance’s guess.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
   ['#whyShare', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
@@ -5796,7 +5814,134 @@ function renderScroll() {
   else tips.push(['', 'Box the parts that matter', 'Draw boxes on the design, or use Edit, then Auto-find elements, to see how many visitors reach each one.']);
   box.innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${t}</b><div>${why}</div></div>`).join('') + '<p class="hint" style="margin-top:8px">These are estimates from typical scrolling, not your own visitors. Real numbers depend on your page and where people come from.</p>';
 }
-render(); renderList(); update(); renderWhy(); restore(); openShared();
+
+/* ---------- test with real people: a link, 5 seconds, one tap (test.html and functions/api/test.js) ---------- */
+const PPL_API = SHOT_API.replace('/shot', '/test'), PPL_KEY = 'glance:tests', PPL_DAYS = 30;
+const PPL_ERR = {
+  limit: 'You have made 10 tests today, which is the most for one day. Try again tomorrow.',
+  full: "Glance's test storage is full right now. Try again in a few days.",
+  gone: 'This test has ended. Tests are deleted after 30 days, or when their owner deletes them.',
+};
+let ppl = null; // the test on screen: { id, key, name, at, data }
+const pplAll = () => { const L = store.get(PPL_KEY); return (Array.isArray(L) ? L : []).filter(t => t && t.id && t.key && Date.now() - t.at < PPL_DAYS * DAY); };
+const pplSay = t => { $('#peopleMsg').textContent = t; };
+const pplHome = () => (/(^|\.)glance-design\.pages\.dev$|^localhost$/.test(location.hostname) ? location.origin : 'https://glance-design.pages.dev');
+const pplLink = t => `${pplHome()}/test#${t.id}`;
+function pplMenu() { $('#answersBtn').style.display = pplAll().length ? '' : 'none'; }
+async function pplAsk(body) {
+  try { const r = await fetch(PPL_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); }
+  catch (e) { return { error: 'unavailable' }; }
+}
+const pplErr = e => PPL_ERR[e] || "That didn't work. Check your connection and try again.";
+function pplScreen() {
+  // the first screen of the design, because that is all people see in five seconds
+  const v = curV(), src = v.layers?.length ? finished() : state.img, h = Math.round(Math.min(src.height * (state.fold || 1), src.width * 2.2));
+  const k = Math.min(1, 1200 / src.width, 1600 / h), c = document.createElement('canvas'); c.width = Math.max(40, Math.round(src.width * k)); c.height = Math.max(40, Math.round(h * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, src.width, h, 0, 0, c.width, c.height);
+  return { c, part: h / src.height };
+}
+function pplParts(c, part) {
+  // your own boxes first, then what Glance finds, in the order it expects people to notice them
+  const own = state.els.filter(e => e.y + e.h / 2 < part).slice(0, 8).map(e => { const x = Math.max(0, e.x), y = Math.max(0, e.y / part); return { n: e.label || 'Untitled', x, y, w: Math.min(1, e.x + e.w) - x, h: Math.min(1, (e.y + e.h) / part) - y }; }).filter(e => e.w > 0 && e.h > 0);
+  const keep = [state.sal, state.lum];
+  state.sal = computeSaliency(c); state.lum = buildLum(c);
+  try {
+    const used = new Set(own.map(p => p.n)), all = [...own];
+    for (const b of autoFind(state.sal, state.lum, own, Math.max(3, 9 - own.length))) {
+      const base = guessName(b); let n = base, k = 2; while (used.has(n)) n = `${base} ${k++}`;
+      used.add(n); all.push({ n, ...b });
+    }
+    if (!all.length) { const p = gazePath(state.sal)[0] || { x: 0.5, y: 0.5 }, x = Math.max(0, Math.min(0.75, p.x - 0.125)), y = Math.max(0, Math.min(0.75, p.y - 0.125)); all.push({ n: 'The strongest spot', x, y, w: 0.25, h: 0.25 }); }
+    const r4 = n => Math.min(1, Math.max(0, Math.round(n * 1e4) / 1e4));
+    return all.map(p => ({ p, s: regionStats(state.sal, p).score })).sort((a, b) => b.s - a.s).map(({ p }) => ({ n: p.n.slice(0, 40), x: r4(p.x), y: r4(p.y), w: r4(p.w), h: r4(p.h) }));
+  } finally { [state.sal, state.lum] = keep; }
+}
+function openPeople() {
+  if (!state.img) return;
+  ppl = null; pplSay('');
+  const { c } = pplScreen(), pic = shrink(c, 520); pic.style.cssText = 'display:block;max-width:100%;max-height:44vh;margin:0 auto;border:1px solid var(--line)';
+  $('#peopleOut').innerHTML = `<div class="pplgrid"><div id="pplPic"></div><div>
+    <p style="margin-top:0">Send a link to people who haven't seen your design. They look at it for <b>5 seconds</b>, then tap what they noticed first. You see every answer next to Glance's guess.</p>
+    <p class="hint">This puts the picture you see here online, with the names of its boxes. Anyone with the link can see the picture. It's deleted after 30 days, or as soon as you delete the test. Leave out anything private.</p>
+    <button type="button" class="primary" id="pplMake" style="width:100%">Make the link</button></div></div>`;
+  $('#pplPic').append(pic); $('#peopleDlg').showModal();
+}
+async function pplMake(btn) {
+  btn.disabled = true; pplSay('Making your link…'); await breathe();
+  const { c, part } = pplScreen(), parts = pplParts(c, part), name = curV().name;
+  let pic = ''; for (const q of [0.86, 0.74, 0.6, 0.45, 0.3]) { pic = c.toDataURL('image/jpeg', q).split(',')[1]; if (pic.length < 460000) break; }
+  const r = await pplAsk({ do: 'create', pic, w: c.width, h: c.height, parts });
+  if (r.error) { btn.disabled = false; pplSay(pplErr(r.error)); return; }
+  const t = { id: r.id, key: r.key, name, at: Date.now() }; store.set(PPL_KEY, [t, ...pplAll()].slice(0, 60)); pplMenu();
+  ppl = { ...t, data: { w: c.width, h: c.height, parts, taps: [], ends: t.at + PPL_DAYS * DAY, pic } }; if ($('#peopleDlg').open) { pplShow(); pplSay('Your link is ready.'); }
+}
+function pplCount({ parts, taps }) {
+  // each tap belongs to the smallest part under it, with a little room around small ones
+  const hit = parts.map(() => 0); let other = 0, none = 0;
+  for (const t of taps) {
+    if (!t) { none++; continue; }
+    let best = -1; parts.forEach((p, i) => { const s = 0.015; if (t[0] >= p.x - s && t[0] <= p.x + p.w + s && t[1] >= p.y - s && t[1] <= p.y + p.h + s && (best < 0 || p.w * p.h < parts[best].w * parts[best].h)) best = i; });
+    if (best < 0) other++; else hit[best]++;
+  }
+  return { hit, other, none };
+}
+const pplTh = i => ['first', 'second', 'third'][i];
+function pplShow() {
+  const t = ppl, d = t.data, n = d.taps.length, { hit, other, none } = pplCount(d), all = pplAll(), own = all.some(a => a.id === t.id);
+  const top = Math.max(...hit), firsts = hit.filter(h => h === top).length, lead = hit.indexOf(top), of = k => `${k} of ${n}`, folks = n === 1 ? 'person' : 'people';
+  const rows = d.parts.map((p, i) => ({ n: p.n, k: hit[i], i })).filter(r => r.k || r.i < 3).sort((a, b) => b.k - a.k || a.i - b.i);
+  if (other) rows.push({ n: 'Somewhere else', k: other, i: 9 }); if (none) rows.push({ n: 'Nothing stood out', k: none, i: 9 });
+  const big = !n ? 'No answers yet' : !top || Math.max(other, none) >= top ? 'People don’t agree on one clear part yet' : firsts > 1 ? 'It’s a tie so far' : `${of(top)} ${folks} noticed “${esc(d.parts[lead].n)}” first`;
+  $('#peopleOut').innerHTML = `${own && all.length > 1 ? `<label class="field">Test <select id="pplPick">${all.map(a => `<option value="${esc(a.id)}" ${a.id === t.id ? 'selected' : ''}>${esc(String(a.name || 'Design'))}, ${new Date(a.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</option>`).join('')}</select></label>` : ''}
+    <div class="pplgrid"><div><div class="pplpic"><img src="data:image/jpeg;base64,${d.pic}" alt="The design people saw">${(p => `<em style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.w * 100}%;height:${p.h * 100}%"></em>`)(d.parts[0])}${d.taps.filter(Boolean).map(([x, y]) => `<i style="left:${x * 100}%;top:${y * 100}%"></i>`).join('')}</div>
+      <p class="hint" style="text-align:center">${n ? 'Orange dots are where people tapped. ' : ''}The dashed box is what Glance guessed they notice first.</p>
+      <label class="field">Link for people to answer <input id="pplUrl" readonly value="${esc(pplLink(t))}"></label>
+      <button type="button" class="primary" id="pplCopy" style="width:100%">Copy link</button></div>
+    <div><p class="pplbig">${big}</p>
+      ${n ? `<p>Glance's first guess, “${esc(d.parts[0].n)}”, was right for <b>${of(hit[0])}</b>.${d.parts.length > 3 ? ` One of its top three was right for <b>${of(hit[0] + hit[1] + hit[2])}</b>.` : ''}</p>
+      ${rows.map(r => `<div class="pplrow"><div><span>${esc(r.n)}</span><b>${r.k}</b></div><div class="bar"><i style="width:${r.k / n * 100}%"></i></div>${r.i < 3 ? `<small>Glance guessed this ${pplTh(r.i)}</small>` : ''}</div>`).join('')}
+      ${n < 10 ? `<p class="hint">${n < 5 ? 'This can still change a lot. ' : ''}Try to get at least 10 answers before you change your design.</p>` : ''}` : '<p>Send the link to people who haven’t seen your design, then come back here. In Glance, it’s under <b>File</b>, then <b>Open test answers</b>.</p>'}
+      <div class="row"><button type="button" id="pplNew">Check for new answers</button><button type="button" id="pplKey">Copy my private link</button></div>
+      <p class="hint" style="margin:10px 0 0">Your private link opens these answers on another device. Anyone who has it can also delete the test, so keep it to yourself. The test ends on ${new Date(d.ends).toLocaleDateString([], { month: 'long', day: 'numeric' })}.</p>
+      <button type="button" id="pplDel" style="width:100%;margin-top:10px">Delete this test</button></div></div>`;
+}
+let pplTurn = 0;
+async function pplLoad(t, quiet) {
+  const turn = ++pplTurn, had = ppl?.id === t.id ? ppl.data : null; if (!quiet) pplSay('Getting the answers…');
+  const r = await pplAsk({ do: 'results', id: t.id, key: t.key, pic: !had });
+  if (turn !== pplTurn || !$('#peopleDlg').open) return; // another test was opened meanwhile
+  if (r.error) { if (!quiet) pplSay(pplErr(r.error)); if (r.error === 'gone') { store.set(PPL_KEY, pplAll().filter(a => a.id !== t.id)); pplMenu(); } return; }
+  const more = r.taps.length - (had ? had.taps.length : 0); if (quiet && !more) return;
+  ppl = { ...t, data: { pic: had?.pic, ...r } }; pplShow(); pplSay(had && !quiet ? (more > 0 ? `${more} new answer${more === 1 ? '' : 's'}.` : 'No new answers yet.') : '');
+}
+function openAnswers(t) { ppl = null; $('#peopleOut').innerHTML = ''; if (!$('#peopleDlg').open) $('#peopleDlg').showModal(); pplLoad(t); }
+$('#peopleBtn').addEventListener('click', openPeople);
+$('#answersBtn').addEventListener('click', () => { const t = pplAll()[0]; if (t) openAnswers(t); });
+$('#peopleOut').addEventListener('change', e => { if (e.target.id === 'pplPick') openAnswers(pplAll().find(t => t.id === e.target.value)); });
+$('#peopleOut').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'pplMake') pplMake(b);
+  if (b.id === 'pplCopy' || b.id === 'pplKey') {
+    const ok = await copyText(b.id === 'pplCopy' ? pplLink(ppl) : `${pplHome()}/#answers=${ppl.id}.${ppl.key}`, $('#peopleDlg'));
+    pplSay(ok ? 'Copied.' : "Couldn't copy it for you. Tap the link and copy it yourself.");
+  }
+  if (b.id === 'pplNew') pplLoad(ppl);
+  if (b.id === 'pplDel') {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete the picture and all answers?'; setTimeout(() => { b.textContent = 'Delete this test'; delete b.dataset.sure; }, 4000); return; }
+    const t = ppl, r = await pplAsk({ do: 'delete', id: t.id, key: t.key }); if (r.error && r.error !== 'gone') { pplSay(pplErr(r.error)); return; }
+    pplTurn++; store.set(PPL_KEY, pplAll().filter(a => a.id !== t.id)); pplMenu(); ppl = null; $('#peopleOut').innerHTML = ''; pplSay('Deleted. The link no longer works.');
+  }
+});
+$('#peopleOut').addEventListener('focusin', e => { if (e.target.id === 'pplUrl') e.target.select(); });
+addEventListener('focus', () => { if (ppl && $('#peopleDlg').open) pplLoad(ppl, true); }); // back from sending the link: show new answers
+$('#peopleDlg').addEventListener('close', () => { pplTurn++; ppl = null; if (location.hash.startsWith('#answers=')) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* some viewers block this */ } });
+function openPrivate() { // the owner's private link, opened on this or another device
+  const m = /^#answers=([a-z0-9]{12})\.([a-z0-9]{24})$/.exec(location.hash); if (!m) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  openAnswers(pplAll().find(t => t.id === m[1]) || { id: m[1], key: m[2] });
+}
+addEventListener('hashchange', openPrivate); pplMenu();
+render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate();
 })();
 </script>
 </body>
