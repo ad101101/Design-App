@@ -25,7 +25,7 @@
 3. **See an improved page**: your page next to a copy with fixes drawn in, both scored by the same check.
 4. **Fix it and check again**: tick off each problem as you fix it, then check your link again or add a new screenshot to see your new score.
 
-It's made for small business owners, freelancers and students who can't pay for a designer or user testing.
+It's made for small business owners and freelancers who can't pay for a designer or user testing.
 
 ## Features
 
@@ -175,7 +175,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Fold-away sections**: click any heading on the right side (What's stopping people, Mark what matters, How it actually reads, Fixes, Versions, Saved designs, About) to open or close it. Closed sections still show a quick summary, like *Score 0* or *2 to fix*, and Glance remembers which ones you left open
 - **Tidy toolbar**: actions on the top row, and all the views plus zoom in one bar underneath
 - **Three ways to add a design**: tap **Upload**, drag and drop an image, or paste a screenshot with **Ctrl+V** (**⌘+V** on Mac)
-- **Example ad**: **Try it with an example ad** on the first screen shows a made-up lamp ad out in the world
+- **Example ad**: **File → Try an example ad** shows a made-up lamp ad out in the world
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI** or **Test with real people**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
@@ -191,6 +191,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Real life** (under **More**): see your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can't read there and gives the size or color that fixes each one. It's an estimate, not a lab measurement
 - **Find a tool**: press **Ctrl+K** (**⌘+K** on Mac) and type what you want, like *heatmap*, *crop* or *contrast*
 - **Neutral colors**: Glance itself is black, white and gray, so it doesn't change how your design's colors look
+- **Before and after**: the first screen also shows the example page before and after its fixes, with both scores
 - **Live example**: the first screen shows a sample page through a lens you can move, with the heatmap, squint, grayscale or color blind view inside it
 
 ## Glance Pro
