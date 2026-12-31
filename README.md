@@ -137,6 +137,17 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
+### Quick edits
+In the **Edit** menu, all free. Apart from **Change the words**, which opens the editor, each one shows a preview first and opens as a new version, so you can always go back.
+
+- **Change the words**: tap a headline, a button or any other line on your page and type new words. The old ones are covered with the color behind them. Glance can't read the letters or copy the font, so check the size and pick a font that fits
+- **Swap a color**: pick a color on your page and change it everywhere, soft edges included
+- **Light and color**: an automatic fix, or brightness, contrast, color strength, warmth and sharpness
+- **Dark version**: light areas turn dark and dark words turn light, while colored buttons stay. Photos with a lot of white or gray in them can look odd
+- **Resize** to exact pixels, **Turn and flip**, or **straighten** a crooked picture
+- **Add space around it**, with round corners if you like
+- **Join another picture** next to it, above it or below it, for a before and after
+
 ### Every ad size
 **Edit → Every ad size** shows one design as a story, a portrait and a square post, a wide screen, and rectangle, billboard, leaderboard and skyscraper banners. On a plain background it moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole. It tells you when words get too small. Seeing them is free, and downloading them is part of Pro.
 
@@ -155,7 +166,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Blank pages**: **File → New blank page** starts from an empty web page, post, story, slide, poster or your own size
 - **Frames and downloads**: put the design in a browser, phone or tablet frame, or download it as PNG, JPG or WebP at up to 3x size, with or without the page behind
 - **Copy style**, duplicate, copy and paste, undo and redo
-- **Shortcuts**: **P** pen, **H** highlighter, **E** eraser, **R** box, **C** circle, **L** line, **A** arrow, **S** star, **Y** triangle, **T** text, **B** button, **M** move a part of the page, **I** pick a color, **K** measure, **G** grid, **X** crop, **V** stop. The full list is under **Help → Shortcuts**
+- **Shortcuts**: **P** pen, **H** highlighter, **E** eraser, **R** box, **C** circle, **L** line, **A** arrow, **S** star, **Y** triangle, **T** text, **B** button, **W** change the words, **M** move a part of the page, **I** pick a color, **K** measure, **G** grid, **X** crop, **V** stop. The full list is under **Help → Shortcuts**
 - **Still editable later**: what you added comes back when you reload or open a saved design. If a design is too big for your browser's storage, it comes back as one flat picture. **Save this design** has more room
 - **Save picture** downloads the clean design, without boxes or heatmap
 
@@ -168,7 +179,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI** or **Test with real people**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, test with real people, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, quick edits, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, test with real people, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
 - **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
