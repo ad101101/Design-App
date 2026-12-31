@@ -54,7 +54,7 @@ Glance finds your main button and text by itself, then looks for these problems:
 
 - **Colors that work**: for hard-to-read text, Glance gives you the closest color that passes, with a before and after sample
 - **Tap a problem** to see where it is on your page, or tap a marked spot to read about it
-- **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **← Back to my page** or **✕ Close**, or press **Esc**, to go back
+- **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **✕ Close**, or press **Esc**, to go back
 - **Not a web page?** If a picture has no text or buttons, like a drawing or a photo, Glance says so and points to the tools that work on any picture
 - **Wrong button? Choose it**: tap the right button or draw a box around it. To remove your box, tap its **✕**, **Remove my box** or the empty space around the picture, or press **Delete**. **Undo** works too
 - **Fix checklist**: tick **Fixed** next to each problem as you fix it on your page, then tap **Check my link again** or **Upload my new screenshot**. Glance shows your old and new score, which problems are gone, which are still there and which are new. If you ticked something off but Glance still sees it, it tells you. Your ticks are still there when you come back later
@@ -161,7 +161,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report, share my score), **Edit** (undo, add to picture, auto-find), **Check** (1-second test, compare versions), **Pro** and **Help** (tutorial, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture), **Check** (make it first, ad match, 1-second test, compare versions), **Pro** (once you have it) and **Help** (tutorial, shortcuts) menus that drop down
 - **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
 - **Remembers your work**: close the tab or reload, and your design, boxes and ticked-off problems come back
@@ -169,7 +169,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
 - **Light and dark mode**: follows your phone or computer's setting, or switch it with the button at the top
 - **Make it first**: pick any part of your design, and Glance finds the smallest change in size, color or surroundings that makes people notice it first, with the exact numbers. Tap **Use this** to keep it as a new version
-- **Real life test**: see your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can't read there and gives the size or color that fixes each one. It's an estimate, not a lab measurement
+- **Real life** (under **More**): see your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can't read there and gives the size or color that fixes each one. It's an estimate, not a lab measurement
 - **Find a tool**: press **Ctrl+K** (**⌘+K** on Mac) and type what you want, like *heatmap*, *crop* or *contrast*
 - **Neutral colors**: Glance itself is black, white and gray, so it doesn't change how your design's colors look
 - **Live example**: the first screen shows a sample page through a lens you can move, with the heatmap, squint, grayscale or color blind view inside it
@@ -190,7 +190,7 @@ Everything above is free. **Glance Pro** is a one-time **$5** upgrade (no subscr
 - **PDF report**: a clean report with your own name or studio on it, your page score and every problem found, your match score, the marked-up design, the heatmap, the gaze path, the layout map and every fix, ready to send to a client
 - **All views**: your design, heatmap, gaze path, squint, grayscale, color blindness views and layout map together in one picture
 
-Pro tools are gold and live in the **Pro** menu. They show a 🔒 until you turn Pro on.
+Tap **Go Pro** to see every Pro tool. Once you turn Pro on, that button becomes a **Pro** menu with the tools in it.
 
 **To turn it on:** tap **Go Pro**, tap **Buy now** to get it on [Gumroad](https://apikeys.gumroad.com/l/glance-pro), then paste the license key from your receipt. The same key works on your other devices. Glance then offers a tour of how everything works. You can take it again from **⭐ Pro**.
 

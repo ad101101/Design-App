@@ -215,7 +215,6 @@
   .aiw s { display: block; color: var(--muted); } .row2 { display: flex; gap: 8px; margin: 10px 0; } .row2 > * { flex: 1; }
   .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
-  .tryit { display: grid; gap: 8px; } .tryit button { text-align: left; padding: 8px 12px; font-size: 15px; line-height: 1.35; } .tryit span { display: block; font-size: 13px; color: var(--muted); }
   .swap { display: flex; align-items: center; gap: 8px; margin-top: 8px; } .swap span { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); font-weight: 600; } .swap i { font-style: normal; } .swap small { color: var(--muted); }
   .ask { margin: 0 0 10px; padding-left: 18px; } .ask li { margin: 5px 0; }
   .seg.goalseg { display: flex; } .goalseg button { flex: 1 1 auto; padding: 6px 4px; font-size: 14px; white-space: nowrap; }
@@ -251,7 +250,7 @@
   .seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--panel2); }
   .seg > button, .toolbar .seg > button { min-height: 36px; border-radius: 7px; border: none; background: transparent; font-size: 14px; }
   .seg > button:hover { background: var(--on); } .seg > button.on, .seg > button.on:hover { background: var(--ink); color: var(--onink); }
-  .phoneonly { display: none !important; } #moreViews .mbtn { min-height: 42px; font-size: 14px; background: var(--panel2); } #moreViews .mbtn.on { background: var(--ink); color: var(--onink); }
+  #moreViews .mbtn { min-height: 42px; font-size: 14px; background: var(--panel2); } #moreViews .mbtn.on { background: var(--ink); color: var(--onink); }
   #moreViews .mlist > button.on { background: var(--on); color: var(--text); font-weight: 600; }
   .viewbar button { padding-left: 11px; padding-right: 11px; }
   select { background: var(--panel2); color: var(--text); border: 1px solid var(--line); padding: 6px 8px; min-height: 42px; border-radius: 8px; font: inherit; font-size: 15px; cursor: pointer; }
@@ -284,7 +283,9 @@
   dialog input { display: block; width: 100%; margin-top: 4px; background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font: inherit; }
   dialog .row { display: flex; gap: 8px; margin-top: 12px; } dialog .row > * { flex: 1; text-align: center; } dialog .row > .field { text-align: left; }
   a.btn { text-decoration: none; display: inline-block; }
-  a { color: inherit; } dialog .row:not(:has(> :not([hidden]))) { display: none; } dialog .field button { margin-top: 6px; } #testForm + .hint { margin-top: 12px; } body.pro #proBtn { background: var(--panel2); color: var(--text); } body.pro #proBtn::before { background: var(--gold); } body.pro #proBtn:hover { background: var(--on); }
+  a { color: inherit; } dialog .row:not(:has(> :not([hidden]))) { display: none; } dialog .field button { margin-top: 6px; } #testForm + .hint { margin-top: 12px; }
+  /* one Pro button at a time: Go Pro before buying, the menu with the tools after. Menus also leave out what the screen already offers */
+  body.pro #proBtn, body:not(.pro) .promenu, body.home:not(.video) .mlist > .onpage, body.video #vidBtn, body:has(#edMain:not([hidden])) #editMenu { display: none; }
   #proMsg { margin: 0 0 10px; font-size: 14px; } #proMsg:empty { display: none; }
   #proDlg { width: min(680px, calc(100vw - 24px)); } .price { margin: 0 0 14px; color: var(--muted); } .price b { margin-right: 4px; font-size: 34px; font-weight: 650; letter-spacing: -0.04em; color: var(--text); }
   .perks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px 24px; list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); } .perks li { margin: 0; } .perks b, .perks span { display: block; } .perks span { font-size: 13px; color: var(--muted); }
@@ -382,7 +383,7 @@
     .toolbar > * { flex: none; }
     body > header { flex-wrap: wrap; padding: 8px 12px; } body > header #toolbar { order: 1; flex: 1 0 100%; } #findBtn { margin-left: auto; min-width: 48px; width: 48px; padding: 0; justify-content: center; } #findBtn span, #findBtn kbd { display: none; } .icon { width: 48px; }
     .seg > button, .toolbar .seg > button { min-height: 44px; }
-    .wideonly { display: none !important; } .phoneonly { display: flex !important; } .viewbar { padding: 8px 10px; gap: 4px; } .viewbar .seg { flex: 1 1 auto; } .viewbar .seg button { flex: 1; padding: 4px 6px; font-size: 13px; } #moreViews .mbtn { min-height: 48px; padding: 4px 8px; font-size: 13px; }
+    .viewbar { padding: 8px 10px; gap: 4px; } .viewbar .seg { flex: 1 1 auto; } .viewbar .seg button { flex: 1; padding: 4px 6px; font-size: 13px; } #moreViews .mbtn { min-height: 48px; padding: 4px 8px; font-size: 13px; }
     @media (max-width: 380px) { .viewbar { padding: 8px 6px; } .viewbar .seg button, #moreViews .mbtn { padding: 4px 3px; font-size: 12.5px; } }
     #zoomSeg { right: 8px; bottom: 8px; padding: 2px; } #zoomSeg button { min-height: 34px; padding: 2px 8px; font-size: 13px; }
     aside { border-left: none; border-top: 1px solid var(--line); }
@@ -409,11 +410,11 @@
     <input type="file" id="recheckFile" accept="image/*">
     <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">File</button>
       <div class="mlist" role="menu" aria-label="File">
-        <button id="linkBtn" role="menuitem">Check a link</button>
-        <label class="btn" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
-        <button id="vidBtn" role="menuitem">Upload a video</button>
-        <button id="recBtn" role="menuitem" title="Record with your camera or only your voice, and open recordings you made before">Record yourself</button>
-        <button id="demoBtn" role="menuitem">Try an example</button>
+        <button id="linkBtn" class="onpage" role="menuitem">Check a link</button>
+        <label class="btn onpage" for="file" role="menuitem">Upload a screenshot<small>Ctrl+V</small></label>
+        <button id="vidBtn" class="onpage" role="menuitem">Upload a video</button>
+        <button id="recBtn" class="onpage" role="menuitem" title="Record with your camera or only your voice, and open recordings you made before">Record yourself</button>
+        <button id="demoBtn" class="onpage" role="menuitem">Try an example</button>
         <button id="blankBtn" role="menuitem" title="Start with an empty page, a post, a story or a slide">New blank page</button>
         <button id="saveMenuBtn" class="picmenu" role="menuitem" title="Keep this design and its boxes in your browser">Save this design</button>
         <button id="openSavedBtn" role="menuitem">Open saved designs</button>
@@ -421,26 +422,23 @@
         <button id="vidExport" role="menuitem" title="Save the video with your changes in it" disabled>Export video</button>
         <button id="exportBtn" class="picmenu" role="menuitem">Export PNG</button>
         <button id="copyBtn" class="picmenu" role="menuitem">Copy report</button>
-        <button id="shareBtn" class="picmenu" role="menuitem" title="Make a link to your score and fixes that anyone can open" disabled>Share my score</button>
       </div>
     </div>
-    <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit</button>
+    <div class="menu picmenu" id="editMenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit</button>
       <div class="mlist" role="menu" aria-label="Edit">
         <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
         <button id="editBtn" role="menuitem" title="Edit your design: text, shapes, icons, pictures, paint, and moving parts of the page">Add to picture</button>
-        <button id="autoBtn" role="menuitem" title="Find the main elements for you">Auto-find elements</button>
       </div>
     </div>
     <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check</button>
       <div class="mlist" role="menu" aria-label="Check">
         <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
         <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
-        <button id="realBtn" role="menuitem" title="Your design in sunlight, across the room and without glasses, and the words people can't read there">Real life test</button>
         <button id="glanceBtn" role="menuitem">1-second test</button>
         <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
       </div>
     </div>
-    <div class="menu picmenu keep"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro</button>
+    <div class="menu picmenu keep promenu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro</button>
       <div class="mlist" role="menu" aria-label="Pro">
         <button id="aiBtn" class="gold" role="menuitem" title="AI writes a better headline, button and text, and makes the design fixes on a copy of your page.">Fix it with AI<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
         <button id="rivalBtn" class="gold" role="menuitem" title="Your page next to theirs: both scores, and what they do better.">Compare with a competitor<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
@@ -451,11 +449,13 @@
         <button data-view="layout" class="gold" role="menuitem" title="Where the header, title and other parts should go">Layout map<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
         <button id="reportBtn" class="gold" role="menuitem" title="A client-ready report with your name on it">PDF report<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
         <button id="sheetBtn" class="gold" role="menuitem" title="Every view of your design in one picture">All views<span class="lock" role="img" aria-label="locked, needs Pro"></span></button>
+        <hr>
+        <button id="proSetBtn" class="gold" role="menuitem">Your Pro license</button>
       </div>
     </div>
     <div class="menu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Help</button>
       <div class="mlist" role="menu" aria-label="Help">
-        <button id="tutBtn" role="menuitem" title="A step-by-step walk through every button">Tutorial</button>
+        <button id="tutBtn" class="onpage" role="menuitem" title="A step-by-step walk through every button">Tutorial</button>
         <button id="helpBtn" role="menuitem" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts<small>?</small></button>
       </div>
     </div>
@@ -482,14 +482,12 @@
     <div class="toolbar viewbar">
       <div class="seg" role="group" aria-label="View">
         <button data-view="why" class="on" title="Numbered problems on your page">Problems</button>
-        <button data-view="better" title="Your page next to a copy with the fixes drawn in">Improved</button>
         <button data-view="original" title="The order people notice things">Boxes</button>
         <button data-view="heat">Heatmap</button>
-        <button data-view="gaze" class="wideonly" title="Where the eye likely goes in the first few seconds">Gaze path</button>
+        <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
       </div>
       <div class="menu" id="moreViews"><button class="mbtn" aria-haspopup="true" aria-expanded="false">More</button>
         <div class="mlist" role="menu" aria-label="More views">
-          <button data-view="gaze" class="phoneonly" role="menuitem">Gaze path</button>
           <button data-view="real" role="menuitem" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
           <button data-view="thumb" role="menuitem" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
           <button data-view="scroll" role="menuitem" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
@@ -575,8 +573,7 @@
     <p class="hint">Drag on the design to box an element. The list order is the order you <b>intend</b> people to notice them. Use the arrows to reorder.</p>
     <div class="legend"><span><span class="badge b-intent">1</span> intended</span><span><span class="badge b-seen">1</span> perceived</span></div>
     <div id="elList"><p class="hint muted">No elements yet.</p></div>
-    <button id="autoBtn2" style="width:100%">Auto-find elements</button>
-    <button id="firstBtn2" style="width:100%;margin-top:6px">Make one of these first</button>
+    <button id="autoBtn" style="width:100%">Auto-find elements</button>
     </details>
 
     <details class="sec" data-sec="reads"><summary><span>2 · How it actually reads</span><span class="sum" id="sumReads"></span></summary>
@@ -594,8 +591,7 @@
     </details>
 
     <details class="sec" data-sec="saved"><summary><span>Saved designs</span><span class="sum" id="sumSaved"></span></summary>
-    <button id="saveBtn" style="width:100%">Save this design</button>
-    <p class="hint" id="saveMsg" role="status" style="margin:6px 0 0"></p>
+    <p class="hint" id="saveMsg" role="status" style="margin:0">Save a design from the File menu to keep it here.</p>
     <div id="savedList"></div>
     </details>
 
@@ -651,7 +647,7 @@
     <p>Pro is on in this browser. Thank you! To use it on another device, paste the same license key there.</p>
     <p id="tourOffer"><b>New here?</b> Take a tour of how everything works, including your Pro features.</p>
     <button type="button" class="primary" id="tourBtn" style="width:100%">Show me how it works</button>
-    <div class="row"><button type="button" id="proOff">Remove from this browser</button><button type="button" data-close>Not now</button></div>
+    <div class="row"><button type="button" id="proOff">Remove from this browser</button></div>
   </div>
 </dialog>
 <dialog id="findDlg" aria-label="Find a tool">
@@ -821,7 +817,7 @@
     <ol style="padding-left:20px;margin:0">
       <li>Type your website address, or add a screenshot of your page, and pick what people should do there.</li>
       <li>Read <b>What's stopping people</b>. Tap a problem to see where it is. If Glance picked the wrong button, tap <b>Wrong button? Choose it</b>.</li>
-      <li>Tap <b>Improved</b> to compare your page with a copy that has the fixes drawn in.</li>
+      <li>Tap <b>Show me an improved page</b> to compare your page with a copy that has the fixes drawn in.</li>
       <li>Tick <b>Fixed</b> next to each problem as you fix it on your page. Then tap <b>Check my link again</b> or <b>Upload my new screenshot</b> to see your new score and which problems are gone.</li>
       <li>To go deeper, box the parts that matter (or tap <b>Auto-find elements</b>), put them in the order you <i>want</i> people to notice them, and read the match score.</li>
       <li>Want to try an idea? Tap <b>Add to picture</b> to edit it: add text, shapes, icons, pictures and drawings, or move parts of the page itself. Watch the score change, then <b>Save picture</b>.</li>
@@ -1190,7 +1186,6 @@ function runAutoFind() {
   update();
 }
 $('#autoBtn').addEventListener('click', runAutoFind);
-$('#autoBtn2').addEventListener('click', runAutoFind);
 
 /* ---------- predicted gaze path ---------- */
 function gazePath(sal, n = 7) {
@@ -2037,37 +2032,34 @@ function renderWhy() {
   document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
   $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').classList.toggle('quiet', !state.picking && !!W?.box); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
   $('#unpickBtn').hidden = !v || !v.pick || !!W?.notPage;
-  $('#shareBtn').disabled = !canShare();
   if (!v) { box.innerHTML = '<p class="hint muted" style="margin-top:10px">Add a screenshot of your page to see what may be stopping people.</p>'; return; }
   if (!W) { box.innerHTML = '<p class="hint" role="status">Checking your page…</p>'; return; }
   if (W.notPage) {
     $('#pickBtn').hidden = true;
     box.innerHTML = `<div class="fix" style="margin-top:10px"><b>This doesn't look like a web page</b>I couldn't find text or buttons in this picture, so there's nothing to check for sign-ups or sales, and no improved version to show.</div>
-      <h4>What works on any picture</h4><div class="tryit"><button data-go="heat"><b>Heatmap</b><span>What pulls the eye</span></button><button data-go="gaze"><b>Gaze path</b><span>Where people look first, second and third</span></button>
-      <button data-go="auto"><b>Auto-find elements</b><span>Box the main parts and rank them</span></button><button data-go="edit"><b>Add to picture</b><span>Edit it with text, shapes, pictures and paint</span></button></div>
+      <p class="hint">Heatmap, Gaze path, Auto-find elements and Add to picture still work on it.</p>
       <p class="hint" style="margin-top:12px">Want the page check? Add a screenshot of a website or app.</p><button data-go="force" style="width:100%">It is a web page, check it anyway</button>`;
     return;
   }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v);
   box.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>
     ${b ? '' : recheckCard(v)}
-    ${b ? `<button class="primary" id="backBtn" style="width:100%;margin-top:10px">← Back to my page</button><div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
+    ${b ? `<div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : n ? '<button class="primary" id="seeBetter" style="width:100%;margin:10px 0">Show me an improved page</button>' : ''}
-    ${b ? (b.ai ? aiCard(b) : `<button class="gold" id="aiFix" style="width:100%;margin:10px 0">Fix it with AI${PRO_TAG}</button>`) : ''}
+    ${b ? (b.ai ? aiCard(b) : pro ? '' : `<button class="gold" id="aiFix" style="width:100%;margin:10px 0">Fix it with AI${PRO_TAG}</button>`) : ''}
     ${n ? `<h4>What may stop people from ${G.wait}</h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
     ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
       <label class="tick"><input type="checkbox" data-tick="${o.id}" ${done ? 'checked' : ''} aria-label="Fixed: ${esc(o.title)}">Fixed</label></div>
       ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}`}</div>`; }).join('')}
     ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
-    ${b ? '' : `<h4>Next steps</h4><div class="next"><button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button><button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
+    ${b ? '' : `<h4>Next steps</h4><div class="next">${pro ? '' : `<button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button>`}<button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
 }
 $('#why').addEventListener('click', e => {
   const go = e.target.closest('[data-go]')?.dataset.go;
   if (go) {
-    if (go === 'auto') { openSecOf($('#elList')); runAutoFind(); } else if (go === 'edit') enterEdit(); else if (go === 'force') { curV().force = true; queueWhy(); } else setView(go);
-    if (innerWidth <= 900 && go !== 'force') $('#stage').scrollIntoView({ block: 'start' });
+    if (go === 'force') { curV().force = true; queueWhy(); }
     return;
   }
   const rl = e.target.closest('#recheckLink'); if (rl) { checkLink(linkOf.get(state.img), '#linkMsg3', rl); return; }
@@ -2078,7 +2070,6 @@ $('#why').addEventListener('click', e => {
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
   if (e.target.closest('#whyShare')) { openShare(); return; }
   if (e.target.closest('#whyRival')) { $('#rivalBtn').click(); return; }
-  if (e.target.closest('#backBtn')) { setView('why'); show(); return; }
   const b = e.target.closest('[data-issue]'); if (!b) return;
   const v = curV(), i = +b.dataset.issue; v.issue = v.issue === i ? -1 : i;
   if (state.view !== 'why') setView('why'); else { render(); renderWhy(); }
@@ -2233,7 +2224,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = $('#autoBtn2').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length); $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2246,7 +2237,7 @@ document.querySelectorAll('details.sec').forEach(d => {
 function autoOpenVersions() {
   // show Versions once there is something to compare (or the demo's fixed version to try), unless the person chose otherwise
   const d = document.querySelector('details.sec[data-sec=versions]');
-  if (d && !d.open && !('versions' in secPrefs) && (state.versions.length > 1 || $('#fixDemo'))) d.open = true;
+  if (d && !d.open && !('versions' in secPrefs) && state.versions.length > 1) d.open = true;
 }
 const KEY = 'glance:v1'; let saveT = 0, savedImg = null, savedUrl = '';
 function save() {
@@ -2517,8 +2508,7 @@ function renderVersions() {
       <div><div style="margin-bottom:2px">${esc(v.name)}${now !== null ? ` · <b>${now}</b>` : ''}${v.score !== null ? ` <span class="muted">· order ${v.score}</span>` : ''}</div><div class="bar"><i style="width:${now ?? 0}%;background:${color(now)}"></i></div></div>
       <span class="d" style="color:${d > 0 ? 'var(--good)' : d < 0 ? 'var(--bad)' : 'var(--muted)'}">${d === null ? '' : (d > 0 ? '+' : '') + d}</span>
     </div>`;
-  }).join('') + (state.demoFixed === false && V.length === 1 && V[0].name === 'Example' ? '<button id="fixDemo" style="width:100%;margin-top:6px">Load the fixed example</button>' : '');
-  const fb = $('#fixDemo'); if (fb) fb.onclick = () => demo(true);
+  }).join('');
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
 function recheck(load) { state.rechecked = true; if (state.edit) exitEdit(); setView('why'); load(); } // show the result once the new version is checked
@@ -2614,7 +2604,7 @@ function setView(v) {
   state.view = v;
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
-  const more = $(`#moreViews [data-view=${v}]:not(.phoneonly)`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
+  const more = $(`#moreViews [data-view=${v}]`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
   mb.textContent = more ? more.textContent : 'More'; mb.classList.toggle('on', !!more);
   render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll();
   renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll') $('aside').scrollTop = 0;
@@ -3446,7 +3436,7 @@ function editPaste(e) {
 }
 /* ----- tools for designers: colors, grids, measuring, sizes, frames, QR codes, downloads ----- */
 Object.assign(ed, { kit: '', got: '', probe: 'got', con: { fg: '#6b7280', bg: '#ffffff' }, meas: null, hover: null, kv: { grid: '', cols: 12, margin: 40, gutter: 20, cell: 40, base: 16, ratio: 1.25, frame: 'browser', back: '#dbeafe', qr: '', type: 'png', size: 1, clear: false } });
-const KIT = [['color', 'Pick a color', 'I'], ['contrast', 'Check contrast', ''], ['palette', 'Color palette', ''], ['grid', 'Grid', 'G'], ['measure', 'Measure', 'K'], ['crop', 'Crop the page', 'X'], ['sizes', 'Text sizes', ''], ['qr', 'QR code', ''], ['frame', 'Put it in a frame', ''], ['save', 'Download as', ''], ['blank', 'New blank page', '']];
+const KIT = [['color', 'Pick a color', 'I'], ['contrast', 'Check contrast', ''], ['palette', 'Color palette', ''], ['grid', 'Grid', 'G'], ['measure', 'Measure', 'K'], ['crop', 'Crop the page', 'X'], ['sizes', 'Text sizes', ''], ['qr', 'QR code', ''], ['frame', 'Put it in a frame', ''], ['save', 'Download as', '']];
 const KIT_TOOLS = { color: 'color', measure: 'measure', crop: 'crop' };
 const realW = () => curV().realW || curV().base.width, isHex = t => /^#[0-9a-f]{6}$/i.test(t);
 function kitToHsl([r, g, b]) { r /= 255; g /= 255; b /= 255; const x = Math.max(r, g, b), n = Math.min(r, g, b), d = x - n, l = (x + n) / 2, s = d ? d / (1 - Math.abs(2 * l - 1)) : 0, h = !d ? 0 : x === r ? ((g - b) / d + 6) % 6 : x === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, s * 100, l * 100]; }
@@ -3609,7 +3599,7 @@ function openKit(id) { if (state.frame && id === 'crop') return; ed.tab = 'tools
 function kitDo(k, a) {
   // true when the button belongs to the Tools tab
   const v = ed.kv, z = curV();
-  if (k === 'kit') { if (a === 'blank') openBlank(); else openKit(a); } else if (k === 'hex' || k === 'say') kitSay(a);
+  if (k === 'kit') { openKit(a); } else if (k === 'hex' || k === 'say') kitSay(a);
   else if (k === 'probe') { const same = ed.tool === 'color' && ed.probe === a; ed.probe = a; ed.tool = same ? '' : 'color'; edBar(); render(); } else if (k === 'usefg') { ed.con.fg = a; edPanel(); }
   else if (k === 'css') kitSay(':root {\n' + edSwatches().mine.map((c, i) => `  --color-${i + 1}: ${c};`).join('\n') + '\n}'); else if (k === 'sizecss') kitSay(':root {\n' + ['title', 'heading', 'subheading', 'small-heading', 'body', 'caption'].map((n, i) => `  --size-${n}: ${Math.round(v.base * v.ratio ** (4 - i))}px;`).join('\n') + '\n}');
   else if (k === 'gridkind') { v.grid = a; if (a) v.last = a; edPanel(); render(); } else if (k === 'addsize') addLayer('text', { s: +a / realW() * 1000 / (looksLikePhone(z.base.width, z.base.height) ? 1.8 : 1), bold: +a > v.base * 1.05 }); else if (k === 'addqr') addQr();
@@ -3698,7 +3688,6 @@ function openShare() {
   $('#shareUrl').value = shareLink(); $('#shareSend').hidden = !navigator.share;
   $('#shareDlg').showModal();
 }
-$('#shareBtn').addEventListener('click', openShare);
 $('#shareName').addEventListener('input', () => { $('#shareUrl').value = shareLink(); $('#shareMsg').textContent = ''; });
 $('#shareUrl').addEventListener('focus', e => e.target.select());
 $('#shareCopy').addEventListener('click', async () => {
@@ -3744,11 +3733,10 @@ let pro = store.get(PRO_KEY);
 function setPro(v) {
   pro = v; store.set(PRO_KEY, v);
   document.body.classList.toggle('pro', !!pro);
-  $('#proBtn').textContent = pro ? 'Pro' : 'Go Pro';
   $('#proBuy').hidden = !!pro; $('#proOn').hidden = !pro;
   if (!pro && state.view === 'layout') setView('why');
   for (const v of state.versions) v.better = null; // the improved page uses brand colors only with Pro
-  if (state.view === 'better') { render(); renderWhy(); }
+  if (state.img) { if (state.view === 'better') render(); renderWhy(); }
   if (state.edit) swatches();
 }
 async function checkKey(key) {
@@ -3771,7 +3759,7 @@ function offerTour() {
 }
 function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
 const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
-$('#proBtn').addEventListener('click', () => openPro());
+for (const id of ['#proBtn', '#proSetBtn']) $(id).addEventListener('click', () => openPro());
 $('#proOff').addEventListener('click', () => { setPro(null); proMsg('Removed. Your license key still works if you paste it again.'); });
 $('#proForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -3807,7 +3795,7 @@ const FREE_TOUR = [
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#why .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
-  ['[data-view=better]', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
+  ['#seeBetter', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, shapes, icons, your own pictures and drawings, or move and remove parts of the page. Watch the score change as you go. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
@@ -3825,7 +3813,7 @@ const FREE_TOUR = [
   ['#adBtn', 'Ad match', 'Add the ad, post or email that sends people to your page. Glance checks if the page looks like it, so people know they are in the right place.'],
   ['#glanceBtn', '1-second test', 'Flashes your design for one second, then asks what you noticed first. Try it on a friend.'],
   ['#copyBtn', 'Copy report', 'Copies the problems, scores and fixes as text, ready to paste into a message.'],
-  ['#shareBtn', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
+  ['#whyShare', 'Share my score', 'Makes a link to your score and fixes that anyone can open. Your picture is not included.'],
   ['#exportBtn', 'Export PNG', 'Saves a picture of your design with all the boxes and numbers on it.'],
   ['#saveMenuBtn', 'Save this design', 'Keeps this design and its boxes in your browser, free for everyone. Open it again any time from File, then Open saved designs.'],
   ['#helpBtn', 'Shortcuts', 'Every keyboard shortcut, plus a quick how-to. Press ? on your keyboard to open it too. The Tutorial button next to it replays this walk-through.'],
@@ -3847,7 +3835,7 @@ const PRO_TOUR = [
 // the tour on the first screen: only what's needed to get a first result
 const QUICK_TOUR = [['#why .score', 'Your score', 'This is an example page. The score says how well it gets people to act, out of 100.'],
   ['#why .fix.why', 'What to fix', 'The likely problems, worst first, each with a fix. Tap one to see where it is on the page.'],
-  ['[data-view=better]', 'See it fixed', 'Shows the page next to a copy with the fixes drawn in, and scores both.'],
+  ['#seeBetter', 'See it fixed', 'Shows the page next to a copy with the fixes drawn in, and scores both.'],
   ['[data-view=heat]', 'What pulls the eye', 'The warmer the color, the more likely people look there first.'],
   ['#linkBtn', 'Now your page', 'Paste a link or upload a screenshot to check your own. The full tutorial is in the Help menu.']];
 let TOUR = FREE_TOUR;
@@ -3865,7 +3853,7 @@ function placeTour() {
   d.style.left = Math.max(12, Math.min(W - w - 12, x)) + 'px'; d.style.top = Math.max(8, Math.min(H - h - 8, y)) + 'px';
 }
 function startTour(steps) {
-  showVid(false); TOUR = steps; if (!state.img) demo(false);
+  showVid(false); TOUR = steps; if (state.edit) exitEdit(); if (!state.img) demo(false); else if (state.view === 'better') setView('why');
   // wait a moment for the demo to load so the score and list exist
   setTimeout(() => showTour(0), state.img ? 0 : 600);
 }
@@ -5168,11 +5156,11 @@ function saveMsg(t) { $('#saveMsg').textContent = t; }
 async function renderSaved() {
   let all = [];
   try { all = await db('readonly', s => s.getAll()); } catch (e) { /* storage blocked: nothing to list */ }
+  if (all.length && $('#saveMsg').textContent.startsWith('Save a design')) saveMsg('');
   $('#savedList').innerHTML = all.reverse().map(d => `<div class="saved" data-id="${d.id}"><img src="${d.thumb}" alt="">
     <input value="${esc(d.name)}" maxlength="60" aria-label="Design name"><b>${d.score ?? '–'}</b>
     <button data-act="open">Open</button><button data-act="del" title="Delete" aria-label="Delete ${esc(d.name)}">✕</button></div>`).join('');
 }
-$('#saveBtn').addEventListener('click', () => saveDesign());
 async function saveDesign() {
   stopType();
   if (!state.img) { saveMsg('Load a design first.'); return; }
@@ -5276,7 +5264,7 @@ addEventListener('resize', closeMenus);
 // the menus are pinned under their buttons, so close them if the toolbar scrolls away (scrolling the side panel is fine)
 addEventListener('scroll', e => { const t = e.target; if (t === document || (t.closest && !t.closest('aside') && t.contains($('#toolbar')))) closeMenus(); }, true);
 const showSaved = () => { if (!state.img) document.body.classList.add('side'); const d = document.querySelector('details[data-sec=saved]'); d.open = true; d.scrollIntoView({ block: 'start', behavior: 'smooth' }); };
-$('#saveMenuBtn').addEventListener('click', () => { showSaved(); $('#saveBtn').click(); });
+$('#saveMenuBtn').addEventListener('click', () => { showSaved(); saveDesign(); });
 $('#openSavedBtn').addEventListener('click', showSaved);
 
 /* ---------- /?nocount: keep the site owner's own visits out of the statistics ---------- */
@@ -5466,7 +5454,6 @@ function renderReal() {
   });
 }
 $('#realScenes').addEventListener('click', e => { const b = e.target.closest('[data-scene]'); if (!b) return; state.scene = b.dataset.scene; render(); renderReal(); $(`[data-scene=${state.scene}]`).focus({ preventScroll: true }); if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); });
-$('#realBtn').addEventListener('click', () => { if (state.edit) exitEdit(); setView('real'); });
 
 /* ---------- make it first: the smallest change that gets one part noticed before the rest ---------- */
 // Tries one kind of change at a time on a copy, looks for the weakest version that wins, and puts the one that changes the fewest pixels first.
@@ -5574,7 +5561,7 @@ function openFirst() {
   if (state.els.length < 2) { $('#firstPick').innerHTML = ''; $('#firstMsg').textContent = 'Glance needs at least two parts to compare. Close this and drag a box around each one.'; return; }
   const n = main ? state.els.findIndex(e => within(main, e) && e.w * e.h < main.w * main.h * 6) : -1; runFirst(state.sel >= 0 ? state.sel : Math.max(0, n));
 }
-for (const id of ['#firstBtn', '#firstBtn2']) $(id).addEventListener('click', openFirst);
+$('#firstBtn').addEventListener('click', openFirst);
 
 /* ---------- light or dark ---------- */
 {
@@ -5624,16 +5611,20 @@ setTimeout(startPeek, 120); // a design from last time loads first, and then thi
 const findList = () => {
   const out = [], add = (name, where, run, more = '') => out.push({ name, where, run, find: `${name} ${where} ${more}`.toLowerCase() });
   if (state.img && !videoOn()) {
-    document.querySelectorAll('.viewbar [data-view]:not(.phoneonly)').forEach(b => add(b.textContent, 'View', () => setView(b.dataset.view), b.title));
+    document.querySelectorAll('.viewbar [data-view]').forEach(b => add(b.textContent, 'View', () => setView(b.dataset.view), b.title));
   }
   document.querySelectorAll('#toolbar .menu').forEach(m => {
-    if (m.offsetParent) m.querySelectorAll('.mlist > button, .mlist > label').forEach(b => { if (b.disabled || getComputedStyle(b).display === 'none' || (!state.img && b.id !== 'demoBtn' && b.closest('.picmenu'))) return; add(b.firstChild.textContent.trim(), m.querySelector('.mbtn').textContent, () => b.click(), b.title); });
+    if (m.offsetParent || m.classList.contains('promenu')) m.querySelectorAll('.mlist > button, .mlist > label').forEach(b => { if (b.disabled || (getComputedStyle(b).display === 'none' && !b.classList.contains('onpage')) || (b.id === 'proSetBtn' && !pro) || (!state.img && b.id !== 'demoBtn' && b.closest('.picmenu'))) return; add(b.firstChild.textContent.trim(), m.querySelector('.mbtn').textContent, () => b.click(), b.title); });
   });
   if (state.img && !videoOn()) {
     const edit = fn => () => { if (!state.edit) enterEdit(); fn(); };
     TABS.forEach(([k, name]) => add(name, 'Add to picture', edit(() => { ed.tab = k; ed.page = ''; ed.tool = ''; edBar(); render(); edPanel(); })));
-    KIT.forEach(([k, name]) => { if (k !== 'blank') add(name, 'Add to picture', edit(() => openKit(k))); });
+    KIT.forEach(([k, name]) => add(name, 'Add to picture', edit(() => openKit(k))));
   }
+  if (state.img && !videoOn() && canShare()) {
+    add('Improved page', 'Results', () => setView('better')); add('Share my score', 'Results', openShare);
+  }
+  if (state.img && !videoOn()) add('Auto-find elements', 'Results', () => { openSecOf($('#elList')); $('#autoBtn').click(); });
   add('Switch light or dark', 'Glance', () => $('#lookBtn').click(), 'theme mode');
   return out;
 };
