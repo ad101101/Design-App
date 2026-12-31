@@ -5891,7 +5891,7 @@ function pplShow() {
   const top = Math.max(...hit), firsts = hit.filter(h => h === top).length, lead = hit.indexOf(top), of = k => `${k} of ${n}`, folks = n === 1 ? 'person' : 'people';
   const rows = d.parts.map((p, i) => ({ n: p.n, k: hit[i], i })).filter(r => r.k || r.i < 3).sort((a, b) => b.k - a.k || a.i - b.i);
   if (other) rows.push({ n: 'Somewhere else', k: other, i: 9 }); if (none) rows.push({ n: 'Nothing stood out', k: none, i: 9 });
-  const big = !n ? 'No answers yet' : !top || Math.max(other, none) >= top ? 'People don’t agree on one clear part yet' : firsts > 1 ? 'It’s a tie so far' : `${of(top)} ${folks} noticed “${esc(d.parts[lead].n)}” first`;
+  const big = !n ? 'No answers yet' : !top || Math.max(other, none) >= top ? 'No single part stands out yet' : firsts > 1 ? 'It’s a tie so far' : `${of(top)} ${folks} noticed “${esc(d.parts[lead].n)}” first`;
   $('#peopleOut').innerHTML = `${own && all.length > 1 ? `<label class="field">Test <select id="pplPick">${all.map(a => `<option value="${esc(a.id)}" ${a.id === t.id ? 'selected' : ''}>${esc(String(a.name || 'Design'))}, ${new Date(a.at).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</option>`).join('')}</select></label>` : ''}
     <div class="pplgrid"><div><div class="pplpic"><img src="data:image/jpeg;base64,${d.pic}" alt="The design people saw">${(p => `<em style="left:${p.x * 100}%;top:${p.y * 100}%;width:${p.w * 100}%;height:${p.h * 100}%"></em>`)(d.parts[0])}${d.taps.filter(Boolean).map(([x, y]) => `<i style="left:${x * 100}%;top:${y * 100}%"></i>`).join('')}</div>
       <p class="hint" style="text-align:center">${n ? 'Orange dots are where people tapped. ' : ''}The dashed box is what Glance guessed they notice first.</p>
