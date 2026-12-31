@@ -164,6 +164,9 @@
   #peekList li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; color: var(--muted); transition: color .2s; } #peekList li.on { color: var(--text); } #peekList .pin { flex: none; box-shadow: none; }
   @media (max-width: 1200px) { #peekView .pin { width: 20px; height: 20px; margin: -17px 0 0 -11px; font-size: 12px; box-shadow: 0 0 0 1.5px #fff; } #peek figcaption { grid-template-columns: minmax(0, 1fr); } #peek .seg { justify-self: start; } #peekList { grid-template-columns: 1fr 1fr; } }
   body.home:not(.video) .picmenu:not(.keep) { display: none; }
+  /* on the first screen only "Check my page" is a solid button, so nothing competes with it */
+  body.home:not(.video) #proBtn { background: none; border-color: var(--line); color: var(--text); } body.home:not(.video) #proBtn::before { background: light-dark(#d99a00, var(--gold)); } body.home:not(.video) #proBtn:hover { border-color: var(--hover); }
+  #drop .seg button.on { background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
   body.home:not(.video):not(.side) aside, body.home:not(.video):not(.side) #asideGrip { display: none; } body.home:not(.video):not(.side) main { grid-template-columns: minmax(0, 1fr); }
   #tutYes { margin-left: auto; }
   /* find any tool */
@@ -1718,7 +1721,7 @@ function findButton(s, sal) {
 // unreadably small lines close together, on a page that also has normal text
 function inPictures(s) {
   const specks = s.lines.filter(t => t.size < 8.5), near = 160 * s.px, mid = t => [(t.x0 + t.x1) / 2, (t.y0 + t.y1) / 2];
-  const hits = new Set(s.lines.filter(t => { const [x, y] = mid(t); return t.size < 20 && specks.filter(q => { const [u, v] = mid(q); return q !== t && Math.abs(u - x) < near && Math.abs(v - y) < near; }).length >= 4; }));
+  const hits = new Set(s.lines.filter(t => { const [x, y] = mid(t); return t.size < 20 && specks.filter(q => { const [u, v] = mid(q); return q !== t && Math.abs(u - x) < near && Math.abs(v - y) < near; }).length >= 3; }));
   return s.lines.filter(t => !hits.has(t) && t.size >= 12).length >= 5 ? hits : new Set();
 }
 // What each problem says. Built only from the goal, whole numbers and color swaps, so a shared link can carry those instead of the words.
@@ -2717,6 +2720,7 @@ const LINK_ERR = {
   missing: "That page wasn't found. Check the address and try again.",
   blocked: "That website doesn't let Glance take its picture. Take a screenshot yourself and upload it.",
   busy: 'Lots of people are checking pages right now. Try again in a minute, or upload a screenshot.',
+  mine: "You've used your link checks for today. They start again tomorrow. Uploading a screenshot still works.",
   limit: "Glance has used up today's link checks. They start again tomorrow. Uploading a screenshot still works.",
   unavailable: "Checking links isn't working right now. Upload a screenshot instead.",
 };
@@ -2795,7 +2799,7 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 window.addEventListener('resize', render);
 
 /* ---------- demo design ---------- */
-function demoPage(fixed) {
+function demoPage(fixed, small) { // `small`: shown at about half size, so the small print is drawn as bars instead of words nobody can read
   const W = 1280, H = 820, c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
   g.fillStyle = '#f7f5f0'; g.fillRect(0, 0, W, H);
@@ -2803,12 +2807,16 @@ function demoPage(fixed) {
   g.fillStyle = '#e6e2da'; g.fillRect(0, 72, W, 1);
   g.fillStyle = '#222'; g.font = '700 26px system-ui, sans-serif'; g.fillText('wayfare', 48, 46);
   g.fillStyle = '#777'; g.font = '16px system-ui, sans-serif';
-  ['Log in', 'Stories', 'Pricing', 'Destinations'].reduce((x, t) => { x -= g.measureText(t).width; g.fillText(t, x, 44); return x - 40; }, 1220);
+  const print = (t, x, y) => { // small print, on the current color and font
+    if (!small) { g.fillText(t, x, y); return; }
+    const h = parseInt(g.font) * 0.5, was = g.fillStyle; g.fillStyle = '#d9d5cd'; g.beginPath(); g.roundRect(x, y - h, g.measureText(t).width, h, h / 2); g.fill(); g.fillStyle = was;
+  };
+  ['Log in', 'Stories', 'Pricing', 'Destinations'].reduce((x, t) => { x -= g.measureText(t).width; print(t, x, 44); return x - 40; }, 1220);
   // headline
   g.fillStyle = fixed ? '#111' : '#2b2b2b'; g.font = '700 52px system-ui, sans-serif';
   g.fillText('Plan trips together,', 64, 220); g.fillText('without the group chat.', 64, 282);
   g.fillStyle = '#8a8a8a'; g.font = '20px system-ui, sans-serif';
-  g.fillText('Shared itineraries, split costs and live votes,', 64, 336); g.fillText('all in one place.', 64, 364);
+  print('Shared itineraries, split costs and live votes,', 64, 336); print('all in one place.', 64, 364);
   // call to action
   if (fixed) {
     g.fillStyle = '#e8430c'; g.beginPath(); g.roundRect(64, 396, 250, 68, 12); g.fill();
@@ -2817,7 +2825,7 @@ function demoPage(fixed) {
   } else {
     g.fillStyle = '#dfe6ee'; g.beginPath(); g.roundRect(64, 400, 170, 50, 10); g.fill();
     g.fillStyle = '#7d8fa3'; g.font = '600 18px system-ui, sans-serif'; g.fillText('Start free', 106, 431);
-    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; g.fillText('No credit card needed', 252, 431);
+    g.fillStyle = '#9a9a9a'; g.font = '15px system-ui, sans-serif'; print('No credit card needed', 252, 431);
   }
   // hero illustration (calmer in the fixed version)
   const grd = g.createLinearGradient(700, 120, 1220, 560);
@@ -2840,7 +2848,7 @@ function demoPage(fixed) {
     g.fillStyle = '#fff'; g.beginPath(); g.roundRect(x, 610, 360, 160, 16); g.fill();
     g.fillStyle = '#e9e5dd'; g.beginPath(); g.arc(x + 44, 660, 20, 0, 7); g.fill();
     g.fillStyle = '#333'; g.font = '600 20px system-ui, sans-serif'; g.fillText(t, x + 28, 716);
-    g.fillStyle = '#999'; g.font = '15px system-ui, sans-serif'; g.fillText('Everyone sees the same plan, live.', x + 28, 744);
+    g.fillStyle = '#999'; g.font = '15px system-ui, sans-serif'; print('Everyone sees the same plan, live.', x + 28, 744);
   });
   const boxes = [
     fixed ? { x: 60 / W, y: 392 / H, w: 258 / W, h: 76 / H, label: 'Start free button' } : { x: 60 / W, y: 396 / H, w: 178 / W, h: 58 / H, label: 'Start free button' },
@@ -5919,7 +5927,7 @@ $('#firstBtn').addEventListener('click', openFirst);
 // Everything here comes from the same model that checks real pages, so the example can't claim more than the tool does.
 function startPeek() {
   if (state.img) return;
-  const view = $('#peekView'), { c: page, boxes } = demoPage(false), sal = computeSaliency(page), heat = heatCanvas(sal);
+  const view = $('#peekView'), { c: page, boxes } = demoPage(false, true), sal = computeSaliency(page), heat = heatCanvas(sal);
   const order = boxes.map(b => ({ b, s: regionStats(sal, b).score })).sort((x, y) => y.s - x.s).map(x => x.b), mid = b => [b.x + b.w / 2, b.y + b.h / 2];
   let views = null, mode = 'heat', at = mid(order[0]), to = at, over = false, stop = 0, next = 0;
   const big = $('#peekPage'), lens = $('#peekLens'); for (const c of [big, lens]) { c.width = page.width; c.height = page.height; }

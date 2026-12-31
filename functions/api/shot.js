@@ -1,6 +1,9 @@
 // Opens a public web page in Cloudflare's hosted browser and returns a picture of it.
 // POST { "url": "https://..." } → Cloudflare's snapshot JSON: { result: { screenshot (base64 JPEG) }, meta: { status, title, finalUrl } }.
-// Errors: { error: "address" | "unreachable" | "busy" | "limit" | "unavailable" }. Nothing is saved here.
+// Errors: { error: "address" | "unreachable" | "busy" | "mine" | "limit" | "unavailable" }. Nothing is saved here except how many checks a network made today.
+import { underLimit } from './limit.js';
+
+const PER_DAY = 20; // for one network. The free plan gives about 100 checks a day to everyone together
 const SITE = /^https:\/\/([a-z0-9-]+\.)?glance-design\.pages\.dev$/;
 // cookie pop-ups cover the page, so the common ones are hidden
 const POPUPS = '#onetrust-consent-sdk,#CybotCookiebotDialog,#CybotCookiebotDialogBodyUnderlay,#usercentrics-root,#usercentrics-cmp-ui,#didomi-host,#truste-consent-track,.truste_overlay,.truste_box_overlay,.qc-cmp2-container,#cookie-law-info-bar,.cky-consent-container,.cky-overlay,#iubenda-cs-banner,.osano-cm-window,#cmplz-cookiebanner-container,.cc-window.cc-banner,#shopify-pc__banner,#hs-eu-cookie-confirmation,#termly-code-snippet-support,.shopify-pc__banner__dialog,.shopify-pc__banner__wrapper{display:none!important}html{scroll-behavior:auto!important}';
@@ -52,6 +55,8 @@ export async function onRequestPost({ request, env }) {
   try { url = publicUrl(String((await request.json()).url || '').trim()); } catch (e) { /* not JSON: treated as a bad address */ }
   if (!url) return fail('address', 400);
   if (!env.BROWSER) return fail('unavailable', 503);
+  try { if (env.TESTS && !await underLimit(env.TESTS, request, 's', PER_DAY)) return fail('mine', 429); }
+  catch (e) { console.error('limit', e.message); } // no count is better than no check
   let res;
   try {
     res = await env.BROWSER.quickAction('snapshot', {
