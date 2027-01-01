@@ -30,6 +30,7 @@
     --good: #3ccf8e; --warn: #ffc247; --bad: #ff6b78; --on: #3b3b3b; --tip: #d2d2d2; --hover: #5c5c5c;
     --gold: #f3c14b; --ongold: #2b1d00; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.45);
     --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    --dkgrab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6l-6 6 6 6M16 6l6 6-6 6'/%3E%3C/svg%3E");
     --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='3' y='7' width='10' height='7' rx='1.6'/%3E%3C/svg%3E");
     --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3l2 4.4 4.800.5-3.600 3.200 1 4.700L8 11.700l-4.200 2.400 1-4.700L1.200 6.200 6 5.700z'/%3E%3C/svg%3E");
   }
@@ -147,9 +148,29 @@
   #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 14px; color: var(--muted); }
   #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
   #peek { margin: 0; min-width: 0; }
-  #fixBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 56px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
-  #fixBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #fixBand p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; }
-  #fixBand .fine { font-size: 14px; margin: 0; } .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .duo figure { margin: 0; min-width: 0; } .duo canvas { display: block; width: 100%; border: 1px solid var(--line); border-radius: 10px; } .duo figcaption { margin-top: 8px; font-size: 16px; } .duo b { font-size: 20px; }
+  #showBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 72px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
+  #showBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #showBand > div > p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; } #showBand > div > .fine { font-size: 14px; margin: 0; }
+  /* a presentation: the page with one part lit up, what is wrong with it, and the buttons to move on. Full screen, or inside the first screen */
+  .deck { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(320px, 1fr); height: 100%; }
+  .dkpic { grid-row: 1 / -1; position: relative; overflow: hidden; background: var(--bg); }
+  .dkcam { position: absolute; left: 0; top: 0; transform-origin: 0 0; transition: transform .6s cubic-bezier(.3, 0, .1, 1); } .dkcam > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dkcam svg { transition: opacity .3s; pointer-events: none; }
+  .dkafter { clip-path: inset(0 0 0 var(--wipe, 50%)); } .dkline { left: var(--wipe, 50%) !important; width: 3px !important; margin-left: -1.5px; background: var(--ink); box-shadow: 0 0 0 1px var(--panel); pointer-events: none; }
+  .dkline::after { content: ''; position: absolute; left: 50%; top: 85%; width: 44px; height: 44px; margin: -22px; border-radius: 50%; background: var(--ink) var(--dkgrab) center / 22px no-repeat; box-shadow: 0 0 0 2px var(--panel); }
+  .dkwipe { -webkit-appearance: none; appearance: none; margin: 0; background: none; cursor: ew-resize; touch-action: pan-y; } .dkwipe::-webkit-slider-thumb { -webkit-appearance: none; width: 1px; height: 100%; } .dkwipe::-webkit-slider-runnable-track { height: 100%; } .dkwipe::-moz-range-thumb { width: 1px; height: 100%; border: none; background: none; } .dkwipe:focus-visible { outline-offset: -4px; }
+  .dktag { position: absolute; bottom: 14px; padding: 5px 12px; border-radius: 6px; background: var(--ink); color: var(--onink); font-size: 15px; font-weight: 600; pointer-events: none; } .dktag.b { left: 14px; } .dktag.a { right: 14px; }
+  .deck:not(.fixed) :is(.dkafter, .dkline, .dkwipe, .dktag) { display: none; }
+  .dksay { align-self: center; padding: 32px clamp(24px, 3vw, 56px); overflow-y: auto; max-height: 100%; outline: none; }
+  .dksay h2, .dksay h4 { margin: 0; font-size: clamp(28px, 2.9vw, 48px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+  .dksay p { margin: 18px 0 0; font-size: clamp(17px, 1.3vw, 21px); color: var(--muted); text-wrap: pretty; } .dksay p.do { color: var(--text); } .dksay .fine { font-size: 14px; }
+  .dknum { display: flex; align-items: baseline; gap: 14px; margin-bottom: 14px; font-size: clamp(72px, 8vw, 132px); font-weight: 600; line-height: .95; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; } .dknum small { font-size: 18px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+  .dksay ul { margin: 18px 0 0; padding-left: 20px; font-size: clamp(16px, 1.2vw, 19px); } .dksay li { margin: 6px 0; }
+  .dkbar { display: flex; align-items: center; gap: 8px; padding: 16px clamp(24px, 3vw, 56px) 24px; } .dkbar span { flex: 1; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; } .dkbar button { min-height: 44px; }
+  #showDlg { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: none; border-radius: 0; background: var(--panel); overflow: hidden; }
+  .deck.inline { grid-template: auto 1fr / minmax(0, 1fr) auto; height: auto; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .inline .dkpic { grid-area: 1 / 1 / auto / -1; aspect-ratio: 1280 / 720; } .inline .dksay { align-self: start; min-height: 148px; padding: 18px 20px; } .inline .dksay h4 { font-size: 21px; letter-spacing: -0.015em; line-height: 1.25; } .inline .dksay p { margin-top: 6px; font-size: 15px; } .inline .dknum { display: none; } .inline .dksay ul { display: none; } .inline .dkbar { align-self: start; padding: 16px 20px; } .inline .dkbar span { flex: none; margin-right: 6px; }
+  @media (max-width: 900px) { #showDlg .deck { grid-template: 44% minmax(0, 1fr) auto / minmax(0, 1fr); } #showDlg .dkpic { grid-row: 1; } #showDlg .dksay { align-self: start; padding: 20px; } #showDlg .dksay h2 { font-size: 26px; } #showDlg .dksay p { margin-top: 12px; } #showDlg .dknum { font-size: 72px; margin-bottom: 8px; } #showDlg .dkbar { padding: 12px 20px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); }
+    .deck.inline { grid-template: auto auto auto / minmax(0, 1fr); } .inline .dkpic { aspect-ratio: 1280 / 900; } .inline .dksay { min-height: 190px; padding: 16px 16px 0; } .inline .dkbar { padding: 12px 16px 16px; } .inline .dkbar span { flex: 1; } }
+  @media (prefers-reduced-motion: reduce) { .dkcam, .dkcam svg { transition: none; } }
   #peekView { position: relative; overflow: hidden; border-radius: 10px; background: var(--panel2); aspect-ratio: 1280 / 820; cursor: none; touch-action: pan-y; box-shadow: 0 0 0 1px var(--line); --x: 50%; --y: 40%; --r: 90px; }
   #peekView canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #peekLens { -webkit-mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); mask-image: radial-gradient(circle var(--r) at var(--x) var(--y), #000 99%, transparent); }
@@ -163,7 +184,7 @@
   #peekList li { display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 1.3; color: var(--muted); transition: color .2s; } #peekList li.on { color: var(--text); } #peekList .pin { flex: none; box-shadow: none; }
   @media (max-width: 1200px) { #peekView .pin { width: 20px; height: 20px; margin: -17px 0 0 -11px; font-size: 12px; box-shadow: 0 0 0 1.5px #fff; } #peek figcaption { grid-template-columns: minmax(0, 1fr); } #peek .seg { justify-self: start; } #peekList { grid-template-columns: 1fr 1fr; } }
   body.home:not(.video) .picmenu:not(.keep) { display: none; }
-  /* on the first screen only "Check my page" is a solid button, so nothing competes with it */
+  /* on the first screen only "Check this page" is a solid button, so nothing competes with it */
   body.home:not(.video) #proBtn { background: none; border-color: var(--line); color: var(--text); } body.home:not(.video) #proBtn::before { background: light-dark(#d99a00, var(--gold)); } body.home:not(.video) #proBtn:hover { border-color: var(--hover); }
   #drop .seg button.on { background: var(--panel); color: var(--text); box-shadow: inset 0 0 0 1.5px var(--text); }
   body.home:not(.video):not(.side) aside, body.home:not(.video):not(.side) #asideGrip { display: none; } body.home:not(.video):not(.side) main { grid-template-columns: minmax(0, 1fr); }
@@ -221,8 +242,10 @@
   /* the score on its scale: the three parts are the same cut-offs that color the number */
   .scale { position: relative; display: grid; grid-template-columns: 55fr 25fr 20fr; gap: 2px; margin: 6px 0 20px; } .scale i { height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--bad) 40%, var(--panel)); } .scale i:nth-child(2) { background: color-mix(in srgb, var(--warn) 40%, var(--panel)); } .scale i:nth-child(3) { background: color-mix(in srgb, var(--good) 40%, var(--panel)); }
   .scale b { position: absolute; top: -4px; width: 4px; height: 14px; margin-left: -2px; border-radius: 2px; background: var(--ink); box-shadow: 0 0 0 2px var(--panel); }
-  #seeBetter { width: 100%; margin: 0 0 22px; min-height: 48px; }
-  #why h4 small { float: right; font-size: 14px; font-weight: 400; color: var(--muted); }
+  #seeBetter, #showBtn { width: 100%; min-height: 48px; } #showBtn { margin: 8px 0 22px; }
+  /* the fix as code, ready to paste into a stylesheet */
+  .css { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; padding: 4px 4px 4px 12px; border-radius: 8px; background: var(--panel2); } .css code { flex: 1; min-width: 0; padding: 7px 0; font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; } .fix .css button:not(.wbtn) { flex: none; min-height: 36px; padding: 4px 10px; font-size: 14px; background: var(--panel); }
+  #why h4:has(small) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; } #why h4 small { font-size: 14px; font-weight: 400; color: var(--muted); }
   #why .fix.ok { margin-top: 10px; }
   /* problems are a plain list: the number carries the color, and the fix is the darkest text */
   .fix.why { padding: 14px 0; margin: 0; background: none; border: none; border-top: 1px solid var(--line); border-radius: 0; }
@@ -432,7 +455,7 @@
     #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 88px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; justify-self: stretch; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
-    #fixBand, #proofBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #proofStart { width: 100%; } #proofDlg summary { min-height: 44px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
+    #showBand, #proofBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #proofStart { width: 100%; } #proofDlg summary { min-height: 44px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
     #drop .also > * { flex: 1; text-align: center; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -580,7 +603,7 @@
         <button data-view="heat">Heatmap</button>
         <button data-view="gaze" title="Where the eye likely goes in the first few seconds">Gaze path</button>
       </div>
-      <div class="menu" id="moreViews"><button class="mbtn" aria-haspopup="true" aria-expanded="false">More</button>
+      <div class="menu" id="moreViews"><button class="mbtn" aria-haspopup="true" aria-expanded="false">More views</button>
         <div class="mlist" role="menu" aria-label="More views">
           <button data-view="real" role="menuitem" title="In sunlight, across the room, without glasses: what can people still read?">Real life</button>
           <button data-view="thumb" role="menuitem" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
@@ -614,23 +637,23 @@
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
-          <h2>Fix your page. Then prove it worked.</h2>
-          <p class="lead">For small businesses and freelancers. Paste a link, and Glance shows what may be stopping people from signing up or buying. After you fix it, Glance counts what real visitors do. Free, no account.</p>
-          <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
-          <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
+          <h2>Show clients what to fix, and why.</h2>
+          <p class="lead">For web designers. Paste a link, and Glance marks what may be stopping people from signing up or buying, with the color, size or contrast to change. Then present it to your client. Free, no account.</p>
+          <div class="goals"><span id="goalQ">What should people do on the page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
+          <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check this page</button></form>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
           <div class="also"><label class="btn" for="file">Upload a screenshot</label></div>
-          <p class="eg">No page yet? <button type="button" id="demoBtn2">Try an example</button></p>
+          <p class="eg">Just looking? <button type="button" id="demoBtn2">Try an example</button></p>
           <p class="fine">You can also drop or paste a picture here. Have a video or an ad? Look in the File menu. What you add stays on your device unless you use Fix it with AI or Test with real people.</p>
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
           <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
-        <section id="proofBand" aria-labelledby="proofBandT"><div><h3 id="proofBandT">Don't guess. Count.</h3><p>Add one line of code to your website. Glance counts visits and sign-ups before and after your fix, then tells you if it helped, hurt or made no clear difference.</p><button type="button" id="proofStart">Prove my fix worked</button></div>
+        <section id="showBand" aria-labelledby="showT"><div><h3 id="showT">Walk your client through it.</h3><p>Present fills the screen with their page, lights up one problem at a time, and ends with the page before and after the fixes. Step through this made-up page.</p><p class="fine">Scores are estimates from one picture. They can't promise more sales.</p></div>
+          <div class="deck inline" id="showEg" role="group" aria-label="Example presentation"></div></section>
+        <section id="proofBand" aria-labelledby="proofBandT"><div><h3 id="proofBandT">Then prove the fix worked.</h3><p>Add one line of code to the website. Glance counts visits and sign-ups before and after the fix, then tells you if it helped, hurt or made no clear difference.</p><button type="button" id="proofStart">Prove my fix worked</button></div>
           <figure><div id="proofEg"></div><figcaption class="fine">A made-up example.</figcaption></figure></section>
-        <section id="fixBand" aria-labelledby="fixT"><div><h3 id="fixT">Same words, clearer page.</h3><p>On this made-up page, the picture and the sale badge pull eyes away from a pale button. A bold button and a calmer picture take its score from 40 to 89.</p><p class="fine">The score is an estimate from one picture. It can't promise more sales.</p></div>
-          <div class="duo"><figure><canvas data-fixed="" role="img" aria-label="The example page with a pale button next to a loud picture"></canvas><figcaption>Before <b>40</b></figcaption></figure><figure><canvas data-fixed="1" role="img" aria-label="The same page with a bold orange button and a calm picture"></canvas><figcaption>After <b>89</b></figcaption></figure></div></section>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
       </div>
     </div>
@@ -723,6 +746,9 @@
   <div id="blankOut"></div>
   <form id="blankForm" novalidate><div class="row"><label class="field">Width<input type="number" id="blankW" value="1000" min="50" max="5000"></label><label class="field">Height<input type="number" id="blankH" value="1000" min="50" max="5000"></label></div>
     <p class="hint" id="blankMsg" role="status"></p><div class="row"><button class="primary">Use my own size</button><button type="button" data-close>Close</button></div></form>
+</dialog>
+<dialog id="showDlg" aria-label="Presentation">
+  <div class="deck" id="showOut"></div>
 </dialog>
 <dialog id="proDlg" aria-labelledby="proTitle">
   <h2 id="proTitle">Glance Pro</h2>
@@ -1875,6 +1901,10 @@ function freshColor(s, out) {
   }).sort((a, b) => (b.r >= 3) - (a.r >= 3) || a.used - b.used)[0];
   return best.r < 3 && lumOf(out) < 0.2 ? [250, 204, 21] : best.q;
 }
+function strongColors(s, p) { // for a button that fades into the page: their brand color if it stands out, or the one least used here
+  const own = brandColors().find(q => spread(q) >= 60 && ratio(q, p.out) >= 3), fill = own || freshColor(s, p.out);
+  return { fill, fg: ratio([255, 255, 255], fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39], mine: !!own };
+}
 function improvePage(s, D, only) { // `only`: just give the button this color
   const c = document.createElement('canvas'); c.width = s.w; c.height = s.h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(s.cv, 0, 0);
@@ -1950,11 +1980,7 @@ function improvePage(s, D, only) { // `only`: just give the button this color
     const t = p.line, pw = p.x1 - p.x0 + 1, ph = p.y1 - p.y0 + 1, vivid = spread(p.fill) >= 60 && ratio(p.fill, p.out) >= 2;
     // keep a brand color that already stands out, otherwise pick the one least used on this page
     let fill = p.fill, fg = t.fg, mine = false;
-    if (!vivid) {
-      fill = freshColor(s, p.out);
-      const own = brandColors().find(q => spread(q) >= 60 && ratio(q, p.out) >= 3); if (own) { fill = own; mine = true; }
-      fg = ratio([255, 255, 255], fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39];
-    } else if (t.ratio < 5) fg = passing(t.fg, p.fill, 5.2) || (ratio([255, 255, 255], p.fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39]);
+    if (!vivid) ({ fill, fg, mine } = strongColors(s, p)); else if (t.ratio < 5) fg = passing(t.fg, p.fill, 5.2) || (ratio([255, 255, 255], p.fill) >= 4.5 ? [255, 255, 255] : [17, 24, 39]);
     // grow it only into empty space
     const left = s.lines.some(l => l !== t && Math.abs(l.x0 - p.x0) < 8 * s.px), free = (x0, y0, x1, y1) => {
       let bad = 0, n = 0; if (x0 < 0 || y0 < 0 || x1 >= s.w || y1 >= s.h) return false;
@@ -2215,6 +2241,18 @@ $('#recheckFile').addEventListener('change', e => { const f = e.target.files[0];
 
 const grade = n => n >= 80 ? ['var(--good)', 'Looks ready. Only small things left.'] : n >= 55 ? ['var(--warn)', 'A few things are getting in the way.'] : ['var(--bad)', 'Several things are likely stopping people.'];
 const swapHtml = q => `<div class="swap"><span style="color:${q.fg0};background:${q.bg0}">Before</span><i>→</i><span style="color:${q.fg1};background:${q.bg1}">Better</span><small>${q.r.toFixed(1)}:1</small></div>`;
+// the fix as CSS, only where the picture gives an exact value
+function cssFor(v, o) {
+  const W = v.why, n = o.nums || [], faded = W.issues.some(i => i.id === 'quiet' && i.nums[0]) && W.button && v.scan;
+  const swap = q => (q.fg0 !== q.fg1 ? `color: ${q.fg1}; /* ${q.fg0} */` : `background: ${q.bg1}; /* ${q.bg0} */`);
+  if (o.id === 'quiet' && faded) { const q = strongColors(v.scan, W.button); return `background: ${hex(q.fill)};\ncolor: ${hex(q.fg)};`; }
+  if (o.id === 'label') return faded || !o.swaps.length ? '' : swap(o.swaps[0]); // a new button color comes with its own text color
+  if (o.id === 'faint') return o.swaps.map(swap).join('\n');
+  if (o.id === 'small') return 'min-height: 44px;' + (n[1] ? '\nmin-width: 120px;' : '');
+  if (o.id === 'tiny') return 'font-size: 16px;';
+  if (o.id === 'head' && n[0]) return n[1] ? 'font-size: 32px;' : 'font-size: clamp(40px, 5vw, 60px);';
+  return '';
+}
 const PRO_TAG = '<span class="lock" role="img" aria-label="locked, needs Pro"></span>';
 function renderWhy() {
   const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why'), top = $('#whyTop'); top.innerHTML = '';
@@ -2231,16 +2269,16 @@ function renderWhy() {
     return;
   }
   const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v);
-  top.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score, out of 100'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>${b ? '' : `<div class="scale" aria-hidden="true"><i></i><i></i><i></i><b style="left:${W.score}%"></b></div>${n ? '<button class="primary" id="seeBetter">Show me an improved page</button>' : ''}`}`;
+  top.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score, out of 100'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>${b ? '' : `<div class="scale" aria-hidden="true"><i></i><i></i><i></i><b style="left:${W.score}%"></b></div>${n ? '<button class="primary" id="seeBetter">Show me an improved page</button><button id="showBtn" title="Their page full screen, one problem at a time, then before and after">Present to a client</button>' : ''}`}`;
   box.innerHTML = `
     ${b ? '' : recheckCard(v)}
     ${b ? `<div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : ''}
     ${b ? (b.ai ? aiCard(b) : pro ? '' : `<button class="gold" id="aiFix" style="width:100%;margin:10px 0">Fix it with AI${PRO_TAG}</button>`) : ''}
     ${n ? `<h4>What may stop people from ${G.wait}<small>Worst first</small></h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
-    ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
+    ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id), css = cssFor(v, o); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
       <label class="tick"><input type="checkbox" data-tick="${o.id}" ${done ? 'checked' : ''} aria-label="Fixed: ${esc(o.title)}">Fixed</label></div>
-      ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}`}</div>`; }).join('')}
+      ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}${css ? `<div class="css"><code>${css}</code><button type="button" data-css="${i}" aria-label="Copy the CSS for: ${esc(o.title)}">Copy CSS</button></div>` : ''}`}</div>`; }).join('')}
     ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     ${b ? '' : `<h4>Next steps</h4><div class="next">${pro ? '' : `<button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button>`}<button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
@@ -2258,6 +2296,8 @@ for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  if (e.target.closest('#showBtn')) { openShow(); return; }
+  const cb = e.target.closest('[data-css]'); if (cb) { const v = curV(); copyText(cssFor(v, v.why.issues[+cb.dataset.css])).then(ok => popNote(ok ? 'CSS copied' : "Couldn't copy. Select the code and copy it yourself.")); return; }
   if (e.target.closest('#whyShare')) { openShare(); return; }
   if (e.target.closest('#whyRival')) { $('#rivalBtn').click(); return; }
   const b = e.target.closest('[data-issue]'); if (!b) return;
@@ -2835,7 +2875,7 @@ function setView(v) {
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const more = $(`#moreViews [data-view=${v}]`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
-  mb.textContent = more ? more.textContent : 'More'; mb.classList.toggle('on', !!more);
+  mb.textContent = more ? more.textContent : 'More views'; mb.classList.toggle('on', !!more);
   render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll(); renderBreath();
   renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll' || v === 'breath') $('aside').scrollTop = 0;
 }
@@ -4185,13 +4225,14 @@ const FREE_TOUR = [
   ['#whyTop .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
   ['#seeBetter', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
+  ['#showBtn', 'Present to a client', 'Shows the page full screen, one problem at a time, and ends with the page before and after the fixes. Use the arrow keys to move and Esc to stop.'],
   ['#proofBtn', 'Prove it', 'Counts real visits and sign-ups on your website before and after you fix it, then tells you if the fix helped. You add one line of code to your website.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, shapes, icons, your own pictures and drawings, or move and remove parts of the page. Watch the score change as you go. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
   ['#score', 'Order score', '100 means people will likely notice things in the order you want. The bars below show how much attention each part gets.'],
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
-  ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. More has the rest, like Squint, Grayscale and color blindness.'],
+  ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. More views has the rest, like Squint, Grayscale and color blindness.'],
   ['[data-view=breath]', 'Breathing room', 'Shows where your page is crowded, and how much clear space your main button has. Crowded pages make it hard to know where to look.'],
   ['[data-view=scroll]', 'Scroll reach', 'For long pages: shows how many visitors are likely to scroll far enough to see each part, including your main button.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
@@ -6107,6 +6148,7 @@ const findList = () => {
   if (state.img && !videoOn()) {
     document.querySelectorAll('.viewbar [data-view]').forEach(b => add(b.textContent, 'View', () => setView(b.dataset.view), b.title));
   }
+  if (state.img && !videoOn() && !state.edit && curV()?.why?.issues.length) add('Present to a client', 'Problems', openShow, 'presentation slides full screen show meeting');
   document.querySelectorAll('#toolbar .menu').forEach(m => {
     if (m.offsetParent || m.classList.contains('promenu')) m.querySelectorAll('.mlist > button, .mlist > label').forEach(b => { if (b.disabled || (getComputedStyle(b).display === 'none' && !b.classList.contains('onpage')) || (b.id === 'proSetBtn' && !pro) || (!state.img && b.id !== 'demoBtn' && b.closest('.picmenu'))) return; add(b.firstChild.textContent.trim(), m.querySelector('.mbtn').textContent, () => b.click(), b.title); });
   });
@@ -6597,10 +6639,79 @@ $('#sizesAll').addEventListener('click', async () => {
   try { for (const A of ADS) { const f = await adFile(A); files.push({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) }); } saveBlob(zip(files), 'glance-ad-sizes.zip'); $('#sizesMsg').textContent = 'Saved as one zip file.'; } catch (err) { $('#sizesMsg').textContent = "Couldn't make the files. Try downloading them one at a time."; }
   b.disabled = false;
 });
-/* first screen: the example page before and after. The scores next to them are what Try an example gives, so check them there when the example or the check changes */
+/* ---------- present: the page full screen, one problem at a time, then before and after ---------- */
+// pic: the page. first: how much of its height is the first screen. steps: { boxes, html } or { after, html }
+let deckNo = 0;
+function makeDeck(root, { pic, first, steps, at = 0, done }) {
+  const id = 'dk' + ++deckNo, W = pic.width, H = pic.height, last = steps.length - 1;
+  root.innerHTML = `<div class="dkpic"><div class="dkcam"><canvas class="dkpage" role="img" aria-label="The page"></canvas><canvas class="dkafter" aria-hidden="true"></canvas><i class="dkline" aria-hidden="true"></i>
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><mask id="${id}"><rect width="${W}" height="${H}" fill="#fff"/><g></g></mask><rect width="${W}" height="${H}" fill="#0a0a0a" fill-opacity=".66" mask="url(#${id})"/></svg>
+    <input class="dkwipe" type="range" min="0" max="100" value="50" aria-label="Slide between before and after"></div><b class="dktag b">Before</b><b class="dktag a">After</b></div>
+    <div class="dksay" aria-live="polite"></div><div class="dkbar"><span></span>${done ? '<button type="button" data-dk="x">Stop</button>' : ''}<button type="button" data-dk="-1">Back</button><button type="button" data-dk="1" class="${done ? 'primary' : ''}"></button></div>`;
+  const q = s => root.querySelector(s), view = q('.dkpic'), cam = q('.dkcam'), page = q('.dkpage'), after = q('.dkafter'), wipe = q('.dkwipe');
+  const put = (c, from) => { c.width = from.width; c.height = from.height; c.getContext('2d').drawImage(from, 0, 0); };
+  put(page, pic); const fixed = steps.find(s => s.after); if (fixed) put(after, fixed.after);
+  const place = () => {
+    const vw = view.clientWidth, vh = view.clientHeight; if (!vw) return;
+    const s = steps[at], base = Math.min(vw / W, vh / (H * first)); let z = 1, cx = 0.5, cy = first / 2;
+    if (s.boxes?.length) {
+      // move in on the part, but keep enough of the page around it to know where it is
+      const x0 = Math.min(...s.boxes.map(b => b.x)), y0 = Math.min(...s.boxes.map(b => b.y)), x1 = Math.max(...s.boxes.map(b => b.x + b.w)), y1 = Math.max(...s.boxes.map(b => b.y + b.h));
+      z = Math.min(done ? 1.9 : 1.2, vw * 0.7 / ((x1 - x0) * W * base), vh * 0.7 / ((y1 - y0) * H * base)); if (z < 1) z = Math.max(z, Math.min(1, vh / (H * base)));
+      cx = (x0 + x1) / 2; cy = (y0 + y1) / 2;
+    }
+    const k = base * z, w = W * k, h = H * k, hold = (c, size, room) => (size <= room ? (room - size) / 2 : Math.min(0, Math.max(room - size, room / 2 - c * size)));
+    cam.style.width = W * base + 'px'; cam.style.height = H * base + 'px'; cam.style.transform = `translate(${hold(cx, w, vw)}px, ${hold(cy, h, vh)}px) scale(${z})`;
+  };
+  const go = i => {
+    at = Math.max(0, Math.min(last, i)); const s = steps[at], pad = W * 0.008;
+    root.classList.toggle('fixed', !!s.after); q('svg').style.opacity = s.boxes?.length ? 1 : 0;
+    if (s.boxes?.length) q('mask g').innerHTML = s.boxes.map(b => `<rect x="${b.x * W - pad}" y="${b.y * H - pad}" width="${b.w * W + 2 * pad}" height="${b.h * H + 2 * pad}" rx="${pad}"/>`).join('');
+    q('.dksay').innerHTML = s.html; q('.dksay').scrollTop = 0; q('.dkbar span').textContent = `${at + 1} of ${steps.length}`;
+    q('[data-dk="-1"]').disabled = !at; const n = q('[data-dk="1"]'); n.textContent = at === last && done ? 'Finish' : 'Next'; n.disabled = at === last && !done; place(); if (s.after) sweep(); else run++;
+  };
+  const move = d => { if (d > 0 && at === last) { if (done) done(); return; } go(at + d); };
+  root.onclick = e => { const b = e.target.closest('[data-dk]'); if (!b) return; if (b.dataset.dk === 'x') done(); else move(+b.dataset.dk); };
+  const slide = n => { wipe.value = n; cam.style.setProperty('--wipe', n + '%'); };
+  let run = 0; wipe.addEventListener('input', () => { run++; slide(wipe.value); });
+  // the fixes sweep in from the right, and the line stops just before the first one
+  const sweep = () => {
+    const me = ++run, to = Math.max(5, Math.min(50, (fixed.from ?? 0.05) * 100 - 3)), t0 = performance.now(); if (matchMedia('(prefers-reduced-motion: reduce)').matches) { slide(to); return; }
+    const tick = now => { if (me !== run || !root.isConnected) return; const k = Math.min(1, Math.max(0, now - t0) / 1100), e = 1 - (1 - k) ** 3; slide(100 + (to - 100) * e); if (k < 1) requestAnimationFrame(tick); };
+    slide(100); requestAnimationFrame(tick);
+  };
+  let x0 = null; view.addEventListener('touchstart', e => { x0 = e.target === wipe ? null : e.touches[0].clientX; }, { passive: true });
+  view.addEventListener('touchend', e => { if (x0 === null) return; const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 50) move(d < 0 ? 1 : -1); });
+  const ro = new ResizeObserver(place); ro.observe(view); go(at);
+  return { move, go, end: () => { ro.disconnect(); root.innerHTML = ''; root.onclick = null; } };
+}
+const deckHtml = (o, tag = 'h2') => `<${tag}>${o.title}</${tag}><p>${o.why}</p><p class="do"><strong>Fix:</strong> ${o.fix[0]}</p>${(o.swaps || []).slice(0, 1).map(swapHtml).join('')}`;
+let show = null;
+function openShow() {
+  const v = curV(), W = v && v.why; if (!W || W.notPage || !W.issues.length) return;
+  if (!v.scan) runWhy(v);
+  const b = improved(v), open = v.why.issues.filter(i => !isDone(v, i.id)), n = open.length, pic = state.views.original, link = linkOf.get(v.img);
+  let host = ''; try { host = link ? new URL(/^https?:/.test(link) ? link : 'https://' + link).hostname.replace(/^www\./, '') : ''; } catch (e) { /* not an address */ }
+  const steps = [{ html: `<div class="dknum"><span style="color:${grade(v.why.score)[0]}">${v.why.score}</span><small>out of 100</small></div><h2>What may stop people from ${GOALS[state.goal].wait}${host ? ` on ${esc(host)}` : ''}</h2><p>${n ? `${n} ${n === 1 ? 'thing' : 'things'} to fix${n > 1 ? ', worst first' : ''}.` : 'Everything on the list is ticked off.'}</p>` },
+    ...open.map(o => ({ boxes: o.boxes, html: deckHtml(o) }))];
+  if (b.did.length) steps.push({ after: b.canvas, from: Math.min(...b.did.flatMap(d => d.boxes.map(x => x.x))), html: `<div class="dknum"><span style="color:${grade(b.score)[0]}">${b.score}</span><small>was ${v.why.score}</small></div><h2>The page with the fixes</h2><ul>${b.did.map(d => `<li>${d.t}</li>`).join('')}</ul><p class="fine">Drag across the page to compare. The score is an estimate from one picture and can't promise more sign-ups or sales.</p>` });
+  const start = () => { if ($('#showDlg').open) return; $('#showDlg').showModal(); show = makeDeck($('#showOut'), { pic, first: Math.min(1, state.fold || 1), steps, done: () => $('#showDlg').close() }); $('#showOut [data-dk="1"]').focus(); };
+  // the whole page goes full screen first, so this window opens on top of it
+  const full = innerWidth > 900 && document.documentElement.requestFullscreen && !document.fullscreenElement;
+  if (full) document.documentElement.requestFullscreen().then(start, start); else start();
+}
+$('#showDlg').addEventListener('keydown', e => {
+  if (!show || e.target.matches('.dkwipe')) return;
+  const d = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key]; if (d) { e.preventDefault(); show.move(d); }
+});
+$('#showDlg').addEventListener('close', () => { show?.end(); show = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); $('#showBtn')?.focus({ preventScroll: true }); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#showDlg').open) $('#showDlg').close(); });
+/* first screen: a short presentation of the example page. The scores are what Try an example gives, so check them there when the example or the check changes */
 setTimeout(() => {
   if (state.img || videoOn()) return;
-  document.querySelectorAll('#fixBand canvas').forEach(t => { const { c } = demoPage(!!t.dataset.fixed, true); t.width = c.width; t.height = c.height; t.getContext('2d').drawImage(c, 0, 0); });
+  const { c, boxes } = demoPage(false, true), say = (id, nums) => deckHtml(issue('signup', id, 10, nums), 'h4');
+  makeDeck($('#showEg'), { pic: c, first: 720 / 820, steps: [{ boxes: [boxes[0]], html: say('quiet', [1, 6]) }, { boxes: [boxes[2], boxes[3]], html: say('loud', [75, 40]) },
+    { after: demoPage(true, true).c, html: '<h4>Same words, clearer page: 40 before, 89 after</h4><p>A bold button and a calmer picture. Drag across the page to compare.</p>' }] });
 }, 400);
 
 
