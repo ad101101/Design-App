@@ -25,7 +25,7 @@
 3. **See an improved page**: your page next to a copy with fixes drawn in, both scored by the same check.
 4. **Fix it and check again**: tick off each problem as you fix it, then check your link again or add a new screenshot to see your new score.
 
-It's made for small business owners and freelancers who can't pay for a designer or user testing.
+It's made for web designers who need to show a client what to fix on a page, and why. It works just as well on your own page.
 
 ## Features
 
@@ -54,6 +54,8 @@ Glance finds your main button and text by itself, then looks for these problems:
 | Too much to read | The first screen is crowded with text |
 
 - **Colors that work**: for hard-to-read text, Glance gives you the closest color that passes, with a before and after sample
+- **Present to a client**: fills the screen with the page, lights up one problem at a time with its fix, and ends with a before and after you can slide between. Move with the arrow keys or by swiping, and press **Esc** to stop. Problems you ticked as fixed are left out
+- **Copy CSS**: when the picture gives an exact color or size, the fix is also there as CSS, ready to paste
 - **Tap a problem** to see where it is on your page, or tap a marked spot to read about it
 - **Point at a box** to see about how many people may notice that part. On a phone, tap it. The percent is an estimate from the picture, not a count of real visitors
 - **Improved page**: Glance can recolor and enlarge the button, turn competing buttons into outlines, make faint text readable and calm a part that's too loud. Numbers on both pictures match a **What changed** list, and it says what is still up to you, like writing a headline. Tap **✕ Close**, or press **Esc**, to go back
@@ -140,7 +142,7 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Gaze path**: numbered dots show the 7 places the eye will most likely land in the first few seconds, in order, with lines showing how it moves between them. It plays like an animation. If your most important element never gets a dot, people may never look at it
 - **Squint**: blurs the design the way designers squint at a screen, so only the big shapes and colors show
 - **Grayscale**: checks that your hierarchy still works without color
-- **Color blindness**: pick **Red-blind**, **Green-blind** or **Blue-blind** under **More** to see the design as people with protanopia, deuteranopia or tritanopia see it
+- **Color blindness**: pick **Red-blind**, **Green-blind** or **Blue-blind** under **More views** to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
 - **Test with real people**: **More tools → Test with real people** makes a link to send. People see your design's first screen for 5 seconds, then tap what they noticed first, with no account. You see every tap on your design, how many people noticed each part, and how often Glance's guess was right. Find the answers again under **File → Open test answers**. The picture is stored online for 30 days, or until you delete the test
 - **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
@@ -198,10 +200,10 @@ Open **More tools → Add to picture** to change your design right in Glance and
 - **Looks good when shared**: send the link in a chat or post it, and it shows a preview picture and description. It also has its own icon in your browser tab
 - **Light and dark mode**: follows your phone or computer's setting, or switch it with the button at the top
 - **Make it first**: pick any part of your design, and Glance finds the smallest change in size, color or surroundings that makes people notice it first, with the exact numbers. Tap **Use this** to keep it as a new version
-- **Real life** (under **More**): see your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can't read there and gives the size or color that fixes each one. It's an estimate, not a lab measurement
+- **Real life** (under **More views**): see your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can't read there and gives the size or color that fixes each one. It's an estimate, not a lab measurement
 - **Find a tool**: press **Ctrl+K** (**⌘+K** on Mac) and type what you want, like *heatmap*, *crop* or *contrast*
 - **Neutral colors**: Glance itself is black, white and gray, so it doesn't change how your design's colors look
-- **Before and after**: the first screen also shows the example page before and after its fixes, with both scores
+- **Example presentation**: the first screen has a short presentation of the example page, ending with it before and after its fixes, with both scores
 - **Live example**: the first screen shows a sample page through a lens you can move, with the heatmap, squint, grayscale or color blind view inside it
 
 ## Glance Pro
@@ -229,7 +231,7 @@ Tap **Go Pro** to see every Pro tool. Once you turn Pro on, that button becomes 
 
 1. Open **[Glance](https://glance-design.pages.dev/)**, or download `index.html` and open it in your browser.
 2. Pick what people should do on your page.
-3. Type your website address and tap **Check my page**, or add a screenshot.
+3. Type your website address and tap **Check this page**, or add a screenshot.
 4. Read **What's stopping people** and start with number 1.
 5. Tap **Show me an improved page** to see what the fixes could look like.
 6. Change your page, check it again, and watch the score in **Versions**.
