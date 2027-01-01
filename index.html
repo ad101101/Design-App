@@ -2746,13 +2746,13 @@ function loadFile(file, again, link, phone) {
 }
 $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
 
-/* simple totals of where people stop: one word each, at most once per visit, with nothing about the person or their page (functions/api/count.js) */
+/* simple totals of where people stop: one word each, at most once per visit, with nothing about the person or their page (functions/api/steps.js) */
 const tallied = new Set();
 function tally(what) {
   if (tallied.has(what) || location.hostname !== 'glance-design.pages.dev' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
   try { if (localStorage.getItem('glance:nocount')) return; } catch (e) { /* storage off */ }
   tallied.add(what);
-  fetch('/api/count', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what }), keepalive: true }).catch(() => {});
+  fetch('/api/steps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what }), keepalive: true }).catch(() => {});
 }
 /* check a link: the website's own server opens the page and sends back a picture */
 const SHOT_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/shot', TALLEST = 2400, linkOf = new WeakMap(); // picture → the page it shows

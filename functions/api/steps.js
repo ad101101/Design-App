@@ -13,6 +13,6 @@ export async function onRequestPost({ request, env }) {
   try {
     if (env.TESTS && await underLimit(env.TESTS, request, 'c', PER_DAY))
       await env.TESTS.prepare('INSERT INTO counts VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1').bind(new Date().toISOString().slice(0, 10), what).run();
-  } catch (e) { console.error('count', e.message); } // a missed count never gets in anyone's way
+  } catch (e) { console.error('steps', e.message); } // a missed count never gets in anyone's way
   return done(204);
 }
