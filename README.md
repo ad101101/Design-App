@@ -62,6 +62,14 @@ Glance finds your main button and text by itself, then looks for these problems:
 - **Fix checklist**: tick **Fixed** next to each problem as you fix it on your page, then tap **Check my link again** or **Upload my new screenshot**. Glance shows your old and new score, which problems are gone, which are still there and which are new. If you ticked something off but Glance still sees it, it tells you. Your ticks are still there when you come back later
 - **Ask yourself**: a short list for your goal of things a screenshot can't show, like clear prices, reviews and short forms
 
+### Prove it
+Glance's advice is a prediction. **Prove it**, at the top, shows if it really worked, and it's free.
+
+- **Add one line of code** to your website and pick what counts as a success: a button click, reaching a thank-you page, sending a form, or a tap on your phone number or email
+- **Count at least 7 days**, fix your page, then tap **I fixed my page today**
+- **Get a straight answer**: it looks like the fix helped, your page does worse, there is no clear difference, or it's too early to tell. Quiet websites can need weeks, and Glance says so
+- **Private**: daily totals only, with no cookies and nothing about who your visitors are
+
 ### Check a video
 Open **File → Upload a video**, or drop a video on the page. It opens in the main window, with its frames under it and the score and fixes in the side panel. It works with ads, promos and screen recordings up to 3 minutes long, and it's free.
 
@@ -124,8 +132,8 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 
 ### Ways to look at your design
 - **Attention heatmap**: red and yellow show where eyes go first, blue shows where they don't
-- **Ad match**: **Check → Ad match** compares your page with the ad, post or email that sends people to it. You get a match score, both color bars side by side, the ad colors missing from your page, a warning when a dark ad leads to a light page (or the other way round), and whether your main button uses the ad's accent color
-- **Out in the world**: **Check → Out in the world** puts your ad or design on a city billboard, a bus stop, a phone feed, a magazine page and a train platform, by day or night. It estimates whether people notice it first, how much of the scene's attention it gets, and which words can be read from there. Tick **Lay it out again for this shape** to see it fitted to a poster. Save any scene as a picture. The scenes are drawn, and the numbers are estimates
+- **Ad match**: **More tools → Ad match** compares your page with the ad, post or email that sends people to it. You get a match score, both color bars side by side, the ad colors missing from your page, a warning when a dark ad leads to a light page (or the other way round), and whether your main button uses the ad's accent color
+- **Out in the world**: **More tools → Out in the world** puts your ad or design on a city billboard, a bus stop, a phone feed, a magazine page and a train platform, by day or night. It estimates whether people notice it first, how much of the scene's attention it gets, and which words can be read from there. Tick **Lay it out again for this shape** to see it fitted to a poster. Save any scene as a picture. The scenes are drawn, and the numbers are estimates
 - **Breathing room**: shows in orange where your page is crowded, with text, shapes and pictures packed tightly together, and tells you how much of the first screen is crowded and where the worst spots are. It also measures the clear space around your main button on each side, and tells you if the next thing is too close (aim for 24 px on a computer, 16 px on a phone)
 - **Scroll reach**: for long, full-page screenshots, darkens the page by how few visitors are likely to scroll that far, marks each screen with an estimate (like *Screen 3: about 53% get here*), and shows how many people will see your main button and each part you boxed. It warns when your most important parts are far down. The numbers are estimates from typical scrolling, not your own visitors
 - **Thumb reach**: for phone designs, colors the first screen by how easy it is to reach with one thumb (easy, a stretch, or hard to reach), for right, left or either hand. It tells you if your main button is in a hard spot, below the first screen, or too small to tap (under 44 points)
@@ -134,13 +142,13 @@ Open **File → Upload a video**, or drop a video on the page. It opens in the m
 - **Grayscale**: checks that your hierarchy still works without color
 - **Color blindness**: pick **Red-blind**, **Green-blind** or **Blue-blind** under **More** to see the design as people with protanopia, deuteranopia or tritanopia see it
 - **1-second test**: counts down 3, 2, 1, flashes your design for one second, then asks *What did you notice first?* and shows what Glance predicted. Try it on a friend who hasn't seen the design
-- **Test with real people**: **Check → Test with real people** makes a link to send. People see your design's first screen for 5 seconds, then tap what they noticed first, with no account. You see every tap on your design, how many people noticed each part, and how often Glance's guess was right. Find the answers again under **File → Open test answers**. The picture is stored online for 30 days, or until you delete the test
+- **Test with real people**: **More tools → Test with real people** makes a link to send. People see your design's first screen for 5 seconds, then tap what they noticed first, with no account. You see every tap on your design, how many people noticed each part, and how often Glance's guess was right. Find the answers again under **File → Open test answers**. The picture is stored online for 30 days, or until you delete the test
 - **Share my score**: makes a link to your page score, problems and fixes that anyone can open, no account needed. Your picture isn't included, and nothing is uploaded: the result is written into the link itself. Add a name so people know which page it is
 - **Copy report**: copies the page score, every problem and fix, and both orders as plain text, ready to paste into Slack, an email or a design review
 - **Export PNG**: saves your design with all the boxes and numbers on it (works when you open `index.html` yourself)
 
 ### Quick edits
-In the **Edit** menu, all free. Apart from **Change the words**, which opens the editor, each one shows a preview first and opens as a new version, so you can always go back.
+In the **More tools** menu, all free. Apart from **Change the words**, which opens the editor, each one shows a preview first and opens as a new version, so you can always go back.
 
 - **Change the words**: tap a headline, a button or any other line on your page and type new words. The old ones are covered with the color behind them. Glance can't read the letters or copy the font, so check the size and pick a font that fits
 - **Swap a color**: pick a color on your page and change it everywhere, soft edges included
@@ -151,10 +159,10 @@ In the **Edit** menu, all free. Apart from **Change the words**, which opens the
 - **Join another picture** next to it, above it or below it, for a before and after
 
 ### Every ad size
-**Edit → Every ad size** shows one design as a story, a portrait and a square post, a wide screen, and rectangle, billboard, leaderboard and skyscraper banners. On a plain background it moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole. It tells you when words get too small. Seeing them is free, and downloading them is part of Pro.
+**More tools → Every ad size** shows one design as a story, a portrait and a square post, a wide screen, and rectangle, billboard, leaderboard and skyscraper banners. On a plain background it moves the parts to fit. Otherwise it crops around the words, or keeps the picture whole. It tells you when words get too small. Seeing them is free, and downloading them is part of Pro.
 
 ### Edit your page
-Open **Edit → Add to picture** to change your design right in Glance and watch the score update as you go. It's free.
+Open **More tools → Add to picture** to change your design right in Glance and watch the score update as you go. It's free.
 
 - **Text**: headings, body text and ready text styles. Type right on the page, pick from 10 fonts, and set the size, bold, italic, underline, capitals, alignment, spacing, highlight and outline
 - **Buttons, shapes and icons**: 6 button styles, 22 shapes and 40 icons, with any color, two-color blends, outlines, rounded corners, shadows and see-through
@@ -181,7 +189,7 @@ Open **Edit → Add to picture** to change your design right in Glance and watch
 - **Demo included**: tap **Try an example** to load a sample travel website whose sign-up button gets lost (score 40). Tap **Show me an improved page**, or tap **Load the fixed example** to see the same page with a bold button and a calmer picture score 89
 - **Private**: your images and videos stay on your device, unless you use **Fix it with AI** or **Test with real people**
 - **Saved designs**: **File → Save this design** keeps as many designs as your browser has room for, with their boxes. Open any of them again from **File → Open saved designs**. Free for everyone
-- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **Edit** (undo, add to picture, quick edits, every ad size), **Check** (make it first, ad match, out in the world, 1-second test, test with real people, compare versions), **Pro** (once you have it) and **Help** (tutorial, learn design, shortcuts) menus that drop down
+- **Menus**: the toolbar is grouped into **File** (upload, demo, save, export, copy report), **More tools** (undo, make it first, ad match, out in the world, 1-second test, test with real people, compare versions, add to picture, quick edits, every ad size), **Pro** (once you have it) and **Help** (tutorial, learn design, shortcuts) menus that drop down
 - **Tutorial**: a link on the first screen starts a 1-minute tour in 5 steps, from the score to checking your own page. **Help**, then **Tutorial**, walks through every button, one at a time.
 - **Learn design**: **Help**, then **Learn design**, opens 8 short lessons on size, contrast, color, spacing, lining up, text, buttons and words. Each one has a small page you can change with a slider and a quick question. Glance remembers which ones you finished
 - **Help and shortcuts**: tap **?** (or press **?**) for a quick how-to and the keyboard shortcuts. Press **1** to **9** to switch views (9 is the Pro layout map), **Esc** to deselect a box
@@ -247,6 +255,7 @@ Glance is a single web page with no account. The screenshots you add stay on you
 - **Saving**: your latest design and boxes are saved in your own browser (localStorage), and the designs you save and the recordings you make are kept there too (IndexedDB). They aren't sent anywhere
 - **Checking a link**: `functions/api/shot.js` is a small Cloudflare Pages Function that opens the page in Cloudflare Browser Run on a 1280 × 800 screen and passes the picture back. It doesn't save anything. The free plan allows 10 minutes of browser time a day and about one page every 10 seconds, so Glance waits its turn when it's busy
 - **Fix it with AI**: `functions/api/fix.js` checks the license key, then asks an AI model on Cloudflare Workers AI (Gemma 4) for new words. New words with numbers or promises that aren't on your page, like a discount or a guarantee, are thrown away. Your browser draws the rest into the picture. The free plan allows 10,000 neurons a day for everyone together, and one page takes about 20
+- **Prove it**: `proof.js` is the script on the owner's website, `functions/api/count.js` takes the counts and `functions/api/proof.js` shows them to the owner. Only daily totals are kept, in a Cloudflare D1 database (tables in `proof-schema.sql`). The day of the fix is left out. An answer needs 7 days on both sides, 20 successes in total and a difference of 2.8 standard errors. That is strict because people look every day: in simulations with no real change, about 1 in 100 said it helped. One website can count 2,000 visits a day, and all of them together 10,000
 - **Test with real people**: `test.html` is the page people open, and `functions/api/test.js` keeps the picture and the taps in a Cloudflare D1 database (tables in `schema.sql`). A tap counts for the smallest part under it. One network can make 10 tests and send 60 answers a day, a test takes up to 500 answers, and new tests stop before the free 500 MB are full
 - **Pro**: `functions/api/license.js` is a small Cloudflare Pages Function that asks Gumroad whether a license key is real and hasn't been refunded
 - **Color blindness views** use the Machado (2009) color vision model

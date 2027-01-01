@@ -32,7 +32,7 @@ jobs:
       - name: Collect the website files
         run: |
           mkdir site
-          cp index.html test.html og.png privacy.html cookies.html terms.html legal.css 404.html robots.txt sitemap.xml site/
+          cp index.html test.html proof.js og.png privacy.html cookies.html terms.html legal.css 404.html robots.txt sitemap.xml site/
       - name: Create the Pages project (first time only)
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
