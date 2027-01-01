@@ -218,6 +218,7 @@
   details.sec[open] .sum { display: none; }
   @media (prefers-reduced-motion: reduce) { details.sec > summary::before { transition: none; } }
   .hint { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+  #helpCard .seg { display: flex; margin-bottom: 10px; } #helpCard .seg button { flex: 1; } #helpCard p:empty { display: none; } #helpCard p:focus { outline: none; }
   .grip { cursor: grab; color: var(--muted); font-size: 18px; line-height: 1; padding: 6px 2px 6px 4px; touch-action: none; user-select: none; }
   .el.dragging { opacity: 0.85; border-color: var(--intent); box-shadow: 0 6px 18px rgba(0,0,0,0.25); position: relative; z-index: 2; }
   .el.dragging .grip { cursor: grabbing; }
@@ -2273,6 +2274,10 @@ function cssFor(v, o) {
   if (o.id === 'head' && n[0]) return n[1] ? 'font-size: 32px;' : 'font-size: clamp(40px, 5vw, 60px);';
   return '';
 }
+// one question after a check: did it find something useful? (the answers are two of the totals in functions/api/steps.js)
+const MAIL = `mailto:apikeys434@gmail.com?subject=${encodeURIComponent('What Glance got wrong')}&body=${encodeURIComponent('The page I checked (optional):\n\nWhat Glance got wrong or missed:\n')}`;
+let helped = '';
+const helpCard = () => `<div id="helpCard"><h4 id="helpQ">Did Glance find anything useful?</h4>${helped ? '' : '<div class="seg" role="group" aria-labelledby="helpQ"><button type="button" data-helped="helped">Yes</button><button type="button" data-helped="nothelped">Not really</button></div>'}<p class="hint" role="status" tabindex="-1">${helped ? `Thanks for telling me. ${helped === 'helped' ? 'Was anything wrong or missing?' : 'What did it get wrong?'} <a href="${MAIL}">Email me about it</a>.` : ''}</p></div>`;
 const PRO_TAG = '<span class="lock" role="img" aria-label="locked, needs Pro"></span>';
 function renderWhy() {
   const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why'), top = $('#whyTop'); top.innerHTML = '';
@@ -2302,6 +2307,7 @@ function renderWhy() {
     ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     ${b ? '' : `<h4>Next steps</h4><div class="next">${pro ? '' : `<button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button>`}<button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
+    ${b || /^Example/.test(v.name) ? '' : helpCard()}
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales. To know for sure, tap <b>Prove it</b> at the top before you change your page.</p>`;
 }
 for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
@@ -2318,6 +2324,7 @@ for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
   if (e.target.closest('#seeBetter')) { tally('improved'); setView('better'); show(); return; }
   if (e.target.closest('#showBtn')) { openShow(); return; }
+  const hb = e.target.closest('[data-helped]'); if (hb) { helped = hb.dataset.helped; tally(helped); $('#helpCard').outerHTML = helpCard(); $('#helpCard p').focus({ preventScroll: true }); return; }
   const cb = e.target.closest('[data-css]'); if (cb) { const v = curV(); copyText(cssFor(v, v.why.issues[+cb.dataset.css])).then(ok => popNote(ok ? 'CSS copied' : "Couldn't copy. Select the code and copy it yourself.")); return; }
   if (e.target.closest('#whyShare')) { openShare(); return; }
   if (e.target.closest('#whyRival')) { $('#rivalBtn').click(); return; }

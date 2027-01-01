@@ -2,7 +2,7 @@
 // Only the day, the word and a number are kept: nothing about the person, their page or their device.
 import { underLimit } from './limit.js';
 
-const WORDS = ['open', 'example', 'picture', 'check', 'failed', 'result', 'improved', 'pro', 'buy'];
+const WORDS = ['open', 'example', 'picture', 'check', 'failed', 'result', 'improved', 'pro', 'buy', 'helped', 'nothelped'];
 const PER_DAY = 100; // for one network, so nobody can make the totals meaningless
 
 export async function onRequestPost({ request, env }) {
