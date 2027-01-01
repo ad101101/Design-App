@@ -17,3 +17,9 @@ binding = "AI"
 binding = "TESTS"
 database_name = "glance-tests"
 database_id = "7703f23f-588f-4d94-9d6b-b9c030851035"
+
+# keeps the daily totals for "Prove it" (functions/api/proof.js and count.js). Its tables are in proof-schema.sql.
+[[d1_databases]]
+binding = "PROOF"
+database_name = "glance-proof"
+database_id = "0dd9cda8-652b-4c84-869d-9fcbbd138c97"
