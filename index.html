@@ -610,6 +610,7 @@
           <button data-view="thumb" role="menuitem" title="On a phone: what a thumb can reach easily, with a stretch, or not at all">Thumb reach</button>
           <button data-view="scroll" role="menuitem" title="On a long page: how many visitors scroll far enough to see each part">Scroll reach</button>
           <button data-view="breath" role="menuitem" title="Crowded spots, and how much clear space your main button has">Breathing room</button>
+          <button data-view="align" role="menuitem" title="Things that are a few pixels off from lining up, and uneven gaps in a row">Alignment</button>
           <hr>
           <button data-view="squint" role="menuitem" title="Blurred, so only the strongest shapes are left">Squint</button>
           <button data-view="gray" role="menuitem" title="Without color, so only light and dark are left">Grayscale</button>
@@ -663,6 +664,11 @@
   </section>
   <div id="asideGrip" role="separator" aria-orientation="vertical" aria-label="Drag to make the side panel wider or narrower" title="Drag to resize the panel (double-click to reset)" tabindex="0"></div>
   <aside>
+    <div id="alignPanel" hidden>
+      <h3>Alignment</h3>
+      <p class="hint">Red marks text and shapes that are a few pixels off from lining up with their neighbors, and uneven gaps in a row. The dashed line is where they should be.</p>
+      <div id="alignTips"></div>
+    </div>
     <div id="breathPanel" hidden>
       <h3>Breathing room</h3>
       <p class="hint">Orange marks where text, shapes and pictures are packed tightly. Green shows the clear space around your main button.</p>
@@ -2114,6 +2120,8 @@ function drawDesign(views, L, v = curV()) {
     drawReal(ctx, L, v); return;
   } else if (state.view === 'breath') {
     drawBreath(ctx, L, views); return;
+  } else if (state.view === 'align') {
+    drawAlign(ctx, L, views); return;
   } else if (state.view === 'scroll') {
     drawScroll(ctx, L, views); return;
   } else if (state.view === 'thumb') {
@@ -2460,7 +2468,7 @@ function secSummaries() {
   const V = state.versions; $('#sumVersions').textContent = V.length ? `${V.length} · latest ${V[V.length - 1].why?.score ?? '–'}` : '';
   const sl = document.querySelectorAll('#savedList > *').length; $('#sumSaved').textContent = sl ? `${sl} saved` : '';
 }
-function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderBreath(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length) && !curV()?.fromEdit; $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
+function update() { analyze(); render(); renderList(); renderResults(); renderLayoutTips(); renderThumb(); renderScroll(); renderBreath(); renderAlign(); renderReal(); renderVersions(); $('#undoBtn').disabled = !state.undo.length && !(state.edit && state.lundo.length) && !curV()?.fromEdit; $('#autoBtn').disabled = !state.img; save(); secSummaries(); autoOpenVersions(); }
 /* collapsible panel sections: remember what the person opened or closed */
 const SECKEY = 'glance:sections';
 let secPrefs = {}; try { secPrefs = JSON.parse(localStorage.getItem(SECKEY) || '{}') || {}; } catch (e) { secPrefs = {}; }
@@ -2886,7 +2894,7 @@ document.addEventListener('paste', e => {
   if (!item) return;
   if ($('#adDlg').open) runAdMatch(item.getAsFile()); else if ($('#rivalDlg').open) runRival(item.getAsFile()); else if ($('#manyDlg').open) runMany([item.getAsFile()]); else if (!document.querySelector('dialog[open]')) { const f = item.getAsFile(); askSave(() => loadFile(f), 'continue'); }
 });
-const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real', 'scroll', 'breath'];
+const VIEWS = ['original', 'heat', 'gaze', 'squint', 'gray', 'protan', 'deutan', 'tritan', 'layout', 'thumb', 'real', 'scroll', 'breath', 'align'];
 const showBoxes = () => { if (state.view === 'why' || state.view === 'better') setView('original'); };
 function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
@@ -2897,8 +2905,8 @@ function setView(v) {
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
   const more = $(`#moreViews [data-view=${v}]`), mb = $('#moreViews .mbtn'); // the button carries the name of the view that's on
   mb.textContent = more ? more.textContent : 'More views'; mb.classList.toggle('on', !!more);
-  render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll(); renderBreath();
-  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll' || v === 'breath') $('aside').scrollTop = 0;
+  render(); renderLayoutTips(); renderWhy(); renderThumb(); renderScroll(); renderBreath(); renderAlign();
+  renderReal(); if (v === 'layout' || v === 'thumb' || v === 'real' || v === 'scroll' || v === 'breath' || v === 'align') $('aside').scrollTop = 0;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
 window.addEventListener('resize', render);
@@ -4257,6 +4265,7 @@ const FREE_TOUR = [
   ['#fixes', 'Fixes', 'Tells you why something is out of order and what to change, like making a button bigger or more colorful.'],
   ['.viewbar .seg', 'Ways to look at it', 'Heatmap shows what pulls the eye. Gaze path shows where it goes first, second and third. More views has the rest, like Squint, Grayscale and color blindness.'],
   ['[data-view=breath]', 'Breathing room', 'Shows where your page is crowded, and how much clear space your main button has. Crowded pages make it hard to know where to look.'],
+  ['[data-view=align]', 'Alignment', 'Finds text and shapes that are a few pixels off from lining up, and uneven gaps in a row of buttons or links. Small slips like these make a page look unfinished.'],
   ['[data-view=scroll]', 'Scroll reach', 'For long pages: shows how many visitors are likely to scroll far enough to see each part, including your main button.'],
   ['[data-view=thumb]', 'Thumb reach', 'For phone designs: shows what a thumb can reach easily, with a stretch, or not at all, and whether your main button is easy to tap with one hand.'],
   ['[data-view=real]', 'Real life', 'Shows your design in bright sunlight, across the room, without glasses, with older eyes and on a dim screen. Glance marks the words people can’t read there and tells you what to change.'],
@@ -7104,6 +7113,118 @@ function renderBreath() {
   } else tips.push(['', 'No main button found', 'Pick your goal in What\u2019s stopping people, or choose the button yourself, to check the space around it.']);
   $('#breathTips').innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b><div>${why}</div></div>`).join('') + `<p class="hint" style="margin-top:8px">Sizes are in ${r.phone ? 'phone' : 'web'} pixels, guessed from the picture's width. Orange shows where text, shapes and edges are packed tightly.</p>`;
 }
+/* ---------- alignment: things that almost line up, and uneven gaps in a row ---------- */
+function alnPx(o) {
+  // page points per pixel of the shown copy: phones are about 390 wide, big screenshots are usually taken at 2x
+  const src = state.img || o, w = src.width, phone = scrScreen(o) / o.width > 1.5;
+  return (phone ? 390 / w : w > 2000 ? 0.5 : 1) * w / o.width;
+}
+function alnBlocks(v) {
+  // lines of text, buttons and shapes in the top part of the page, with their exact edges
+  const o = v.views.original; if (v.aln && v.aln.o === o) return v.aln;
+  const W = o.width, H = Math.min(o.height, Math.round(scrScreen(o) * 1.5)), N = W * H, k = alnPx(o);
+  const d = o.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data, g = new Float32Array(N), edge = new Float32Array(N);
+  for (let i = 0; i < N; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; edge[i] = Math.abs(g[i + 1] - g[i - 1]) + Math.abs(g[i + W] - g[i - W]) > 28 ? 1 : 0; }
+  // join letters into words and words into lines, but keep lines apart
+  const t = new Float32Array(N), m = new Float32Array(N);
+  boxPass(edge, t, W, H, Math.max(2, Math.round(7 / k)), true); boxPass(t, m, W, H, Math.max(1, Math.round(1.5 / k)), false);
+  const lab = new Uint8Array(N), out = [], stack = [];
+  for (let s = 0; s < N; s++) {
+    if (m[s] < 0.001 || lab[s]) continue;
+    let x0 = W, y0 = H, x1 = -1, y1 = -1, n = 0; stack.push(s); lab[s] = 1;
+    while (stack.length) {
+      const i = stack.pop(), x = i % W, y = i / W | 0;
+      if (edge[i]) { n++; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x > 0 && !lab[i - 1] && m[i - 1] > 0.001) { lab[i - 1] = 1; stack.push(i - 1); }
+      if (x < W - 1 && !lab[i + 1] && m[i + 1] > 0.001) { lab[i + 1] = 1; stack.push(i + 1); }
+      if (y > 0 && !lab[i - W] && m[i - W] > 0.001) { lab[i - W] = 1; stack.push(i - W); }
+      if (y < H - 1 && !lab[i + W] && m[i + W] > 0.001) { lab[i + W] = 1; stack.push(i + W); }
+    }
+    if (x1 < 0) continue;
+    const bw = (x1 - x0 + 1) * k, bh = (y1 - y0 + 1) * k;
+    if (bw < 14 || bh < 7 || n < 20 || x1 - x0 > W * 0.92 || bh > 420 || x0 < 2 || x1 > W - 3) continue; // specks, page-wide bands, edges of the shot
+    out.push({ x0, y0, x1, y1, cx: (x0 + x1) / 2 });
+  }
+  return v.aln = { o, W, H, k, blocks: out, phone: scrScreen(o) / o.width > 1.5 };
+}
+function alnFind(v) {
+  const A = alnBlocks(v); if (A.found) return A.found;
+  const { k, blocks: B } = A, hi = 12 / k, near = 260 / k, issues = [], flagged = new Set();
+  const overlapY = (a, b) => Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0);
+  // 1) left edges and centers: a group of 2+ that line up exactly, and one that is a few points off
+  for (const kind of ['x0', 'cx']) {
+    for (const a of B) {
+      if (flagged.has(a)) continue;
+      const mates = B.filter(b => b !== a && Math.abs(b[kind] - a[kind]) <= 1 / k && Math.abs((b.y0 + b.y1) / 2 - (a.y0 + a.y1) / 2) < near && overlapY(a, b) < 0);
+      if (mates.length < 1) continue;
+      const grp = [a, ...mates];
+      if (kind === 'cx' && Math.max(...grp.map(b => b.x0)) - Math.min(...grp.map(b => b.x0)) < 12 / k) continue; // left-aligned text, not centered
+      const val = grp.reduce((s, b) => s + b[kind], 0) / grp.length, gy0 = Math.min(...grp.map(b => b.y0)), gy1 = Math.max(...grp.map(b => b.y1));
+      for (const b of B) {
+        if (grp.includes(b) || flagged.has(b)) continue;
+        const off = Math.abs(b[kind] - val), hs = [b, ...grp].map(g => g.y1 - g.y0).sort((p, q) => p - q), gh = Math.max(b.y1 - b.y0, hs[hs.length >> 1]);
+        if (off < Math.max(4 / k, 0.15 * gh) || off > hi) continue; // letters start a little in from their edge (more in big text), so small slips are normal
+        const gap = b.y0 > gy0 && b.y1 < gy1 ? 0 : Math.min(Math.abs(b.y0 - gy1), Math.abs(gy0 - b.y1));
+        if (gap > (kind === 'cx' ? Math.max(24 / k, 2.5 * gh) : near)) continue; // must sit right above, below or inside the group; centered things must be close
+        if (grp.some(g => overlapY(g, b) > 0)) continue; // side by side, not in the same column
+        if (kind === 'cx' && B.some(c => c !== b && Math.abs(c.x0 - b.x0) <= 1 / k && overlapY(c, b) < 0 && Math.abs(c.y0 - b.y0) < near)) continue; // b is part of a left-aligned column
+        flagged.add(b); issues.push({ kind: kind === 'x0' ? 'left' : 'center', b, val, off: Math.round(off * k), y0: Math.min(gy0, b.y0), y1: Math.max(gy1, b.y1), n: grp.length });
+      }
+    }
+  }
+  // 2) rows of look-alike things (nav links, buttons, cards) with one gap that's different
+  const used = new Set();
+  for (const a of B) {
+    if (used.has(a)) continue;
+    const row = B.filter(b => Math.abs((b.y0 + b.y1) / 2 - (a.y0 + a.y1) / 2) <= 2 / k && Math.abs((b.y1 - b.y0) - (a.y1 - a.y0)) <= 4 / k).sort((p, q) => p.x0 - q.x0);
+    row.forEach(b => used.add(b));
+    if (row.length < 4) continue;
+    const gaps = row.slice(1).map((b, i) => b.x0 - row[i].x1);
+    if (gaps.some(gp => gp < 10 / k)) continue;
+    const sorted = [...gaps].sort((p, q) => p - q), med = sorted[sorted.length >> 1];
+    const odd = gaps.map((gp, i) => ({ gp, i })).filter(o => Math.abs(o.gp - med) >= 3 / k && Math.abs(o.gp - med) <= Math.max(14 / k, med * 0.6));
+    if (!odd.length || odd.length > gaps.length / 3) continue;
+    for (const o of odd) issues.push({ kind: 'gap', a: row[o.i], b: row[o.i + 1], off: Math.round(Math.abs(o.gp - med) * k), gap: Math.round(o.gp * k), med: Math.round(med * k) });
+  }
+  issues.sort((p, q) => p.b.y0 - q.b.y0);
+  return A.found = { A, issues: issues.slice(0, 12) };
+}
+function drawAlign(c, L, views) {
+  const v = curV(); c.globalAlpha = 0.6; c.drawImage(views.original, L.x, L.y, L.w, L.h); c.globalAlpha = 1;
+  if (!v || !v.views.original) return;
+  const { A, issues } = alnFind(v), dpr = L.dpr, sx = L.w / A.W, sy = L.h / views.original.height, X = x => L.x + x * sx, Y = y => L.y + y * sy;
+  c.save();
+  c.lineWidth = 1 * dpr; c.strokeStyle = 'rgba(120,120,120,.45)';
+  for (const b of A.blocks) c.strokeRect(X(b.x0), Y(b.y0), (b.x1 - b.x0 + 1) * sx, (b.y1 - b.y0 + 1) * sy);
+  issues.forEach((s, i) => {
+    c.strokeStyle = '#e5484d'; c.fillStyle = 'rgba(229,72,77,.16)'; c.lineWidth = 2 * dpr;
+    const bx = X(s.b.x0), by = Y(s.b.y0), bw = (s.b.x1 - s.b.x0 + 1) * sx, bh = (s.b.y1 - s.b.y0 + 1) * sy;
+    if (s.kind === 'gap') {
+      const gx = X(s.a.x1 + 1), gw = X(s.b.x0) - gx, gy = Y(Math.min(s.a.y0, s.b.y0)), gh = Y(Math.max(s.a.y1, s.b.y1)) - gy;
+      c.fillRect(gx, gy, gw, gh); c.strokeRect(gx, gy, gw, gh);
+      tag(c, `${i + 1}. gap ${s.gap} px, others ${s.med}`, gx, Math.max(L.y + 2 * dpr, gy - 26 * dpr), dpr, L.x + L.w);
+    } else {
+      c.fillRect(bx, by, bw, bh); c.strokeRect(bx, by, bw, bh);
+      c.setLineDash([6 * dpr, 4 * dpr]); c.beginPath(); c.moveTo(X(s.val), Y(s.y0) - 6 * dpr); c.lineTo(X(s.val), Y(s.y1) + 6 * dpr); c.stroke(); c.setLineDash([]);
+      tag(c, `${i + 1}. ${s.off} px off`, bx, Math.max(L.y + 2 * dpr, by - 26 * dpr), dpr, L.x + L.w);
+    }
+  });
+  c.restore(); renderAlign();
+}
+function renderAlign() {
+  const on = state.view === 'align' && !!state.img; $('#alignPanel').hidden = !on; if (!on) return;
+  const v = curV(); if (!v || !v.views.original) return;
+  const { A, issues } = alnFind(v), o = v.views.original, pos = s => where((s.b.x0 + s.b.x1) / 2 / A.W, (s.b.y0 + s.b.y1) / 2 / o.height);
+  let h = issues.length
+    ? `<div class="fix bad"><b>${issues.length === 1 ? '1 thing is' : issues.length + ' things are'} almost lined up</b><div>Being a few points off looks like a mistake, even when people can't say why. Line them up exactly, or move them clearly apart.</div></div>`
+    : `<div class="fix ok"><b>Everything lines up</b><div>Glance found ${A.blocks.length} lines of text and shapes near the top, and none of them are a few points off from their neighbors.</div></div>`;
+  h += issues.map((s, i) => `<div class="fix"><b>${i + 1}. ${s.kind === 'gap' ? `Uneven gap, ${s.gap} px` : `${s.off} px off the ${s.kind === 'left' ? 'left edge' : 'center'}`}</b><div>${s.kind === 'gap'
+    ? `In a row of look-alike things at the ${pos(s)}, this gap is ${s.gap} px and the others are about ${s.med} px. Make them all ${s.med} px.`
+    : `${alnCap(pos(s))}: this is ${s.off} px ${s.kind === 'left' ? (s.b.x0 < s.val ? 'left of' : 'right of') : (s.b.cx < s.val ? 'left of' : 'right of')} the ${s.kind === 'left' ? 'left edge' : 'center'} that ${s.n} things ${s.n === 1 ? 'nearby uses' : 'nearby use'}. Move it ${s.off} px ${s.kind === 'left' ? (s.b.x0 < s.val ? 'right' : 'left') : (s.b.cx < s.val ? 'right' : 'left')}.`}</div></div>`).join('');
+  $('#alignTips').innerHTML = h + `<p class="hint" style="margin-top:8px">Checks the top ${o.height > A.H ? 'one and a half screens' : 'of the page'}. Sizes are in ${A.phone ? 'phone' : 'web'} pixels, guessed from the picture's width. Gray boxes are the lines and shapes Glance found.</p>`;
+}
+const alnCap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate(); openProofLink(); tally('open');
 })();
 </script>
