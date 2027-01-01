@@ -31,9 +31,10 @@ It's made for web designers who need to show a client what to fix on a page, and
 
 ### Check a page by its link
 - **Type your website address** and Glance opens the page, takes the picture and checks it. No screenshot needed
+- **Computer or phone**: choose which version of the page to check. After a check, **Check the phone version** shows how the same page does on a phone
 - **Check it again** after a fix with **Check my link again** or **File → Check a link**, and the new score shows up in **Versions**
 - It works on pages anyone can see without signing in. Some websites block automatic visits. For those, upload a screenshot
-- Common cookie pop-ups and pop-ups that darken the whole page are left out, and long pages are cut to their first three screens (2,400 pixels)
+- Common cookie pop-ups and pop-ups that darken the whole page are left out, and long pages are cut to their first three screens on a computer, or two on a phone
 - Link checks are shared by everyone and limited each day, with up to 20 a day from one network. Screenshots always work
 
 ### What's stopping people

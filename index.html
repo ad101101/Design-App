@@ -271,6 +271,7 @@
   .pickrow { display: flex; gap: 8px; margin-top: 8px; } .pickrow button { flex: 1; font-size: 14px; min-height: 40px; padding: 6px; }
   .goals { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 14px; font-weight: 500; }
   .linkform { display: flex; gap: 8px; width: min(480px, 100%); } .linkform input { flex: 1; min-width: 0; min-height: 52px; margin: 0; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 17px; } .linkform input::placeholder { color: var(--muted); opacity: 1; } .linkform button { min-height: 52px; font-size: 16px; }
+  .dev { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); } #drop .dev { margin-top: 10px; } #linkDlg .dev { margin-top: 12px; }
   .linkmsg { font-size: 14px; min-height: 1.4em; margin: 0; max-width: 440px; } .linkmsg.bad { color: var(--bad); }
   .legend { display: flex; gap: 12px; color: var(--muted); font-size: 12px; margin: 0 0 8px; align-items: center; }
   #flash { position: fixed; inset: 0; background: #000; display: none; align-items: center; justify-content: center; z-index: 10;
@@ -641,6 +642,7 @@
           <p class="lead">For web designers. Paste a link, and Glance marks what may be stopping people from signing up or buying, with the color, size or contrast to change. Then present it to your client. Free, no account.</p>
           <div class="goals"><span id="goalQ">What should people do on the page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
           <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check this page</button></form>
+          <div class="dev"><span id="devQ">Check it on</span><div class="seg" role="group" aria-labelledby="devQ"><button type="button" data-dev="computer" class="on" aria-pressed="true">Computer</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></div></div>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
           <div class="also"><label class="btn" for="file">Upload a screenshot</label></div>
           <p class="eg">Just looking? <button type="button" id="demoBtn2">Try an example</button></p>
@@ -755,7 +757,7 @@
   <p id="proMsg" role="status"></p>
   <div id="proBuy">
     <p class="price"><b>$5</b> one time. No subscription. Everything that's free now stays free.</p>
-    <a class="btn primary" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
+    <a class="btn primary" id="buyPro" style="display:block;text-align:center" href="https://apikeys.gumroad.com/l/glance-pro?wanted=true" target="_blank" rel="noopener">Buy now · $5</a>
     <p class="hint legal" style="margin:8px 0 0">By buying, you agree to the <a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a>. See also the <a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <details class="havekey"><summary>Already bought it?</summary><form id="proForm">
       <label class="field">Paste the license key from your receipt
@@ -814,6 +816,7 @@
   <h2 id="linkTitle">Check a link</h2>
   <p class="hint">Glance opens the page and takes the picture for you. It has to be a page anyone can see without signing in.</p>
   <form class="linkform" id="linkForm2" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check it</button></form>
+  <div class="dev"><span id="devQ2">Check it on</span><div class="seg" role="group" aria-labelledby="devQ2"><button type="button" data-dev="computer" class="on" aria-pressed="true">Computer</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></div></div>
   <p class="linkmsg" id="linkMsg2" role="status" style="margin-top:8px"></p>
   <div class="row"><button type="button" data-close>Close</button></div>
 </dialog>
@@ -1584,7 +1587,7 @@ function passing(color, against, need) {
 }
 function looksLikePhone(w, h) {
   const ar = h / w;
-  return (ar > 1.95 && ar < 2.4) || w <= 500 || (ar > 1.5 && [640, 720, 750, 828, 1080, 1125, 1170, 1179, 1206, 1242, 1284, 1290, 1320].includes(w));
+  return (ar > 1.95 && ar < 2.4) || w <= 500 || (ar > 1.5 && [640, 720, 750, 780, 828, 1080, 1125, 1170, 1179, 1206, 1242, 1284, 1290, 1320].includes(w));
 }
 /* Finds lines of text and the filled or outlined shapes behind them, with their colors and sizes.
    Works on the picture's own pixels, because shrinking it first would wash out thin text. */
@@ -1811,7 +1814,7 @@ const SAY = {
   faint: (G, [n, low, pairs], swaps) => ({ title: n === 1 ? 'Some text is too faint' : `${n} lines of text are too faint`,
     why: `The faintest has a contrast of ${(low / 10).toFixed(1)}:1. Normal text should be at least 4.5:1 and large text 3:1, or people skip it, especially on a phone in sunlight.`,
     fix: [pairs === 1 || !swaps.length ? swapFix(swaps[0]) : 'Use clearer colors: ' + swaps.map(q => q.fg0 !== q.fg1 ? `${q.fg0} to ${q.fg1}` : `${q.bg0} to ${q.bg1} behind the text`).join(', ') + '.'] }),
-  tiny: (G, [n, min]) => ({ title: `Some text is very small`, why: `${n} lines are about ${min} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`] }),
+  tiny: (G, [n, min]) => ({ title: `Some text is very small`, why: `${n} lines are about ${min < 11 ? `${min} to 11` : 11} pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`] }),
   much: (G, [n]) => ({ title: `There's a lot to read before people can act`, why: `The first screen has about ${n} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`] }),
 };
 const swapFix = q => !q ? `Use a darker text color or a lighter background.` : q.fg0 !== q.fg1 ? `Change the text color to ${q.fg1}.` : `Change the color behind it to ${q.bg1}.`;
@@ -2201,7 +2204,7 @@ let whyT = 0;
 function queueWhy(delay = 30) {
   // after the picture is on screen, so a big one doesn't leave the page blank while it's read
   clearTimeout(whyT); renderWhy();
-  whyT = setTimeout(() => { const v = curV(); if (!v) return; if (v.prev && !v.prev.why) runWhy(v.prev); runWhy(v); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); if (state.rechecked) showRecheck(); }, delay);
+  whyT = setTimeout(() => { const v = curV(); if (!v) return; if (v.prev && !v.prev.why) runWhy(v.prev); runWhy(v); if (!v.why.notPage && !/^Example/.test(v.name)) tally('result'); if (state.view === 'better') improved(v); render(); renderWhy(); renderVersions(); secSummaries(); if (state.rechecked) showRecheck(); }, delay);
 }
 /* fix checklist: tick problems off, then compare with the next screenshot */
 const isDone = (v, id) => !!v.done && v.done.includes(id);
@@ -2228,7 +2231,7 @@ function fixBar(v) {
   const isDemo = state.demoFixed === false && state.versions.length === 1 && v.name === 'Example', link = !isDemo && linkOf.get(v.img), next = link ? 'check the link again' : 'add a new screenshot';
   return `<div class="fixbar"><b>${k} of ${n} fixed</b><div class="meter" aria-hidden="true"><i style="width:${k / n * 100}%"></i></div>
     <p class="hint">${k === n ? `All ticked off. ${next[0].toUpperCase() + next.slice(1)} to see your new score.` : k ? `Your score updates when you ${next}.` : `Tick each problem as you fix it on your page, then ${next} to see your new score.`}</p>
-    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed example</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
+    ${isDemo ? `<button type="button" id="recheckDemo" class="${k ? 'primary' : ''}">Load the fixed example</button>` : `${link ? `<button type="button" id="recheckLink" class="${k ? 'primary' : ''}">Check my link again</button><button type="button" id="otherDev">Check the ${phoneShot(v.img) ? 'computer' : 'phone'} version</button><p class="linkmsg" id="linkMsg3" role="status" hidden></p>` : ''}<label class="btn ${k && !link ? 'primary' : ''}" for="recheckFile" tabindex="0" role="button">Upload my new screenshot</label>`}</div>`;
 }
 function showRecheck() { state.rechecked = false; openSecOf($('#why')); const c = $('.recheck') || $('#why'); c.scrollIntoView({ block: 'center' }); }
 $('#why').addEventListener('change', e => {
@@ -2290,12 +2293,13 @@ for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
     if (go === 'force') { curV().force = true; queueWhy(); }
     return;
   }
-  const rl = e.target.closest('#recheckLink'); if (rl) { checkLink(linkOf.get(state.img), '#linkMsg3', rl); return; }
+  const rl = e.target.closest('#recheckLink'); if (rl) { checkLink(linkOf.get(state.img), '#linkMsg3', rl, phoneShot(state.img)); return; }
+  const od = e.target.closest('#otherDev'); if (od) { const url = linkOf.get(state.img), phone = !phoneShot(state.img); askSave(() => checkLink(url, '#linkMsg3', $('#otherDev') || od, phone), 'continue'); return; }
   if (e.target.closest('#recheckDemo')) { recheck(() => demo(true)); return; }
   if (e.target.closest('#otherPage')) { const v = curV(); v.prev = v.before = null; state.versions = [v]; state.cur = 0; state.undo = state.undo.filter(u => u[0] === '['); state.compare = false; update(); renderWhy(); return; }
   if (e.target.closest('#marksBtn')) { state.noMarks = !state.noMarks; render(); renderWhy(); return; }
   const show = () => { if (innerWidth <= 900) $('#stage').scrollIntoView({ block: 'start' }); }; // on phones the page is above the list
-  if (e.target.closest('#seeBetter')) { setView('better'); show(); return; }
+  if (e.target.closest('#seeBetter')) { tally('improved'); setView('better'); show(); return; }
   if (e.target.closest('#showBtn')) { openShow(); return; }
   const cb = e.target.closest('[data-css]'); if (cb) { const v = curV(); copyText(cssFor(v, v.why.issues[+cb.dataset.css])).then(ok => popNote(ok ? 'CSS copied' : "Couldn't copy. Select the code and copy it yourself.")); return; }
   if (e.target.closest('#whyShare')) { openShare(); return; }
@@ -2781,20 +2785,29 @@ function renderVersions() {
 }
 $('#versions').addEventListener('click', e => { const r = e.target.closest('.ver'); if (r) switchVersion(+r.dataset.k); });
 function recheck(load) { state.rechecked = true; if (state.edit) exitEdit(); setView('why'); load(); } // show the result once the new version is checked
-function loadFile(file, again, link) {
+function loadFile(file, again, link, phone) {
   if (rec?.on) return;
   if (isVideo(file)) { openVideo(file); return; }
   if (!file || !file.type.startsWith('image/')) return;
+  if (!link) tally('picture');
   const url = URL.createObjectURL(file), img = new Image();
   // their own page after the demo is a new design, not the demo's next version. The same goes for a link to a different page
   const last = state.img && linkOf.get(state.img);
-  if (/^(Demo: .*|Example|Example, fixed|Example ad)$/.test(curV()?.name) || (link && last && link !== last)) { state.els = []; state.versions = []; state.cur = -1; }
-  const load = () => { if (link) linkOf.set(img, link); loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (link ? shortLink(link) : (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '')).slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
+  if (/^(Demo: .*|Example|Example, fixed|Example ad)$/.test(curV()?.name) || (link && last && (link !== last || phoneShot(state.img) !== phone))) { state.els = []; state.versions = []; state.cur = -1; }
+  const load = () => { if (link) linkOf.set(img, link); loadImage(img, null, { keepHistory: (again || $('#keepBoxes').checked) && !!state.img, name: (link ? (phone ? 'Phone: ' : '') + shortLink(link) : (file.name || 'Pasted image').replace(/\.[a-z0-9]+$/i, '')).slice(0, 40) }); state.dirty = true; URL.revokeObjectURL(url); };
   img.onload = () => (again ? recheck(load) : load());
   img.src = url;
 }
 $('#file').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (pendingSave) await pendingSave; loadFile(f); });
 
+/* simple totals of where people stop: one word each, at most once per visit, with nothing about the person or their page (functions/api/steps.js) */
+const tallied = new Set();
+function tally(what) {
+  if (tallied.has(what) || location.hostname !== 'glance-design.pages.dev' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  try { if (localStorage.getItem('glance:nocount')) return; } catch (e) { /* storage off */ }
+  tallied.add(what);
+  fetch('/api/steps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ what }), keepalive: true }).catch(() => {});
+}
 /* check a link: the website's own server opens the page and sends back a picture */
 const SHOT_API = (location.protocol === 'file:' ? 'https://glance-design.pages.dev' : '') + '/api/shot', TALLEST = 2400, linkOf = new WeakMap(); // picture → the page it shows
 const shortLink = u => { const { hostname, pathname } = new URL(u); return (hostname.replace(/^www\./, '') + pathname).replace(/\/$/, ''); };
@@ -2812,11 +2825,11 @@ function readLink(text) {
   text = text.trim(); if (!text) return null;
   try { const u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : 'https://' + text); return /^https?:$/.test(u.protocol) && /[^.]\.[^.]/.test(u.hostname) ? u.href : null; } catch (e) { return null; }
 }
-async function pageShot(url, say, signal) {
+async function pageShot(url, say, signal, phone) {
   const no = code => Object.assign(new Error(code), { code });
   for (let tries = 0; ; tries++) {
     let res, d;
-    try { res = await fetch(SHOT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }), signal }); d = await res.json(); }
+    try { res = await fetch(SHOT_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url, phone }), signal }); d = await res.json(); }
     catch (e) { if (signal.reason === 'closed') throw e; throw no(signal.aborted ? 'unreachable' : 'unavailable'); }
     if (d.error === 'busy' && tries < 3) { say('Waiting for another page to finish…'); await new Promise(r => setTimeout(r, (d.wait || 10) * 1000 + Math.random() * 1500)); signal.throwIfAborted(); say('Opening your page…'); continue; }
     if (!res.ok || !d.result?.screenshot) throw no(LINK_ERR[d.error] ? d.error : 'unavailable');
@@ -2828,31 +2841,37 @@ async function pageShot(url, say, signal) {
   }
 }
 // parts hanging off the side are cut, and long pages are cut to their first three screens: the checks are about what people see first, and a taller picture gets too small to read
-async function trimShot(blob) {
-  const img = await openPicture(blob); if (img.height <= TALLEST && img.width <= 1280) return blob;
-  const c = document.createElement('canvas'); c.width = Math.min(1280, img.width); c.height = Math.min(TALLEST, img.height); c.getContext('2d').drawImage(img, 0, 0);
+async function trimShot(blob, phone) {
+  const W = phone ? 780 : 1280, H = phone ? 3376 : TALLEST; // a phone picture has two pixels for each one on the screen, and keeps two screens
+  const img = await openPicture(blob); if (img.height <= H && img.width <= W) return blob;
+  const c = document.createElement('canvas'); c.width = Math.min(W, img.width); c.height = Math.min(H, img.height); c.getContext('2d').drawImage(img, 0, 0);
   return new Promise(r => c.toBlob(r)); // PNG: squeezing it twice as JPEG hides button edges from the check
 }
 let linkJob = null;
-async function checkLink(text, where, btn) {
+// which of the two a link's picture shows: the computer ones are never this tall and narrow
+const phoneShot = img => !!img && linkOf.has(img) && img.height > img.width * 2;
+let linkPhone = false;
+function setDev(phone) { linkPhone = phone; document.querySelectorAll('[data-dev]').forEach(b => { const on = (b.dataset.dev === 'phone') === phone; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+document.querySelectorAll('[data-dev]').forEach(b => b.addEventListener('click', () => setDev(b.dataset.dev === 'phone')));
+async function checkLink(text, where, btn, phone = linkPhone) {
   if (linkJob) return;
   const say = (t, bad) => { const msg = $(where); if (!msg) return; msg.textContent = t; msg.hidden = !t; msg.classList.toggle('bad', !!bad); };
   const url = readLink(text); if (!url) { say(LINK_ERR.address, true); return; }
   const stop = linkJob = new AbortController(), before = state.img, limit = setTimeout(() => stop.abort('slow'), 90000);
-  btn.disabled = true; say('Opening your page… this can take up to 20 seconds.');
+  tally('check'); btn.disabled = true; say('Opening your page… this can take up to 20 seconds.');
   try {
-    const pic = await trimShot(await pageShot(url, say, stop.signal)); if (pendingSave) await pendingSave;
+    const pic = await trimShot(await pageShot(url, say, stop.signal, phone), phone); if (pendingSave) await pendingSave;
     // they opened another picture while waiting: keep that one
-    if (!stop.signal.aborted && state.img === before) { say(''); $('#linkDlg').close(); loadFile(pic, !!before && linkOf.get(before) === url, url); }
+    if (!stop.signal.aborted && state.img === before) { say(''); $('#linkDlg').close(); loadFile(pic, !!before && linkOf.get(before) === url && phoneShot(before) === phone, url, phone); }
     else say('');
-  } catch (e) { say(stop.signal.reason === 'closed' ? '' : LINK_ERR[e.code] || LINK_ERR.unavailable, true); }
+  } catch (e) { if (stop.signal.reason !== 'closed') tally('failed'); say(stop.signal.reason === 'closed' ? '' : LINK_ERR[e.code] || LINK_ERR.unavailable, true); }
   finally { clearTimeout(limit); btn.disabled = false; linkJob = null; }
 }
 $('#linkForm').addEventListener('submit', e => { e.preventDefault(); checkLink($('#linkForm input').value, '#linkMsg', $('#linkForm button')); });
 $('#linkForm2').addEventListener('submit', e => { e.preventDefault(); checkLink($('#linkForm2 input').value, '#linkMsg2', $('#linkForm2 button')); });
 $('#linkDlg').addEventListener('close', () => linkJob?.abort('closed'));
 $('#linkBtn').addEventListener('click', () => askSave(() => {
-  const old = state.img && linkOf.get(state.img); if (old) $('#linkForm2 input').value = old;
+  const old = state.img && linkOf.get(state.img); if (old) { $('#linkForm2 input').value = old; setDev(phoneShot(state.img)); }
   $('#linkMsg2').textContent = ''; $('#linkDlg').showModal(); $('#linkForm2 input').select();
 }, 'continue'));
 const drop = $('#stage');
@@ -2943,6 +2962,7 @@ function demoPage(fixed, small) { // `small`: shown at about half size, so the s
   return { c, boxes };
 }
 function demo(fixed) {
+  tally('example');
   const { c, boxes } = demoPage(fixed), img = new Image();
   img.onload = () => {
     if (fixed && state.versions.length) state.versions[state.cur].els = JSON.parse(JSON.stringify(state.els));
@@ -4185,7 +4205,8 @@ function offerTour() {
   $('#tourOffer').innerHTML = done ? '<b>Want a quick look?</b> See where your Pro features are.' : '<b>New here?</b> Take a tour of how everything works, including your Pro features.';
   $('#tourBtn').textContent = done ? 'Show me the Pro features' : seen ? 'Replay the tour' : 'Show me how it works';
 }
-function openPro(why = '') { proMsg(why); offerTour(); $('#proDlg').showModal(); }
+function openPro(why = '') { tally('pro'); proMsg(why); offerTour(); $('#proDlg').showModal(); }
+$('#buyPro').addEventListener('click', () => tally('buy'));
 const needPro = what => { if (pro) return false; openPro(`${what} is part of Glance Pro.`); return true; };
 for (const id of ['#proBtn', '#proSetBtn']) $(id).addEventListener('click', () => openPro());
 $('#proOff').addEventListener('click', () => $('#proOffDlg').showModal());
@@ -7081,7 +7102,7 @@ function renderBreath() {
   } else tips.push(['', 'No main button found', 'Pick your goal in What\u2019s stopping people, or choose the button yourself, to check the space around it.']);
   $('#breathTips').innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b><div>${why}</div></div>`).join('') + `<p class="hint" style="margin-top:8px">Sizes are in ${r.phone ? 'phone' : 'web'} pixels, guessed from the picture's width. Orange shows where text, shapes and edges are packed tightly.</p>`;
 }
-render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate(); openProofLink();
+render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate(); openProofLink(); tally('open');
 })();
 </script>
 </body>
