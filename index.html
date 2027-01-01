@@ -31,6 +31,8 @@
     --gold: #f3c14b; --ongold: #2b1d00; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.45);
     --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     --dkgrab: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23808080' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 6l-6 6 6 6M16 6l6 6-6 6'/%3E%3C/svg%3E");
+    --check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
+    --chevgray: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23808080' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
     --lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 7V5a3 3 0 0 1 6 0v2' fill='none' stroke='%23000' stroke-width='1.7'/%3E%3Crect x='3' y='7' width='10' height='7' rx='1.6'/%3E%3C/svg%3E");
     --star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1.3l2 4.4 4.800.5-3.600 3.200 1 4.700L8 11.700l-4.200 2.400 1-4.700L1.200 6.200 6 5.700z'/%3E%3C/svg%3E");
   }
@@ -132,7 +134,11 @@
   button.on { background: var(--ink); color: var(--onink); }
   button.primary, .btn.primary { background: var(--ink); color: var(--onink); font-weight: 600; }
   button.primary:hover, .btn.primary:hover, button.on:hover { background: color-mix(in srgb, var(--ink) 84%, var(--bg)); }
-  @media (prefers-reduced-motion: reduce) { button, .btn { transition: none; } }
+  button:active:not(:disabled, .wbtn), .btn:active { transform: scale(.98); }
+  select { -webkit-appearance: none; appearance: none; padding-right: 32px !important; background-image: var(--chevgray) !important; background-repeat: no-repeat !important; background-position: right 9px center !important; background-size: 16px !important; cursor: pointer; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } } @keyframes appear { from { opacity: 0; } }
+  @media (prefers-reduced-motion: no-preference) { dialog[open]:not(#showDlg) { animation: rise .2s cubic-bezier(.2, 0, 0, 1); } dialog[open]::backdrop, #showDlg[open] { animation: appear .2s; } .mlist.open { animation: appear .12s; } }
+  @media (prefers-reduced-motion: reduce) { button, .btn, .tick input { transition: none; } button:active:not(:disabled, .wbtn), .btn:active { transform: none; } }
   #stage { flex: 1; position: relative; min-height: 0; }
   #canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
   #stage.has-img #canvas { touch-action: none; }
@@ -140,15 +146,15 @@
   #seeTip b, #seeTip span, #seeTip small { display: block; } #seeTip b { font-size: 24px; line-height: 1.15; } #seeTip small { margin-top: 5px; color: var(--muted); font-size: 12px; }
   #closeBetter { position: absolute; top: 6px; right: 8px; z-index: 2; min-height: 40px; padding: 4px 12px; font-size: 15px; font-weight: 600; }
   /* first screen: what to do on the left, a live example on the right */
-  #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 40px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
+  #drop { position: absolute; inset: 0; overflow-y: auto; display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 12fr); align-content: safe center; align-items: center; gap: 64px 72px; padding: 40px max(48px, calc((100vw - 1360px) / 2)); background: var(--panel); }
   #drop.hover::after { content: 'Drop it here'; position: fixed; inset: 12px; z-index: 4; display: grid; place-items: center; border: 2px solid var(--intent); border-radius: 12px; background: color-mix(in srgb, var(--panel) 88%, transparent); font-size: 28px; font-weight: 600; pointer-events: none; }
   #drop h2 { margin: 0; font-size: clamp(38px, 4.7vw, 70px); font-weight: 650; line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
-  #drop .eg { margin: 0 0 14px; font-size: 15px; } #demoBtn2, #tutYes { min-height: 0; padding: 0; border: none; border-radius: 3px; background: none; color: var(--text); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } #demoBtn2:hover, #tutYes:hover { background: none; text-decoration-thickness: 2px; }
+  #drop .eg { margin: 0; font-size: 15px; } #demoBtn2, #tutYes { min-height: 0; padding: 0; border: none; border-radius: 3px; background: none; color: var(--text); font-size: 15px; text-decoration: underline; text-underline-offset: 3px; } #demoBtn2:hover, #tutYes:hover { background: none; text-decoration-thickness: 2px; }
   #drop .lead { margin: 18px 0 30px; max-width: 520px; font-size: 18px; color: var(--muted); text-wrap: pretty; }
-  #drop .also { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 14px; color: var(--muted); }
-  #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
+  #drop .also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 22px 0 16px; } #drop .fine { text-wrap: pretty; max-width: 480px; margin: 0; font-size: 14px; color: var(--muted); }
+  #drop .foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 20px; padding-top: 24px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); } #drop .foot a { color: inherit; } @media (min-width: 901px) { #drop .foot a { order: -1; } }
   #peek { margin: 0; min-width: 0; }
-  #showBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 72px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); }
+  #showBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 9fr); gap: 32px 72px; align-items: center; padding-top: 64px; border-top: 1px solid var(--line); }
   #showBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); text-wrap: balance; } #showBand > div > p { margin: 12px 0 20px; font-size: 16px; color: var(--muted); text-wrap: pretty; } #showBand > div > .fine { font-size: 14px; margin: 0; }
   /* a presentation: the page with one part lit up, what is wrong with it, and the buttons to move on. Full screen, or inside the first screen */
   .deck { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 2fr) minmax(320px, 1fr); height: 100%; }
@@ -255,7 +261,8 @@
   .wbtn .n { flex: none; min-width: 22px; height: 22px; border-radius: 11px; background: #a86400; color: #fff; font-size: 12px; font-variant-numeric: tabular-nums; display: grid; place-items: center; } .fix.bad .wbtn .n { background: #d42c3c; }
   #rivalPick[hidden] { display: none !important; }
   .whead { display: flex; gap: 10px; align-items: flex-start; } .whead .wbtn { flex: 1; min-width: 0; }
-  .tick { flex: none; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 4px; font-size: 14px; cursor: pointer; } .tick input { width: 20px; height: 20px; margin: 0; accent-color: #0b7a4b; cursor: pointer; }
+  .wbtn .t { text-wrap: balance; } dialog p, aside p, .hint { text-wrap: pretty; } @media (min-width: 901px) { .whead .tick { margin-top: -4px; } }
+  .tick { flex: none; display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 2px 4px; font-size: 14px; cursor: pointer; } .tick input { -webkit-appearance: none; appearance: none; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin: 0; border: 1.5px solid var(--accent); border-radius: 6px; background: var(--panel); cursor: pointer; transition: background .12s, border-color .12s; } .tick:hover input { border-color: var(--text); } .tick input:checked { border-color: #0b7a4b; background: #0b7a4b; } .tick input:checked::after { content: ''; width: 14px; height: 14px; background: #fff; -webkit-mask: var(--check) center / contain no-repeat; mask: var(--check) center / contain no-repeat; }
   .fix.why.done { --c: var(--good); } .fix.why.done .t { text-decoration: line-through; color: var(--muted); } .fix.why.done .wbtn .n { background: #0b7a4b; }
   .fixbar { padding: 14px; margin-bottom: 10px; background: var(--panel2); border-radius: 10px; } .fixbar button, .fixbar .btn { background: var(--panel); }
   .fixbar .meter { height: 8px; margin: 8px 0; border-radius: 4px; background: var(--line); overflow: hidden; } .fixbar .meter i { display: block; height: 100%; background: var(--good); }
@@ -290,6 +297,7 @@
   .mbtn[aria-expanded=true] { background: var(--on); }
   .mlist { display: none; position: fixed; z-index: 60; min-width: 230px; padding: 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); box-shadow: var(--shadow); flex-direction: column; gap: 2px; }
   .mlist.open { display: flex; overscroll-behavior: contain; } .mlist > * { flex: none; }
+  @media (min-width: 901px) and (min-height: 680px) { #editMenu .mlist.open { display: block; width: 480px; columns: 2; column-gap: 12px; } #editMenu .mlist > * { break-inside: avoid; } #undoBtn { column-span: all; } #editMenu .mhead ~ .mhead { break-before: column; } }
   .mlist > button, .mlist > label.btn { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; text-align: left; border: none; border-radius: 8px; background: transparent; padding: 9px 12px; cursor: pointer; font: inherit; color: inherit; }
   .mlist > button:hover:not(:disabled), .mlist > label.btn:hover, .mlist > button:focus-visible { background: var(--on); }
   .mlist > button.gold { background: transparent; color: inherit; }
@@ -352,7 +360,7 @@
   .pplpic em { position: absolute; border: 3px dashed #fff; outline: 2px solid rgba(0,0,0,.7); border-radius: 6px; }
   #proofBtn { font-weight: 600; background: transparent; white-space: nowrap; } #proofBtn:hover { background: var(--on); }
   body.home:not(.hasproof) #proofBtn, body.hasproof #proofStart, body:has(#edMain:not([hidden])) #proofBtn { display: none; }
-  #proofBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); } #proofBand figure { margin: 0; } #proofBand figcaption { margin-top: 10px; }
+  #proofBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: center; padding-top: 64px; border-top: 1px solid var(--line); } #proofBand figure { margin: 0; } #proofBand figcaption { margin-top: 10px; }
   #proofBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); } #proofBand p { margin: 12px 0 20px; max-width: 520px; font-size: 16px; color: var(--muted); text-wrap: pretty; } #proofBand #proofEg p { margin: 0 0 12px; color: var(--text); }
   .prfrow { margin: 14px 0; } .prfrow > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .prfrow b { font-size: 28px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .prfrow .bar { height: 12px; margin: 4px 0; border-radius: 6px; background: var(--panel2); overflow: hidden; } .prfrow .bar i { display: block; height: 100%; background: var(--muted); } .prfrow.after .bar i { background: var(--ink); } .prfrow small { font-size: 14px; color: var(--muted); }
   #proofDlg textarea { width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font: 14px/1.5 ui-monospace, monospace; resize: none; } #proofDlg select { display: block; width: 100%; margin-top: 4px; } #proofDlg details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; } #proofDlg summary { min-height: 32px; cursor: pointer; font-weight: 600; } #proofDlg .row { flex-wrap: wrap; } #proofDlg .row + .hint, #proofOut > form + .hint { margin-top: 12px; } #proofDlg form > .primary { width: 100%; margin-top: 8px; }
@@ -457,7 +465,7 @@
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 88px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; justify-self: stretch; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
     #showBand, #proofBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #proofStart { width: 100%; } #proofDlg summary { min-height: 44px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
-    #drop .also > * { flex: 1; text-align: center; }
+    #drop .also { margin: 10px 0 6px; } #drop .also > * { flex: 1 0 100%; text-align: center; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     #toolbar { flex-wrap: wrap; overflow: visible; }
@@ -645,17 +653,16 @@
           <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check this page</button></form>
           <div class="dev"><span id="devQ">Check it on</span><div class="seg" role="group" aria-labelledby="devQ"><button type="button" data-dev="computer" class="on" aria-pressed="true">Computer</button><button type="button" data-dev="phone" aria-pressed="false">Phone</button></div></div>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
-          <div class="also"><label class="btn" for="file">Upload a screenshot</label></div>
-          <p class="eg">Just looking? <button type="button" id="demoBtn2">Try an example</button></p>
+          <div class="also"><label class="btn" for="file">Upload a screenshot</label><p class="eg">Just looking? <button type="button" id="demoBtn2">Try an example</button></p></div>
           <p class="fine">You can also drop or paste a picture here. Have a video or an ad? Look in the File menu. What you add stays on your device unless you use Fix it with AI or Test with real people.</p>
         </div>
         <figure id="peek">
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
           <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
-        <section id="showBand" aria-labelledby="showT"><div><h3 id="showT">Walk your client through it.</h3><p>Present fills the screen with their page, lights up one problem at a time, and ends with the page before and after the fixes. Step through this made-up page.</p><p class="fine">Scores are estimates from one picture. They can't promise more sales.</p></div>
+        <section id="showBand" aria-labelledby="showT"><div><h3 id="showT">Walk your client through it.</h3><p>Present fills the screen with their page, lights up one problem at a time, and ends with the page before and after the fixes. Step through this made‑up page.</p><p class="fine">Scores are estimates from one picture. They can't promise more sales.</p></div>
           <div class="deck inline" id="showEg" role="group" aria-label="Example presentation"></div></section>
-        <section id="proofBand" aria-labelledby="proofBandT"><div><h3 id="proofBandT">Then prove the fix worked.</h3><p>Add one line of code to the website. Glance counts visits and sign-ups before and after the fix, then tells you if it helped, hurt or made no clear difference.</p><button type="button" id="proofStart">Prove my fix worked</button></div>
+        <section id="proofBand" aria-labelledby="proofBandT"><div><h3 id="proofBandT">Then prove the fix worked.</h3><p>Add one line of code to the website. Glance counts visits and sign‑ups before and after the fix, then tells you if it helped, hurt or made no clear difference.</p><button type="button" id="proofStart">Prove my fix worked</button></div>
           <figure><div id="proofEg"></div><figcaption class="fine">A made-up example.</figcaption></figure></section>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
       </div>
@@ -6215,7 +6222,7 @@ $('#findIn').addEventListener('keydown', e => {
 });
 $('#findOut').addEventListener('click', e => { const d = e.target.closest('[data-i]'); if (d) runFound(+d.dataset.i); });
 document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); openFind(); } }, true);
-if (/Mac|iPhone|iPad/.test(navigator.platform)) $('#findBtn kbd').textContent = '\u2318 K';
+if (/Mac|iPhone|iPad/.test(navigator.platform)) { $('#findBtn kbd').textContent = '\u2318 K'; document.querySelectorAll('.mlist small').forEach(k => { k.textContent = k.textContent.replace('Ctrl+', '\u2318'); }); }
 
 
 /* ---------- ad match: does the page look like the ad people clicked? ---------- */
