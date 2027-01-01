@@ -270,6 +270,7 @@
   .mlist > button:hover:not(:disabled), .mlist > label.btn:hover, .mlist > button:focus-visible { background: var(--on); }
   .mlist > button.gold { background: transparent; color: inherit; }
   .mlist > button.gold:hover { background: color-mix(in srgb, var(--gold) 26%, transparent); }
+  .mhead { padding: 10px 12px 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .mlist small { opacity: .6; font-size: 12px; }
   .mlist hr { border: none; border-top: 1px solid var(--line); margin: 4px 2px; width: auto; }
   .mlist > button:disabled { opacity: .45; cursor: default; }
@@ -325,6 +326,12 @@
   .pplpic { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; line-height: 0; border: 1px solid var(--line); } .pplpic img { display: block; max-width: 100%; max-height: 56vh; }
   .pplpic i { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: rgba(255,138,61,.6); border: 2px solid #ff8a3d; box-shadow: 0 0 0 1px #fff, 0 0 0 2px rgba(0,0,0,.5); }
   .pplpic em { position: absolute; border: 3px dashed #fff; outline: 2px solid rgba(0,0,0,.7); border-radius: 6px; }
+  #proofBtn { font-weight: 600; background: transparent; white-space: nowrap; } #proofBtn:hover { background: var(--on); }
+  body.home:not(.hasproof) #proofBtn, body.hasproof #proofStart, body:has(#edMain:not([hidden])) #proofBtn { display: none; }
+  #proofBand { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 72px; align-items: center; padding-top: 40px; border-top: 1px solid var(--line); } #proofBand figure { margin: 0; } #proofBand figcaption { margin-top: 10px; }
+  #proofBand h3 { margin: 0; font-size: clamp(26px, 2.6vw, 38px); font-weight: 650; line-height: 1.08; letter-spacing: -0.03em; text-transform: none; color: var(--text); } #proofBand p { margin: 12px 0 20px; max-width: 520px; font-size: 16px; color: var(--muted); text-wrap: pretty; } #proofBand #proofEg p { margin: 0 0 12px; color: var(--text); }
+  .prfrow { margin: 14px 0; } .prfrow > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; } .prfrow b { font-size: 28px; font-weight: 650; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; } .prfrow .bar { height: 12px; margin: 4px 0; border-radius: 6px; background: var(--panel2); overflow: hidden; } .prfrow .bar i { display: block; height: 100%; background: var(--muted); } .prfrow.after .bar i { background: var(--ink); } .prfrow small { font-size: 14px; color: var(--muted); }
+  #proofDlg textarea { width: 100%; margin-top: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel2); color: var(--text); font: 14px/1.5 ui-monospace, monospace; resize: none; } #proofDlg select { display: block; width: 100%; margin-top: 4px; } #proofDlg details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; } #proofDlg summary { min-height: 32px; cursor: pointer; font-weight: 600; } #proofDlg .row { flex-wrap: wrap; } #proofDlg .row + .hint, #proofOut > form + .hint { margin-top: 12px; } #proofDlg form > .primary { width: 100%; margin-top: 8px; }
   .pplbig { font-size: 20px; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin: 0 0 12px; }
   .pplrow { margin: 10px 0; } .pplrow > div:first-child { display: flex; justify-content: space-between; gap: 10px; } .pplrow small { display: block; color: var(--muted); font-size: 14px; } .pplrow .bar { height: 8px; margin-top: 4px; border-radius: 4px; background: var(--panel2); overflow: hidden; } .pplrow .bar i { display: block; height: 100%; background: var(--seen); }
   #peopleMsg { position: sticky; bottom: -24px; margin: 10px 0 -24px; padding: 8px 0 20px; background: var(--panel); color: var(--text); } #peopleMsg:empty { display: none; }
@@ -425,7 +432,7 @@
     #edPanel { max-height: 46vh; } #edPanel .lay button { min-width: 42px; } #edMain { width: 100%; } #edMain > button { flex: 1; }
     #stage { flex: none; height: min(78vh, calc(100vw * var(--ar, 0.75) + 88px)); min-height: 280px; }
     #stage:not(.has-img) { height: auto; } #stage:not(.has-img) #drop { position: static; grid-template-columns: minmax(0, 1fr); padding: 32px 20px; gap: 36px; } #drop .lead { font-size: 17px; margin: 14px 0 24px; } #peekView { --r: 62px; } #peek figcaption { grid-template-columns: 1fr; } #peekList { grid-template-columns: 1fr 1fr; } #peek .seg { display: flex; justify-self: stretch; } #peek .seg button { flex: 1; min-height: 44px; padding: 3px 4px; } #tutYes { margin: 0 0 12px; flex: 1 0 100%; min-height: 48px; text-align: left; } #stage:not(.has-img) #canvas { display: none; }
-    #fixBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
+    #fixBand, #proofBand { grid-template-columns: minmax(0, 1fr); padding-top: 28px; } #proofStart { width: 100%; } #proofDlg summary { min-height: 44px; } #worldSay { grid-template-columns: 1fr; } #worldDlg .seg { display: flex; flex-wrap: wrap; width: 100%; } #worldDlg .seg button { flex: 1 1 auto; padding: 4px 8px; }
     #drop .also > * { flex: 1; text-align: center; }
     .goals, .goals .seg { width: 100%; } .goals .seg button { flex: 1 1 auto; padding: 8px 4px; white-space: nowrap; }
     .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
@@ -498,9 +505,17 @@
         <button id="copyBtn" class="picmenu" role="menuitem">Copy report</button>
       </div>
     </div>
-    <div class="menu picmenu" id="editMenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Edit</button>
-      <div class="mlist" role="menu" aria-label="Edit">
+    <div class="menu picmenu" id="editMenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">More tools</button>
+      <div class="mlist" role="menu" aria-label="More tools">
         <button id="undoBtn" role="menuitem" title="Undo (Ctrl/⌘+Z)">Undo<small>Ctrl+Z</small></button>
+        <div class="mhead" role="presentation">Check your page</div>
+        <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
+        <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
+        <button id="worldBtn" role="menuitem" title="Your ad or design on a billboard, a bus stop, a phone, a magazine page and a train platform: does it stand out, and can people read it?">Out in the world</button>
+        <button id="glanceBtn" role="menuitem">1-second test</button>
+        <button id="peopleBtn" role="menuitem" title="Send a link. People look at your design for 5 seconds, then tap what they noticed first">Test with real people</button>
+        <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
+        <div class="mhead" role="presentation">Change the picture</div>
         <button id="editBtn" role="menuitem" title="Edit your design: text, shapes, icons, pictures, paint, and moving parts of the page">Add to picture</button>
         <button id="wordsBtn" role="menuitem" title="Tap a line of words on your page and type new ones">Change the words</button>
         <hr>
@@ -513,16 +528,6 @@
         <button data-pictool="space" id="spaceBtn" role="menuitem" title="A colored border with round corners if you want them">Add space around it</button>
         <button data-pictool="join" id="joinBtn" role="menuitem" title="Put a second picture next to this one, like before and after">Join another picture</button>
         <button id="sizesBtn" role="menuitem" title="One ad laid out as a story, posts, banners, a leaderboard and a skyscraper">Every ad size</button>
-      </div>
-    </div>
-    <div class="menu picmenu"><button class="mbtn" aria-haspopup="true" aria-expanded="false">Check</button>
-      <div class="mlist" role="menu" aria-label="Check">
-        <button id="firstBtn" role="menuitem" title="Pick any part of your design and see the smallest change that makes people notice it first">Make it first</button>
-        <button id="adBtn" role="menuitem" title="Does your page look like the ad, post or email people clicked to get there?">Ad match</button>
-        <button id="worldBtn" role="menuitem" title="Your ad or design on a billboard, a bus stop, a phone, a magazine page and a train platform: does it stand out, and can people read it?">Out in the world</button>
-        <button id="glanceBtn" role="menuitem">1-second test</button>
-        <button id="peopleBtn" role="menuitem" title="Send a link. People look at your design for 5 seconds, then tap what they noticed first">Test with real people</button>
-        <button id="compareBtn" role="menuitem" title="Show this version next to the previous one" disabled>Compare versions</button>
       </div>
     </div>
     <div class="menu picmenu keep promenu"><button class="mbtn gold" aria-haspopup="true" aria-expanded="false">Pro</button>
@@ -547,6 +552,7 @@
         <button id="helpBtn" role="menuitem" title="Keyboard shortcuts and how to use Glance (?)">Shortcuts<small>?</small></button>
       </div>
     </div>
+    <button id="proofBtn" title="Count real sign-ups, sales or calls before and after you fix your page">Prove it</button>
     <div id="edMain" hidden>
       <div class="seg" role="group" aria-label="Undo and redo"><button id="edUndo" title="Undo (Ctrl/⌘+Z)" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4L3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button><button id="edRedo" title="Redo (Ctrl/⌘+Shift+Z)" aria-label="Redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4l5 5-5 5M21 9H10a6 6 0 0 0 0 12h4"/></svg></button></div>
       <button id="edSave" class="primary" title="Download your design with your changes, without boxes or heatmap">Save picture</button>
@@ -608,8 +614,8 @@
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
-          <h2>Find out why visitors don't sign up or buy.</h2>
-          <p class="lead">For small businesses and freelancers. Paste a link to your page, and Glance shows what may be stopping people and how to fix it. Free, no account.</p>
+          <h2>Fix your page. Then prove it worked.</h2>
+          <p class="lead">For small businesses and freelancers. Paste a link, and Glance shows what may be stopping people from signing up or buying. After you fix it, Glance counts what real visitors do. Free, no account.</p>
           <div class="goals"><span id="goalQ">What should people do on your page?</span><div class="seg" role="group" aria-labelledby="goalQ"><button type="button" data-goal="signup">Sign up</button><button type="button" data-goal="buy">Buy</button><button type="button" data-goal="contact">Contact me</button><button type="button" data-goal="book">Book</button></div></div>
           <form class="linkform" id="linkForm" novalidate><input type="text" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" aria-label="Your website address" placeholder="yourwebsite.com"><button class="primary">Check my page</button></form>
           <p class="linkmsg" id="linkMsg" role="status" hidden></p>
@@ -621,6 +627,8 @@
           <div id="peekView"><canvas id="peekPage" role="img" aria-label="An example web page. A round lens moves over it and shows what people are likely to notice."></canvas><canvas id="peekLens" aria-hidden="true"></canvas><i aria-hidden="true"></i></div>
           <figcaption><span id="peekSay">Move over the example to look through Glance</span><span class="seg" role="group" aria-label="What the lens shows"><button type="button" data-peek="heat" class="on">Heatmap</button><button type="button" data-peek="squint">Squint</button><button type="button" data-peek="sun">Sunlight</button><button type="button" data-peek="deutan">Color blind</button></span><ol id="peekList" aria-label="What people are likely to notice, in order"></ol></figcaption>
         </figure>
+        <section id="proofBand" aria-labelledby="proofBandT"><div><h3 id="proofBandT">Don't guess. Count.</h3><p>Add one line of code to your website. Glance counts visits and sign-ups before and after your fix, then tells you if it helped, hurt or made no clear difference.</p><button type="button" id="proofStart">Prove my fix worked</button></div>
+          <figure><div id="proofEg"></div><figcaption class="fine">A made-up example.</figcaption></figure></section>
         <section id="fixBand" aria-labelledby="fixT"><div><h3 id="fixT">Same words, clearer page.</h3><p>On this made-up page, the picture and the sale badge pull eyes away from a pale button. A bold button and a calmer picture take its score from 40 to 89.</p><p class="fine">The score is an estimate from one picture. It can't promise more sales.</p></div>
           <div class="duo"><figure><canvas data-fixed="" role="img" aria-label="The example page with a pale button next to a loud picture"></canvas><figcaption>Before <b>40</b></figcaption></figure><figure><canvas data-fixed="1" role="img" aria-label="The same page with a bold orange button and a calm picture"></canvas><figcaption>After <b>89</b></figcaption></figure></div></section>
         <div class="foot"><button type="button" id="tutYes">New here? Take the 1-minute tour</button><a href="https://glance-design.pages.dev/privacy" target="_blank" rel="noopener">Privacy</a><a href="https://glance-design.pages.dev/cookies" target="_blank" rel="noopener">Cookies</a><a href="https://glance-design.pages.dev/terms" target="_blank" rel="noopener">Terms</a></div>
@@ -911,6 +919,12 @@
   <h2 id="peopleTitle">Test with real people</h2>
   <div id="peopleOut"></div>
   <p class="hint" id="peopleMsg" role="status"></p>
+  <div class="row"><button type="button" data-close>Close</button></div>
+</dialog>
+<dialog id="proofDlg" aria-labelledby="proofTitle">
+  <h2 id="proofTitle">Prove it</h2>
+  <div id="proofOut"></div>
+  <p class="hint" id="proofMsg" role="status"></p>
   <div class="row"><button type="button" data-close>Close</button></div>
 </dialog>
 <dialog id="sharedDlg" aria-labelledby="sharedTitle">
@@ -2230,7 +2244,7 @@ function renderWhy() {
     ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     ${b ? '' : `<h4>Next steps</h4><div class="next">${pro ? '' : `<button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button>`}<button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
-    <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales.</p>`;
+    <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales. To know for sure, tap <b>Prove it</b> at the top before you change your page.</p>`;
 }
 for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
   const go = e.target.closest('[data-go]')?.dataset.go;
@@ -4171,6 +4185,7 @@ const FREE_TOUR = [
   ['#whyTop .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
   ['#seeBetter', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
+  ['#proofBtn', 'Prove it', 'Counts real visits and sign-ups on your website before and after you fix it, then tells you if the fix helped. You add one line of code to your website.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
   ['#editBtn', 'Add to picture', 'Try ideas right on your design: add text, shapes, icons, your own pictures and drawings, or move and remove parts of the page. Watch the score change as you go. Save picture downloads the clean design without boxes.'],
   ['#elList', 'Your order', 'The top of this list is what you want people to notice first. Drag the ⠿ handle or use the arrows to change the order. The ratio next to each one is its contrast.'],
@@ -5620,7 +5635,7 @@ if (new URLSearchParams(location.search).has('pro')) {
   addEventListener('resize', () => { if (pref.w && pref.w > maxW()) { setW(maxW()); store(); } });
 })();
 
-/* ---------- toolbar menus: File, Edit, Check, Pro, Help ---------- */
+/* ---------- toolbar menus: File, More tools, Pro, Help ---------- */
 function closeMenus() { document.querySelectorAll('.mlist.open').forEach(m => { m.classList.remove('open'); m.previousElementSibling.setAttribute('aria-expanded', 'false'); }); }
 function placeMenu(menu) {
   const b = menu.querySelector('.mbtn').getBoundingClientRect(), list = menu.querySelector('.mlist');
@@ -6104,6 +6119,7 @@ const findList = () => {
     add('Improved page', 'Results', () => setView('better')); add('Share my score', 'Results', openShare);
   }
   if (state.img && !videoOn()) add('Auto-find elements', 'Results', () => { openSecOf($('#elList')); $('#autoBtn').click(); });
+  if (!state.edit) add('Prove it', 'Glance', () => openProof(), 'proof count visits sign-ups sales before after did it work results');
   add('Switch light or dark', 'Glance', () => $('#lookBtn').click(), 'theme mode');
   return out;
 };
@@ -6715,6 +6731,161 @@ function openPrivate() { // the owner's private link, opened on this or another 
 }
 addEventListener('hashchange', openPrivate); pplMenu();
 
+/* ---------- prove it: real visits and successes before and after a fix (proof.js, functions/api/proof.js and count.js) ---------- */
+const PRF_API = SHOT_API.replace('/shot', '/proof'), PRF_KEY = 'glance:proofs', PRF_DAYS = 7, PRF_SURE = 2.8, PRF_WINS = 20;
+// PRF_SURE: how far apart before and after must be. It is strict because people look every day: in simulations with no real change, about 1 in 100 said "helped" and 1 in 100 "hurt"
+const PRF_ERR = {
+  limit: 'You have added 5 websites today, which is the most for one day. Try again tomorrow.',
+  full: 'Glance is counting as many websites as it can right now. Try again in a few days.',
+  gone: 'Glance stopped counting this website. That happens when it is deleted, or has no visits for 90 days.',
+};
+const PRF_KIND = {
+  click: { pick: 'They click a button', did: 'clicked your button', thing: 'button clicks', ask: 'Words on the button', eg: 'For example: Book now', hint: 'If your fix changes these words, add the new ones too, with a comma between them.' },
+  page: { pick: 'They reach a thank-you page', did: 'reached your thank-you page', thing: 'visits to your thank-you page', ask: 'Address of that page', eg: 'For example: /thank-you', hint: 'The page people only see after they sign up, buy or book. It has to be on the same website.' },
+  form: { pick: 'They send a form', did: 'sent a form', thing: 'forms sent', hint: 'This counts every form on your website, including search boxes. It can’t see forms or booking tools that another company puts on your page.' },
+  contact: { pick: 'They tap my phone number or email', did: 'tapped your phone number or email', thing: 'taps on your phone number or email' },
+};
+let prf = null, prfTurn = 0; // the website on screen: { id, key, host, data }
+const prfAll = () => { const L = store.get(PRF_KEY); return (Array.isArray(L) ? L : []).filter(t => t && t.id && t.key); };
+const prfSay = t => { $('#proofMsg').textContent = t; };
+const prfErr = e => PRF_ERR[e] || "That didn't work. Check your connection and try again.";
+const prfKeep = L => { store.set(PRF_KEY, L); document.body.classList.toggle('hasproof', !!L.length); };
+const prfCode = id => `<script async src="${pplHome()}/proof.js" data-id="${id}"></` + 'script>';
+const prfDay = d => new Date(d + 'T12:00:00Z').toLocaleDateString([], { month: 'long', day: 'numeric' });
+const prfN = (n, one, many = one + 's') => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+async function prfAsk(body) {
+  try { const r = await fetch(PRF_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); return await r.json(); }
+  catch (e) { return { error: 'unavailable' }; }
+}
+function prfSum(data) {
+  // the day of the fix is left out, because it has visits from both sides. So are days that hit a limit
+  const fix = data.changes.at(-1) || '', prev = data.changes.at(-2) || '', out = { before: { days: 0, v: 0, w: 0 }, after: { days: 0, v: 0, w: 0 }, fix };
+  for (const [day, v, w, full] of data.days) {
+    const side = full || day === fix ? null : !fix || day < fix ? (day > prev ? out.before : null) : out.after;
+    if (side) { side.days++; side.v += v; side.w += Math.min(w, v); }
+  }
+  return out;
+}
+function prfVerdict({ before: b, after: a }) {
+  if (!a.v || !b.v) return { k: 'wait' };
+  const p = (a.w + b.w) / (a.v + b.v), z = p > 0 && p < 1 ? (a.w / a.v - b.w / b.v) / Math.sqrt(p * (1 - p) * (1 / a.v + 1 / b.v)) : 0;
+  // about how many visits it takes, after the fix, to notice half as many successes again
+  const need = p > 0 ? 2 * (PRF_SURE + 0.84) ** 2 * (1 - p) / (p * 0.25) : 0, weeks = need && a.days ? Math.ceil(Math.max(0, need - a.v) / (a.v / a.days) / 7) : 0;
+  if (Math.min(a.days, b.days) < PRF_DAYS || a.w + b.w < PRF_WINS) return { k: 'wait', weeks };
+  return { k: z > PRF_SURE ? 'up' : z < -PRF_SURE ? 'down' : a.days >= 28 ? 'same' : 'wait', weeks };
+}
+const prfRate = s => (s.v ? s.w / s.v * 100 : 0);
+function prfRows(S, kind) {
+  const top = Math.max(prfRate(S.before), prfRate(S.after), 0.01), row = (name, s, cls) => `<div class="prfrow ${cls}"><div><span>${name}</span><b>${s.v ? prfRate(s).toFixed(1) + '%' : 'No visits yet'}</b></div><div class="bar" aria-hidden="true"><i style="width:${prfRate(s) / top * 100}%"></i></div><small>${prfN(s.w, 'visit')} out of ${s.v.toLocaleString()} ${PRF_KIND[kind].did}. ${prfN(s.days, 'day')} counted.</small></div>`;
+  return S.fix ? row('Before your fix', S.before, '') + row('After your fix', S.after, 'after') : row('So far', S.before, 'after');
+}
+function prfText(S, V) {
+  const { before: b, after: a } = S;
+  if (!S.fix) return b.days >= PRF_DAYS ? ['Ready for your fix', 'You have enough days to compare with. Change your page, then come back and tap the button below.'] : ['Counting how your page does now', `Wait until at least ${PRF_DAYS} days are counted before you change your page. Then there is something to compare with.`];
+  const other = ' Other things can change these numbers too, like ads, holidays or the season.';
+  if (V.k === 'up') return ['Yes, it looks like your fix helped', `The difference is bigger than luck alone would usually make.${other}`];
+  if (V.k === 'down') return ['Your page does worse since the change', `The drop is bigger than bad luck alone would usually make. Think about going back to the old version.${other}`];
+  if (V.k === 'same') return ['No clear difference', `After ${a.days} days, the two numbers are too close to say your fix changed anything.`];
+  const few = b.days < PRF_DAYS ? `Only ${prfN(b.days, 'day')} ${b.days === 1 ? 'was' : 'were'} counted before your fix, so Glance can’t give a fair answer this time. Keep counting, and use the next ${PRF_DAYS} days or more as the “before” for your next fix.`
+    : a.days < PRF_DAYS ? `Glance needs at least ${PRF_DAYS} days after your fix, and has ${a.days}.`
+    : !(a.w + b.w) ? 'Nobody has done it yet, before or after. If you think they have, check in Settings that Glance is counting the right thing.'
+    : V.weeks > 26 ? 'Your website may be too quiet for a clear answer. Asking a few customers will tell you more.'
+    : `The difference could still be luck.${V.weeks ? ` With your number of visits, a big change would take about ${prfN(V.weeks, 'more week')} to show.` : ''}`;
+  return ['Too early to tell', few];
+}
+function prfForm(goal) { // the questions about what counts; goal: the answers so far
+  const K = PRF_KIND[goal.kind];
+  return `${K.ask ? `<label class="field">${K.ask} <input id="prfWhat" maxlength="300" autocomplete="off" autocapitalize="off" placeholder="${K.eg}" value="${esc(goal.kind === 'page' ? goal.path || '' : (goal.words || []).join(', '))}"></label>` : ''}${K.hint ? `<p class="hint" style="margin:0 0 10px">${K.hint}</p>` : ''}`;
+}
+function prfGoal(kind) { // reads the questions; null when something is missing
+  const t = $('#prfWhat')?.value.trim() || '';
+  if (kind === 'click') { const words = t.split(',').map(w => w.trim()).filter(Boolean); return words.length ? { kind, words } : null; }
+  if (kind === 'page') { let p = t; try { p = new URL(t, 'https://x.co/').pathname; } catch (e) { /* checked next */ } return t && p !== '/' ? { kind, path: p } : null; }
+  return { kind };
+}
+function prfNew() {
+  prf = null; prfSay('');
+  const link = state.img && linkOf.get(state.img), word = { signup: 'Sign up', buy: 'Buy', book: 'Book' }[state.goal], all = prfAll();
+  $('#proofTitle').textContent = 'Prove it';
+  $('#proofOut').innerHTML = `<p style="margin-top:0">Glance counts visits and sign-ups, sales or calls on your real website. After ${PRF_DAYS} days, fix your page. Then see if more people act.</p>
+    <form id="prfForm" novalidate><label class="field">Your website <input id="prfHost" inputmode="url" autocapitalize="off" autocomplete="url" spellcheck="false" placeholder="yourwebsite.com" value="${link ? esc(new URL(link).hostname) : ''}"></label>
+    <label class="field">What counts as a success? <select id="prfKind">${Object.entries(PRF_KIND).map(([k, v]) => `<option value="${k}" ${k === (word ? 'click' : 'contact') ? 'selected' : ''}>${v.pick}</option>`).join('')}</select></label>
+    <div id="prfMore">${prfForm(word ? { kind: 'click', words: [word] } : { kind: 'contact' })}</div>
+    <button class="primary">Get my code</button></form>
+    <p class="hint">It only keeps totals for each day. No cookies, and nothing about who your visitors are.</p>${all.length ? '<button type="button" id="prfBack" style="width:100%">Back to my results</button>' : ''}`;
+}
+function prfShow() {
+  const t = prf, d = t.data, all = prfAll(), S = prfSum(d), V = prfVerdict(S), kind = d.goal.kind, live = d.days.length > 0, full = d.days.filter(x => x[3]).length, fixedToday = S.fix === d.today;
+  const code = `<label class="field">Your code <textarea id="prfCode" readonly rows="3">${esc(prfCode(t.id))}</textarea></label>
+    <div class="row"><button type="button" id="prfCopy" class="${live ? '' : 'primary'}">Copy my code</button><button type="button" id="prfSend">Copy a note for my web person</button></div>
+    <p class="hint">Paste it once, so it loads on every page. Most website makers have a box for it in their settings, called <b>Custom code</b>, <b>Code injection</b> or <b>Header code</b>. Some only have it on paid plans.</p>`;
+  const [big, more] = prfText(S, V);
+  $('#proofTitle').textContent = d.host;
+  $('#proofOut').innerHTML = `${all.length > 1 ? `<label class="field">Website <select id="prfPick">${all.map(a => `<option value="${a.id}" ${a.id === t.id ? 'selected' : ''}>${esc(String(a.host))}</option>`).join('')}</select></label>` : ''}
+    ${live ? `<p class="pplbig" style="margin-top:12px">${big}</p><p>${more}</p>${prfRows(S, kind)}${full ? `<p class="hint">${prfN(full, 'busy day')} went over Glance's daily limit and ${full === 1 ? 'is' : 'are'} left out.</p>` : ''}
+      ${S.fix ? `<p class="hint">You fixed your page on ${prfDay(S.fix)}. That day isn't counted, because it has visits from before and after.</p>` : ''}
+      <div class="row">${fixedToday ? '<button type="button" id="prfUnfix">I didn’t fix it today</button>' : `<button type="button" id="prfFixed" class="${!S.fix && S.before.days >= PRF_DAYS ? 'primary' : ''}">${S.fix ? 'I made another fix today' : 'I fixed my page today'}</button>`}<button type="button" id="prfFresh">Check for new visits</button></div>`
+    : `<p class="pplbig" style="margin-top:12px">Put this code on your website</p>${code}<p class="hint">Then open your website and come back here. Your own visit should show up.</p><div class="row"><button type="button" id="prfFresh">I added it, check now</button></div>`}
+    <details id="prfSet"><summary>Settings</summary>
+      ${live ? code : ''}
+      ${PRF_KIND[kind].ask ? `<form id="prfEdit" novalidate><div>${prfForm(d.goal)}</div><button>Save</button></form>` : `<p class="hint">Counting: ${PRF_KIND[kind].thing}.</p>`}
+      <p class="hint"><b>Leave your own visits out:</b> open <b>${esc(d.host)}/?glance-skip</b> once in every browser you use. Do this after the first visit shows up here.</p>
+      <p class="hint"><b>Your privacy page:</b> say that your website uses Glance to count visits and ${PRF_KIND[kind].thing}, without cookies.</p>
+      <div class="row"><button type="button" id="prfKeyLink">Copy my private link</button><button type="button" id="prfAdd">Add another website</button></div>
+      <p class="hint">Your private link opens these numbers on another device. Anyone who has it can also change or delete them, so keep it to yourself.</p>
+      <button type="button" id="prfDel" style="width:100%">Stop counting and delete</button></details>`;
+}
+async function prfDo(what, more = {}, quiet = false) { // asks the server and shows what it says now
+  const t = prf; if (!t) return false; const turn = ++prfTurn, r = await prfAsk({ do: what, id: t.id, key: t.key, ...more });
+  if (turn !== prfTurn || !$('#proofDlg').open) return false;
+  if (r.error) { if (!quiet) prfSay(prfErr(r.error)); if (r.error === 'gone') prfKeep(prfAll().filter(a => a.id !== t.id)); return false; }
+  const open = $('#prfSet')?.open; prf = { ...t, host: r.host, data: r }; prfShow(); if (open) $('#prfSet').open = true; return true;
+}
+async function prfOpen(t) { prf = t; $('#proofTitle').textContent = 'Prove it'; $('#proofOut').innerHTML = ''; prfSay('Getting your numbers…'); if (!$('#proofDlg').open) $('#proofDlg').showModal(); if (await prfDo('results')) prfSay(''); }
+function openProof() { const t = prfAll()[0]; if (t) { prfOpen(t); return; } prfNew(); $('#proofDlg').showModal(); }
+$('#proofBtn').addEventListener('click', openProof); $('#proofStart').addEventListener('click', openProof);
+$('#proofOut').addEventListener('change', e => {
+  if (e.target.id === 'prfPick') prfOpen(prfAll().find(t => t.id === e.target.value));
+  if (e.target.id === 'prfKind') $('#prfMore').innerHTML = prfForm({ kind: e.target.value });
+});
+$('#proofOut').addEventListener('submit', async e => {
+  e.preventDefault(); const make = e.target.id === 'prfForm', kind = make ? $('#prfKind').value : prf.data.goal.kind, goal = prfGoal(kind), link = make && readLink($('#prfHost').value);
+  if (make && !link) { prfSay('Type your website address, like yourwebsite.com.'); $('#prfHost').focus(); return; }
+  if (!goal) { prfSay(kind === 'page' ? 'Type the address of your thank-you page, like /thank-you.' : 'Type the words on your button.'); $('#prfWhat').focus(); return; }
+  if (!make) { if (await prfDo('goal', { goal })) prfSay('Saved.'); return; }
+  const btn = e.target.querySelector('button'); btn.disabled = true; prfSay('Making your code…');
+  const r = await prfAsk({ do: 'create', host: link, goal }); if (r.error) { btn.disabled = false; prfSay(r.error === 'bad' ? 'Check the website address and try again.' : prfErr(r.error)); return; }
+  const t = { id: r.id, key: r.key, host: new URL(link).hostname.replace(/^www\./, '') }; prfKeep([t, ...prfAll()].slice(0, 30)); if ($('#proofDlg').open) prfOpen(t);
+});
+$('#proofOut').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const copied = ok => prfSay(ok ? 'Copied.' : "Couldn't copy it for you. Select the text and copy it yourself.");
+  if (b.id === 'prfCopy') copied(await copyText(prfCode(prf.id), $('#proofDlg')));
+  if (b.id === 'prfSend') copied(await copyText(`Hi! Please add this line to every page of ${prf.data.host}, inside <head>:\n\n${prfCode(prf.id)}\n\nIt counts visits and ${PRF_KIND[prf.data.goal.kind].thing}, so we can see if changes to the website help. It sets no cookies and keeps nothing about visitors.`, $('#proofDlg')));
+  if (b.id === 'prfKeyLink') copied(await copyText(`${pplHome()}/#proof=${prf.id}.${prf.key}`, $('#proofDlg')));
+  if (b.id === 'prfFresh') { const was = prf.data.days.length, n = () => prf.data.days.reduce((s, x) => s + x[1], 0), had = n(); if (await prfDo('results')) prfSay(n() > had ? (was ? `${prfN(n() - had, 'new visit')}.` : 'It works. Glance is counting.') : was ? 'No new visits yet.' : 'No visits yet. Check that the code is on your website, then open your website in a new tab.'); }
+  if (b.id === 'prfFixed') {
+    const S = prfSum(prf.data), few = (S.fix ? S.after : S.before).days;
+    if (few < PRF_DAYS && !b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Yes, I fixed it today'; prfSay(`Only ${prfN(few, 'day')} counted so far. With less than ${PRF_DAYS}, Glance can't tell if the fix helped. Tap again if you already changed your page.`); return; }
+    if (await prfDo('fixed')) prfSay('Marked. Glance compares the days after today with the days before.');
+  }
+  if (b.id === 'prfUnfix' && await prfDo('unfix')) prfSay('Taken back.');
+  if (b.id === 'prfAdd') { prfTurn++; prfNew(); } if (b.id === 'prfBack') prfOpen(prfAll()[0]);
+  if (b.id === 'prfDel') {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete all numbers for this website?'; setTimeout(() => { b.textContent = 'Stop counting and delete'; delete b.dataset.sure; }, 4000); return; }
+    const t = prf, r = await prfAsk({ do: 'delete', id: t.id, key: t.key }); if (r.error && r.error !== 'gone') { prfSay(prfErr(r.error)); return; }
+    prfTurn++; prfKeep(prfAll().filter(a => a.id !== t.id)); prfNew(); prfSay('Deleted. You can take the code off your website now.');
+  }
+});
+$('#proofOut').addEventListener('focusin', e => { if (e.target.id === 'prfCode') e.target.select(); });
+$('#proofDlg').addEventListener('close', () => { prfTurn++; prf = null; if (location.hash.startsWith('#proof=')) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* some viewers block this */ } });
+function openProofLink() { // the owner's private link, on this or another device
+  const m = /^#proof=([a-z0-9]{12})\.([a-z0-9]{24})$/.exec(location.hash); if (!m) return;
+  for (const d of document.querySelectorAll('dialog[open]')) d.close();
+  const t = prfAll().find(a => a.id === m[1]) || { id: m[1], key: m[2] }; prfOpen(t).then(() => { if (prf?.data && prf.id === t.id && !prfAll().some(a => a.id === t.id)) { prfKeep([{ id: t.id, key: t.key, host: prf.host }, ...prfAll()]); prfShow(); } });
+}
+addEventListener('hashchange', openProofLink); prfKeep(prfAll());
+{ const eg = { fix: '2026-01-15', before: { days: 14, v: 650, w: 20 }, after: { days: 14, v: 650, w: 42 } }; $('#proofEg').innerHTML = `<p class="pplbig">${prfText(eg, prfVerdict(eg))[0]}</p>${prfRows(eg, 'click').replaceAll('your button', '“Book now”')}`; }
+
 /* ---------- breathing room: crowded spots, and the clear space around the main button ---------- */
 function brmMap(v) {
   // how much detail (edges of text, shapes and pictures) is packed into each small area
@@ -6799,7 +6970,7 @@ function renderBreath() {
   } else tips.push(['', 'No main button found', 'Pick your goal in What\u2019s stopping people, or choose the button yourself, to check the space around it.']);
   $('#breathTips').innerHTML = tips.map(([cls, t, why]) => `<div class="fix ${cls}"><b>${esc(t)}</b><div>${why}</div></div>`).join('') + `<p class="hint" style="margin-top:8px">Sizes are in ${r.phone ? 'phone' : 'web'} pixels, guessed from the picture's width. Orange shows where text, shapes and edges are packed tightly.</p>`;
 }
-render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate();
+render(); renderList(); update(); renderWhy(); restore(); openShared(); openPrivate(); openProofLink();
 })();
 </script>
 </body>
