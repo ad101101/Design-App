@@ -1774,7 +1774,7 @@ const SAY = {
   faint: (G, [n, low, pairs], swaps) => ({ title: n === 1 ? 'Some text is too faint' : `${n} lines of text are too faint`,
     why: `The faintest has a contrast of ${(low / 10).toFixed(1)}:1. Normal text should be at least 4.5:1 and large text 3:1, or people skip it, especially on a phone in sunlight.`,
     fix: [pairs === 1 || !swaps.length ? swapFix(swaps[0]) : 'Use clearer colors: ' + swaps.map(q => q.fg0 !== q.fg1 ? `${q.fg0} to ${q.fg1}` : `${q.bg0} to ${q.bg1} behind the text`).join(', ') + '.'] }),
-  tiny: (G, [n, min]) => ({ title: `Some text is very small`, why: `${n} lines are about ${min} to 11 pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`] }),
+  tiny: (G, [n, min]) => ({ title: `Some text is very small`, why: `${n} lines are about ${min < 11 ? `${min} to 11` : 11} pixels tall.`, fix: [`Use at least 16 pixels for things people need to read, and never less than 12.`] }),
   much: (G, [n]) => ({ title: `There's a lot to read before people can act`, why: `The first screen has about ${n} separate bits of text.`, fix: [`Cut it to a headline, one or two sentences and the button. Move the rest further down.`] }),
 };
 const swapFix = q => !q ? `Use a darker text color or a lighter background.` : q.fg0 !== q.fg1 ? `Change the text color to ${q.fg1}.` : `Change the color behind it to ${q.bg1}.`;
