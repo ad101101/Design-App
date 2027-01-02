@@ -126,6 +126,8 @@
   #edType { position: absolute; z-index: 3; margin: 0; padding: 0; border: none; outline: none; background: transparent; color: transparent; caret-color: #7c5cff; resize: none; overflow: hidden; transform-origin: center; }
   #edType::selection { background: rgba(124,92,255,.35); color: transparent; }
   #zoomSeg { position: absolute; right: 14px; bottom: 14px; z-index: 2; background: var(--panel); box-shadow: var(--shadow); } #stage:not(.has-img) #zoomSeg { display: none; }
+  #sideSeg { position: absolute; left: 14px; bottom: 14px; z-index: 2; background: var(--panel); box-shadow: var(--shadow); } #sideSeg[hidden], #sideSeg.one [data-side=both] { display: none; }
+  details.better > :is(#goalQ2, .goalseg, .pickrow) { display: none; } /* the goal was picked before the copy was made */
   .viewbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .viewbar .seg { flex: none; } .viewbar button { white-space: nowrap; }
   button, .btn { background: var(--panel2); color: var(--text); border: 1px solid transparent; border-radius: 8px;
     padding: 7px 16px; min-height: 42px; font: inherit; font-size: 15px; font-weight: 500; line-height: 1.5; cursor: pointer; transition: background .12s, border-color .12s; }
@@ -271,7 +273,7 @@
   .again { font-size: 14px; color: var(--warn); font-weight: 600; }
   .recheck { margin-top: 10px; } .recheck b { font-size: 15px; } .recheck h5 { margin: 8px 0 2px; font-size: 14px; } .recheck ul { margin: 0; } .recheck .gone { list-style: none; padding: 0; } .recheck button { margin-top: 10px; font-size: 14px; }
   .aiw s { display: block; color: var(--muted); } .row2 { display: flex; gap: 8px; margin: 10px 0; } .row2 > * { flex: 1; }
-  .did { list-style: none; margin: 6px 0 10px; padding: 0; } .did li { display: flex; gap: 8px; margin: 5px 0; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .did { list-style: none; margin: 10px 0 14px; padding: 0; } .did li { display: flex; gap: 10px; margin: 0 0 12px; } .did li > div { flex: 1; min-width: 0; } .did small { display: block; font-size: 14px; color: var(--muted); } .did .css { flex-wrap: wrap; justify-content: flex-end; gap: 0 8px; margin: 6px 0 0 -32px; background: var(--panel); } .did .css code { flex: 1 1 230px; } .did .n { flex: none; width: 22px; height: 22px; border-radius: 11px; background: #0b7a4b; color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
   #marksBtn { font-size: 14px; min-height: 40px; padding: 6px 12px; }
   .swap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; } .swap span { padding: 4px 12px; border-radius: 6px; border: 1px solid var(--line); font-weight: 600; } .swap i { font-style: normal; } .swap small { color: var(--muted); font-size: 13px; }
   .ask { margin: 0 0 10px; padding-left: 18px; } .ask li { margin: 5px 0; }
@@ -476,7 +478,7 @@
     .seg > button, .toolbar .seg > button { min-height: 44px; }
     .viewbar { padding: 8px 10px; gap: 4px; } .viewbar .seg { flex: 1 1 auto; } .viewbar .seg button { flex: 1; padding: 4px 6px; font-size: 13px; } #moreViews .mbtn { min-height: 48px; padding: 4px 8px; font-size: 13px; } #moreViews .mbtn.on { width: min-content; min-width: 48px; padding: 4px; white-space: normal; line-height: 1.15; } #moreViews .mbtn.on::after { display: none; }
     @media (max-width: 380px) { .viewbar { padding: 8px 6px; } .viewbar .seg button, #moreViews .mbtn { padding: 4px 3px; font-size: 12.5px; } }
-    #zoomSeg { right: 8px; bottom: 8px; padding: 2px; } #zoomSeg button { min-height: 34px; padding: 2px 8px; font-size: 13px; }
+    #zoomSeg { right: 8px; bottom: 8px; padding: 2px; } #sideSeg { left: 8px; bottom: 8px; padding: 2px; } #zoomSeg button, #sideSeg button { min-height: 34px; padding: 2px 8px; font-size: 13px; }
     aside { border-left: none; border-top: 1px solid var(--line); }
     #asideGrip { display: none; }
     button, .btn { min-height: 48px; } .btn { padding-block: 12px; } .tick { min-height: 48px; padding: 2px 8px; }
@@ -500,7 +502,7 @@
   @media (min-width: 901px) { .editbar { flex-wrap: wrap; height: auto; min-height: 58px; } }
   @media (max-width: 900px), (pointer: coarse) {
     input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea, dialog .field input, .vids .field input, .editbar select, .editbar input[type=number], #edPanel select.full { font-size: 16px; }
-    #zoomSeg button { min-width: 44px; min-height: 44px; font-size: 14px; }
+    #zoomSeg button, #sideSeg button { min-width: 44px; min-height: 44px; font-size: 14px; } #sideSeg button { padding-inline: 10px; }
     .textsize { font-size: 15px; } .textsize button { min-width: 48px; min-height: 44px; }
     .el input, .saved input { min-height: 44px; } .wbtn { min-height: 44px; padding: 10px 0; } #why .fix .tick, .whead .tick { min-height: 44px; } #pickBtn.quiet, .havekey summary { min-height: 44px; } .havekey summary { display: flex; align-items: center; }
     aside .legal a, #drop .foot a { display: inline-block; padding-block: 11px; } dialog .hint a, .vids .hint a { padding-block: 8px; } #demoBtn2 { min-height: 44px; }
@@ -645,6 +647,7 @@
         <button id="zoomLbl" title="Fit to screen">100%</button>
         <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
       </div>
+      <div class="seg" id="sideSeg" role="group" aria-label="What to show" hidden><button data-side="both">Side by side</button><button data-side="before">Before</button><button data-side="after">Improved</button></div>
       <button id="closeBetter" title="Back to my page (Esc)" hidden>✕ Close</button>
       <div id="drop">
         <div>
@@ -1039,7 +1042,7 @@
 'use strict';
 const $ = s => document.querySelector(s);
 const canvas = $('#canvas'), ctx = canvas.getContext('2d');
-const state = { goal: 'signup', picking: false, img: null, views: {}, view: 'why', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1, undo: [], versions: [], cur: -1, demoFixed: false };
+const state = { goal: 'signup', picking: false, img: null, views: {}, view: 'why', sal: null, els: [], sel: -1, drag: null, layout: null, analysis: null, nextId: 1, undo: [], versions: [], cur: -1, demoFixed: false, noMarks: true, side: 'both' };
 
 /* ---------- color helpers ---------- */
 const lin = c => { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
@@ -1959,14 +1962,14 @@ function improvePage(s, D, only) { // `only`: just give the button this color
       const bg = calm(...t.bg), was = calm(...t.fg), to = ratio(was, bg) >= 4.6 ? was : ratio([31, 41, 55], bg) >= 4.6 ? [31, 41, 55] : [255, 255, 255];
       calmed.add(t); words(t, t.bg, bg, to);
     }
-    did.push({ t: 'Calmed the part that stole attention', boxes: [b] });
+    did.push({ id: 'loud', t: 'Calmed the part that stole attention', note: 'It is only faded here. On your real page, use a softer picture or make it smaller.', boxes: [b] });
   }
   let dark = 0; const spots = [];
   for (const q of D.groups) {
     const to = passing(q.t.fg, q.t.bg, q.need + 0.4); if (!to) continue;
     for (const t of q.ls) if (!calmed.has(t)) { words(t, t.bg, t.bg, to); dark++; spots.push(boxOf(s, t)); }
   }
-  if (dark) did.push({ t: dark === 1 ? 'Made faint text easier to read' : `Made ${dark} faint lines of text easier to read`, boxes: spots });
+  if (dark) did.push({ id: 'faint', t: dark === 1 ? 'Made faint text easier to read' : `Made ${dark} faint lines of text easier to read`, boxes: spots });
   const restyle = (p, r, fill, fg, k, line) => {
     // redraw a button at `r`: new color, same words, `line` for an outline
     const t = p.line, ph = p.y1 - p.y0 + 1;
@@ -2007,15 +2010,15 @@ function improvePage(s, D, only) { // `only`: just give the button this color
       return !n || bad / n < 0.004;
     };
     let k = Math.max(1, Math.min(1.45, 56 * s.px / ph)), r = null;
-    for (; k > 1.02; k -= 0.04) {
+    for (; k > 1.08; k -= 0.04) { // less than that isn't worth calling a change
       const nw = Math.round(pw * k), nh = Math.round(ph * k), x = left ? p.x0 : Math.round(p.x0 - (nw - pw) / 2), y = Math.round(p.y0 - (nh - ph) / 2), m = Math.round(6 * s.px);
       if (free(x - (left ? 0 : m), y - m, x + nw + m, y + nh + m)) { r = { x, y, w: nw, h: nh }; break; }
     }
     if (!r) { k = 1; r = { x: p.x0, y: p.y0, w: pw, h: ph }; }
     restyle(p, r, fill, fg, k);
     box = { x: r.x / s.w, y: r.y / s.h, w: r.w / s.w, h: r.h / s.h };
-    if (hex(fill) !== hex(p.fill)) did.push({ t: mine ? `Gave the button your brand color (${hex(fill)})` : `Gave the button a color that stands out (${hex(fill)})`, boxes: [box] }); else if (hex(fg) !== hex(t.fg)) did.push({ t: 'Made the words on the button easier to read', boxes: [box] });
-    if (k > 1.02) did.push({ t: 'Made the button bigger', boxes: [box] });
+    if (hex(fill) !== hex(p.fill)) did.push({ id: 'quiet', t: mine ? `Gave the button your brand color (${hex(fill)})` : `Gave the button a color that stands out (${hex(fill)})`, boxes: [box] }); else if (hex(fg) !== hex(t.fg)) did.push({ id: 'label', t: 'Made the words on the button easier to read', boxes: [box] });
+    if (k > 1) did.push({ id: 'small', t: `Made the button ${Math.round((k - 1) * 100)}% bigger`, boxes: [box] });
   }
   return { canvas: c, box, did };
 }
@@ -2036,7 +2039,9 @@ function setZoom(z, at) {
   const old = state.zoom || 1; z = Math.max(1, Math.min(8, z));
   if (z === 1) { state.zoom = 1; state.pan = { x: 0, y: 0 }; render(); updZoom(); return; }
   const r = canvas.getBoundingClientRect(), pan = state.pan || { x: 0, y: 0 };
-  const ax = at ? at.x - r.left - r.width / 2 : 0, ay = at ? at.y - r.top - r.height / 2 : 0;
+  // side by side, each picture zooms around its own middle
+  const two = state.view === 'better' && !$('#sideSeg').hidden && $('#sideSeg [data-side=both]').classList.contains('on'), mid = two ? (at && at.x - r.left > r.width / 2 ? 0.75 : 0.25) : 0.5;
+  const ax = at ? at.x - r.left - r.width * mid : 0, ay = at ? at.y - r.top - r.height / 2 : 0;
   state.pan = { x: ax - (ax - pan.x) * z / old, y: ay - (ay - pan.y) * z / old };
   state.zoom = z; render(); updZoom();
 }
@@ -2150,7 +2155,7 @@ function render() {
   hideSee(); // the boxes may have moved from under it
   if (state.img) { const o = state.views.original; document.documentElement.style.setProperty('--ar', (o.height / o.width).toFixed(3)); }
   $('#stage').classList.toggle('has-img', !!state.img); document.body.classList.toggle('home', !state.img); if (state.img) document.body.classList.remove('side');
-  $('#closeBetter').hidden = state.view !== 'better' || !state.img;
+  $('#closeBetter').hidden = state.view !== 'better' || !state.img; $('#sideSeg').hidden = true;
   let L = state.layout = layout();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   $('#drop').style.display = state.img ? 'none' : '';
@@ -2278,9 +2283,12 @@ function cssFor(v, o) {
 const MAIL = `mailto:apikeys434@gmail.com?subject=${encodeURIComponent('What Glance got wrong')}&body=${encodeURIComponent('The page I checked (optional):\n\nWhat Glance got wrong or missed:\n')}`;
 let helped = '';
 const helpCard = () => `<div id="helpCard"><h4 id="helpQ">Did Glance find anything useful?</h4>${helped ? '' : '<div class="seg" role="group" aria-labelledby="helpQ"><button type="button" data-helped="helped">Yes</button><button type="button" data-helped="nothelped">Not really</button></div>'}<p class="hint" role="status" tabindex="-1">${helped ? `Thanks for telling me. ${helped === 'helped' ? 'Was anything wrong or missing?' : 'What did it get wrong?'} <a href="${MAIL}">Email me about it</a>.` : ''}</p></div>`;
+// the code for a change in the improved copy, when it fixes one of the problems
+function didCss(v, d) { const i = v.why.issues.findIndex(o => o.id === d.id), css = i >= 0 ? cssFor(v, v.why.issues[i]) : ''; return css ? cssBox(css, i, v.why.issues[i].title) : ''; }
+const cssBox = (css, i, title) => `<div class="css"><code>${css}</code><button type="button" data-css="${i}" aria-label="Copy the CSS for: ${esc(title)}">Copy CSS</button></div>`;
 const PRO_TAG = '<span class="lock" role="img" aria-label="locked, needs Pro"></span>';
 function renderWhy() {
-  const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why'), top = $('#whyTop'); top.innerHTML = '';
+  const v = curV(), W = v && v.why, G = GOALS[state.goal], box = $('#why'), top = $('#whyTop'); top.innerHTML = ''; top.parentElement.classList.remove('better');
   document.querySelectorAll('[data-goal]').forEach(b => { b.classList.toggle('on', b.dataset.goal === state.goal); b.setAttribute('aria-pressed', b.dataset.goal === state.goal); });
   $('#pickBtn').hidden = !v; $('#pickBtn').classList.toggle('on', !!state.picking); $('#pickBtn').classList.toggle('quiet', !state.picking && !!W?.box); $('#pickBtn').textContent = state.picking ? 'Draw a box around it…' : W && W.box ? 'Wrong button? Choose it' : 'Choose the button';
   $('#unpickBtn').hidden = !v || !v.pick || !!W?.notPage;
@@ -2293,21 +2301,23 @@ function renderWhy() {
       <p class="hint" style="margin-top:12px">Want the page check? Add a screenshot of a website or app.</p><button data-go="force" style="width:100%">It is a web page, check it anyway</button>`;
     return;
   }
-  const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v);
-  top.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score, out of 100'}</b><div class="muted">${b && b.did.length ? 'The same check, run again on the preview.' : say}</div></div></div>${b ? '' : `<div class="scale" aria-hidden="true"><i></i><i></i><i></i><b style="left:${W.score}%"></b></div>${n ? '<button class="primary" id="seeBetter">Show me an improved page</button><button id="showBtn" title="Their page full screen, one problem at a time, then before and after">Present to a client</button>' : ''}`}`;
+  const [col, say] = grade(W.score), b = state.view === 'better' ? improved(v) : null, n = W.issues.length, last = beforeOf(v), same = b && b.did.length > 0; // the improved copy shows its changes instead of repeating the problems
+  top.parentElement.classList.toggle('better', !!same);
+  top.innerHTML = `<div class="score ${b && b.did.length ? 'both' : ''}"><div class="num" style="color:${col}">${W.score}</div>${b && b.did.length ? `<div class="num arrow">→</div><div class="num" style="color:${grade(b.score)[0]}">${b.score}</div>` : ''}<div><b>${b && b.did.length ? 'Your page, then the improved copy' : 'Page score, out of 100'}</b><div class="muted">${b && b.did.length ? b.left.length ? 'The same check, run again on the copy.' : 'The same check, run again on the copy. No problems left that a picture can show, which is not the same as a perfect page.' : say}</div></div></div>${b ? '' : `<div class="scale" aria-hidden="true"><i></i><i></i><i></i><b style="left:${W.score}%"></b></div>${n ? '<button class="primary" id="seeBetter">Show me an improved page</button><button id="showBtn" title="Their page full screen, one problem at a time, then before and after">Present to a client</button>' : ''}`}`;
   box.innerHTML = `
     ${b ? '' : recheckCard(v)}
-    ${b ? `<div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span>${d.t}</li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show' : 'Hide'} the numbers on the picture</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
+    ${b ? `<div class="fix ok"><b>${b.did.length ? 'What changed' : 'Nothing was changed'}</b>${b.did.length ? `<ol class="did">${b.did.map((d, i) => `<li><span class="n">${i + 1}</span><div>${d.t}${d.note ? `<small>${d.note}</small>` : ''}${didCss(v, d)}</div></li>`).join('')}</ol><button id="marksBtn">${state.noMarks ? 'Show where on the picture' : 'Hide the numbers'}</button>` : !n ? 'I found nothing to fix, so there is no improved version to show.' : 'The fixes below need new words or a new layout, so they are up to you.'}</div>
       ${b.did.length && b.left.length ? `<p class="hint">Still up to you: ${b.left.slice(0, 4).map(i => i.title.charAt(0).toLowerCase() + i.title.slice(1)).join('; ')}.</p>` : ''}` : ''}
     ${b ? (b.ai ? aiCard(b) : pro ? '' : `<button class="gold" id="aiFix" style="width:100%;margin:10px 0">Fix it with AI${PRO_TAG}</button>`) : ''}
-    ${n ? `<h4>What may stop people from ${G.wait}<small>Worst first</small></h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
-    ${W.issues.map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id), css = cssFor(v, o); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
+    ${same ? '' : n ? `<h4>What may stop people from ${G.wait}<small>Worst first</small></h4>` : `<div class="fix ok" style="margin-top:10px"><b>I didn't find anything that gets in the way</b>Go through the questions below next.</div>`}
+    ${(same ? [] : W.issues).map((o, i) => { const done = isDone(v, o.id), again = !done && !!last && last.done.includes(o.id), css = cssFor(v, o); return `<div class="fix why ${done ? 'done' : o.cost >= 12 ? 'bad' : ''} ${v.issue === i ? 'sel' : ''}"><div class="whead"><button type="button" class="wbtn" data-issue="${i}" aria-pressed="${v.issue === i}"><span class="n">${done ? '✓' : i + 1}</span><span class="t">${o.title}</span></button>
       <label class="tick"><input type="checkbox" data-tick="${o.id}" ${done ? 'checked' : ''} aria-label="Fixed: ${esc(o.title)}">Fixed</label></div>
-      ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}${css ? `<div class="css"><code>${css}</code><button type="button" data-css="${i}" aria-label="Copy the CSS for: ${esc(o.title)}">Copy CSS</button></div>` : ''}`}</div>`; }).join('')}
+      ${again ? '<p class="again">You ticked this off last time, but Glance still sees it.</p>' : ''}${done && v.issue !== i ? '' : `<p>${o.why}</p><p><strong>Fix:</strong> ${o.fix.join(' ')}</p>${(o.swaps || []).map(swapHtml).join('')}${css ? cssBox(css, i, o.title) : ''}`}</div>`; }).join('')}
     ${b ? '' : fixBar(v)}
     <h4>Ask yourself</h4><p class="hint">A screenshot can't show these, and they often matter most.</p><ul class="ask">${ASK[state.goal].map(t => `<li>${t}</li>`).join('')}</ul>
     ${b ? '' : `<h4>Next steps</h4><div class="next">${pro ? '' : `<button id="aiFix"><b>Fix it with AI${PRO_TAG}</b><span>New words and a finished copy of your page</span></button><button id="whyRival"><b>Compare with a competitor${PRO_TAG}</b><span>Both scores, and what they do better</span></button>`}<button id="whyShare"><b>Share my score</b><span>A link to your score and fixes</span></button></div>`}
     ${b || /^Example/.test(v.name) ? '' : helpCard()}
+    ${same && !b.ai ? '<p class="hint">This copy is a picture, so your real page hasn\'t changed. To keep it, choose Export PNG in the File menu.</p>' : ''}
     <p class="hint">This is a prediction from one picture. It points at likely problems and can't promise more sign-ups or sales. To know for sure, tap <b>Prove it</b> at the top before you change your page.</p>`;
 }
 for (const el of [$('#whyTop'), $('#why')]) el.addEventListener('click', e => {
@@ -2340,6 +2350,7 @@ document.querySelectorAll('[data-goal]').forEach(b => b.addEventListener('click'
 }));
 $('#unpickBtn').addEventListener('click', () => setPick(null));
 $('#closeBetter').addEventListener('click', () => setView('why'));
+$('#sideSeg').addEventListener('click', e => { const q = e.target.closest('[data-side]'); if (q) { state.side = q.dataset.side; render(); } });
 $('#pickBtn').addEventListener('click', () => { state.picking = !state.picking; if (state.view !== 'why') setView('why'); renderWhy(); if (state.picking && innerWidth <= 900) $('#stage').scrollIntoView({ block: 'center' }); });
 function drawWhy(c, L, v) {
   if (!v || !v.why) return;
@@ -2393,10 +2404,18 @@ function drawBetter() {
     const O = fit(b.canvas, 0, canvas.width, top, dpr); ctx.drawImage(b.canvas, O.x, O.y, O.w, O.h);
     caption(v.why.notPage ? 'Not a web page' : 'Nothing was changed', 0, canvas.width, dpr, ink); return true;
   }
-  const R = fit(b.canvas, wide ? half : 0, wide ? half : canvas.width, top, dpr);
-  if (wide) { const A = fit(state.views.original, 0, half, top, dpr); ctx.drawImage(state.views.original, A.x, A.y, A.w, A.h); caption(`Before · ${v.why.score}`, 0, half, dpr, ink); if (!state.noMarks) drawDid(ctx, A, b.did.map(d => ({ ...d, boxes: d.from || d.boxes }))); }
-  ctx.drawImage(b.canvas, R.x, R.y, R.w, R.h); if (!state.noMarks) drawDid(ctx, R, b.did); caption(`${b.ai ? 'Fixed with AI' : 'Improved preview'} · ${b.score}`, wide ? half : 0, wide ? half : canvas.width, dpr, ink);
-  if (wide) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
+  const both = wide && state.side === 'both', W = both ? half : canvas.width, z = state.zoom || 1, pan = state.pan || { x: 0, y: 0 };
+  const pane = (pic, x0, did, name) => {
+    const F = fit(pic, x0, W, top, dpr), cx = x0 + W / 2, cy = canvas.height / 2, L = { x: cx + (F.x - cx) * z + pan.x * dpr, y: cy + (F.y - cy) * z + pan.y * dpr, w: F.w * z, h: F.h * z, dpr };
+    ctx.save(); ctx.beginPath(); ctx.rect(x0 + (x0 ? 5 * dpr : 0), top, W - (both ? 5 * dpr : 0), canvas.height - top); ctx.clip();
+    ctx.drawImage(pic, L.x, L.y, L.w, L.h); if (!state.noMarks) drawDid(ctx, L, did);
+    ctx.restore(); caption(name, x0, W, dpr, ink);
+  };
+  if (both || state.side === 'before') pane(state.views.original, 0, b.did.map(d => ({ ...d, boxes: d.from || d.boxes })), `Before · ${v.why.score}`);
+  if (both || state.side !== 'before') pane(b.canvas, both ? half : 0, b.did, `${b.ai ? 'Fixed with AI' : 'Improved'} · ${b.score}`);
+  if (both) { ctx.fillStyle = 'rgba(128,128,128,0.35)'; ctx.fillRect(half - dpr / 2, 0, dpr, canvas.height); }
+  const seg = $('#sideSeg'), on = both ? 'both' : state.side === 'before' ? 'before' : 'after'; seg.hidden = false; seg.classList.toggle('one', !wide);
+  seg.querySelectorAll('button').forEach(q => { q.classList.toggle('on', q.dataset.side === on); q.setAttribute('aria-pressed', q.dataset.side === on); });
   return true;
 }
 function whyText() {
@@ -2581,7 +2600,7 @@ $('#elList').addEventListener('click', e => {
 
 /* ---------- canvas interaction ---------- */
 canvas.addEventListener('wheel', ev => {
-  if (!state.img || otherVersion() >= 0 || state.view === 'better') return;
+  if (!state.img || (otherVersion() >= 0 && state.view !== 'better')) return;
   ev.preventDefault();
   setZoom((state.zoom || 1) * Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0015)), { x: ev.clientX, y: ev.clientY });
 }, { passive: false });
@@ -2664,7 +2683,7 @@ canvas.addEventListener('pointerdown', ev => {
   canvas.setPointerCapture(ev.pointerId);
   if ((spaceDown || ev.button === 1) && (state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; return; }
   if (state.edit && otherVersion() < 0) { editDown(toNorm(ev), ev); return; }
-  if (state.view === 'better') return;
+  if (state.view === 'better') { if ((state.zoom || 1) > 1) { state.drag = { mode: 'pan', sx: ev.clientX, sy: ev.clientY, pan: { ...state.pan } }; canvas.style.cursor = 'grabbing'; } return; }
   const p = toNorm(ev);
   if (state.view === 'why' && overUnpick(ev)) { setPick(null); return; }
   if (state.view === 'why') { state.drag = { off: p.x < 0 || p.x > 1 || p.y < 0 || p.y > 1, mode: 'new', x0: clamp01(p.x), y0: clamp01(p.y), x1: clamp01(p.x), y1: clamp01(p.y) }; return; }
@@ -2687,7 +2706,7 @@ canvas.addEventListener('pointermove', ev => {
   if (d && d.mode === 'pan') { state.pan = { x: d.pan.x + ev.clientX - d.sx, y: d.pan.y + ev.clientY - d.sy }; render(); return; }
   if (state.edit && (!d || d.mode[0] === 'l')) { editMove(p, ev); return; }
   if (d && d.mode === 'fold') { state.fold = Math.max(0.05, Math.min(0.98, p.y)); analyze(); render(); renderResults(); queueWhy(200); return; }
-  if (!d && (state.view === 'why' || state.view === 'better')) { canvas.style.cursor = overUnpick(ev) ? 'pointer' : state.view === 'why' ? 'crosshair' : 'default'; return; }
+  if (!d && (state.view === 'why' || state.view === 'better')) { canvas.style.cursor = state.view === 'better' ? ((state.zoom || 1) > 1 ? 'grab' : 'default') : overUnpick(ev) ? 'pointer' : 'crosshair'; return; }
   if (!d) { if (nearFold(p, ev) && !handleAt(p, ev)) { canvas.style.cursor = 'ns-resize'; return; } const hnd = handleAt(p, ev); canvas.style.cursor = hnd ? (hnd === 'nw' || hnd === 'se' ? 'nwse-resize' : 'nesw-resize') : hit(p) >= 0 ? 'move' : 'crosshair'; return; }
   if (d.mode === 'resize') {
     const e = state.els[d.i], x = clamp01(p.x), y = clamp01(p.y), min = 0.01;
@@ -2702,7 +2721,7 @@ canvas.addEventListener('pointermove', ev => {
 canvas.addEventListener('pointerup', () => {
   const d = state.drag; state.drag = null;
   if (!d) return;
-  if (d.mode === 'pan') return;
+  if (d.mode === 'pan') { if (state.view === 'better') canvas.style.cursor = 'grab'; return; }
   if (d.mode[0] === 'l') { editUp(d); return; }
   if ((d.mode === 'move' || d.mode === 'resize') && state.undo.length && state.undo[state.undo.length - 1] === JSON.stringify(state.els)) state.undo.pop();
   if (d.mode === 'new') {
@@ -2914,6 +2933,7 @@ function setView(v) {
   if (v === 'layout' && needPro('The layout map')) return;
   if (v !== 'why') state.picking = false;
   if (v === 'better' && state.edit) exitEdit(); // the improved copy can't be edited
+  if ((v === 'better') !== (state.view === 'better')) { state.zoom = 1; state.pan = { x: 0, y: 0 }; updZoom(); } // the pictures have another size there
   state.view = v;
   if (v === 'gaze') animateGaze();
   document.querySelectorAll('[data-view]').forEach(x => x.classList.toggle('on', x.dataset.view === v));
@@ -4269,7 +4289,7 @@ const FREE_TOUR = [
   ['.goalseg', 'Pick the goal', 'Tell Glance what people should do on your page: sign up, buy, contact you or book.'],
   ['#whyTop .score', 'What’s stopping people', 'Your page score, then the likely problems, worst first, each with a fix. Tap a problem to see where it is on your page.'],
   ['#why .fixbar', 'Fix checklist', 'Tick Fixed next to each problem as you fix it on your page. Then check your link again, or add a new screenshot, to see your new score and which problems are gone.'],
-  ['#seeBetter', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Tap ✕ Close or press Esc to go back.'],
+  ['#seeBetter', 'Improved page', 'Shows your page next to a copy with the fixes drawn in, and scores both. Zoom in, or switch between Before and Improved, to see each change. Tap ✕ Close or press Esc to go back.'],
   ['#showBtn', 'Present to a client', 'Shows the page full screen, one problem at a time, and ends with the page before and after the fixes. Use the arrow keys to move and Esc to stop.'],
   ['#proofBtn', 'Prove it', 'Counts real visits and sign-ups on your website before and after you fix it, then tells you if the fix helped. You add one line of code to your website.'],
   ['#autoBtn', 'Auto-find elements', 'To go deeper, Glance can draw boxes around the main parts for you: headings, buttons, pictures and text. You can also drag on the design to draw a box yourself.'],
